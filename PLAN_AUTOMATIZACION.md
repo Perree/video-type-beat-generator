@@ -70,10 +70,29 @@ Dropbox (bajo `/Soft Projects/Type Beat Generator`): `contenido/canales/wyrescap
   `46280154160` OK (título y metadata válidos, sin subir); piloto privado `46280409234` OK
   (https://youtu.be/-ixxsy6CIYM, privado, sin fecha, día no registrado). Matías lo revisó y está OK.
   Sin cambios de código en Linux: las dependencias ya estaban en `requirements-worker.txt`.
-- [ ] **Fase 5 – Activación (Haiku).** Apagar la tarea local `wyrescapes-daily`; verificar el primer
-  cron real (video programado 12:00 AR, registrado en `published.json` de Dropbox); actualizar memoria
-  y este plan; documentar la recarga mensual (aviso Telegram → chat Sonnet «banco de títulos
-  WyreScapes de <mes>» → `wyrescapes_bank.py upload`).
+- [x] **Fase 5 – Activación (Haiku).** ✅ COMPLETADA (2026-11-29). Lo hecho:
+  (1) hueco del 30/11: `read_bank(mes, dbx, published)` usa el banco más cercano subido (anterior o
+  siguiente), prefiriendo uno con títulos sin usar; a igual distancia gana el anterior. Sin banco ⇒ error.
+  (2) aviso de banco bajo **sin Telegram**: la corrida deja `titles_left` y `month` en un JSON
+  (`WYRESCAPES_BANK_STATUS`); el paso `Aviso de banco de títulos` (`if: always()`) corre
+  `scripts/wyrescapes_bank_alert.py` con `gh` y `GITHUB_TOKEN`: ≤7 títulos abre o actualiza (nunca
+  dos) el issue «WyreScapes: recargar banco de títulos»; >7 lo cierra con un comentario; 0 títulos
+  falla la corrida (mail de GitHub). Decisión en `core/wyrescapes_bank_alert.py` (sin dependencias).
+  `issues: write` solo en el job del workflow. (3) corte: el 29/11 ya lo había subido la tarea local
+  (11:45 AR, programado 12:01), el remoto `published.json` lo incluye (verificado leyendo Dropbox);
+  `wyrescapes_sync.py --force` sin cambios; tarea programada local `wyrescapes-daily` **pausada**
+  (no borrada); `schedule` activo (`0 12 * * *` y `0 14 * * *`). (4) dry-run manual sin fecha
+  (`dry_run=true`) en la nube para comprobar banco y estados de hoy/mañana.
+  Tests: suite 1138 OK, 4 omitidas.
+  **Operación mensual del banco:** cuando el aviso diga pocos títulos, en un chat con Sonnet pedir
+  «banco de títulos WyreScapes de <mes>» (mes siguiente), guardar la respuesta como
+  `config/wyrescapes_bank_AAAA-MM.json` (esquema del de diciembre) y desde la PC correr
+  `python scripts/wyrescapes_bank.py check` y luego `python scripts/wyrescapes_bank.py upload`.
+  El issue se cierra solo en la próxima corrida con más de 7 títulos.
+  **Material nuevo** (tracks e imágenes): se tiran en las carpetas de Dropbox
+  `contenido/canales/wyrescapes/tracks` e `imagenes` (sin `Refes`); la corrida los toma sola.
+  **Desde Fase 5 la PC no hace falta.** Corre en GitHub Actions a las 09:00 y 11:00 AR, sube a
+  las 12:00 AR. La tarea local queda pausada como respaldo: no reactivarla (puede subir doble).
 
 ## WyreScapes — Mixtapes ambient diarias en AllusionBeatz (2026-11-21)
 
