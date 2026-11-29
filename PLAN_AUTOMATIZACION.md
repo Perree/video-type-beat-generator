@@ -61,11 +61,15 @@ Dropbox (bajo `/Soft Projects/Type Beat Generator`): `contenido/canales/wyrescap
   veces, y cancelar entre la subida y el guardado también); (d) los tres modos respetan «día ya
   subido», y antes del 1/12 no hay banco (noviembre falla): para `dry_run`/`private_pilot` conviene
   un input `date` → `--date`.
-- [ ] **Fase 4 – Workflow (Haiku).** `.github/workflows/wyrescapes-daily.yml`: cron `0 12 * * *` y
-  `0 14 * * *` (idempotente), `workflow_dispatch` (`dry_run`, `private_pilot`), environment
-  `wyrescapes` solo master, timeout 90. Secretos (`WYRESCAPES_YT_TOKEN_JSON`, `BEAT_DROPBOX_*`,
-  Telegram) con `gh secret set --env wyrescapes` solo con OK de Matías. Corrida `dry_run` y luego
-  `private_pilot` (Matías revisa el video privado).
+- [x] **Fase 4 – Workflow (Haiku).** `.github/workflows/wyrescapes-daily.yml` (commit `db41403`):
+  `workflow_dispatch` (`dry_run`, `private_pilot`, `date` opcional → `--date`), environment
+  `wyrescapes` solo master, timeout 90, concurrency sin cancelar. **`schedule` queda comentado**
+  hasta la Fase 5 (evita doble subida con la tarea local). Secretos cargados por Matías:
+  `WYRESCAPES_YT_TOKEN_JSON`, `BEAT_DROPBOX_APP_KEY`, `BEAT_DROPBOX_REFRESH_TOKEN`; Telegram
+  (`KIT_TELEGRAM_*`) **no** cargado: el script corre sin avisos. Corridas: dry-run
+  `46280154160` OK (título y metadata válidos, sin subir); piloto privado `46280409234` OK
+  (https://youtu.be/-ixxsy6CIYM, privado, sin fecha, día no registrado). Matías lo revisó y está OK.
+  Sin cambios de código en Linux: las dependencias ya estaban en `requirements-worker.txt`.
 - [ ] **Fase 5 – Activación (Haiku).** Apagar la tarea local `wyrescapes-daily`; verificar el primer
   cron real (video programado 12:00 AR, registrado en `published.json` de Dropbox); actualizar memoria
   y este plan; documentar la recarga mensual (aviso Telegram → chat Sonnet «banco de títulos
