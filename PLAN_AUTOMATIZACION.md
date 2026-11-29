@@ -1,5 +1,44 @@
 # Plan: automatizar publicación de type beats (biblioteca + BPM/key + YouTube + Dropbox)
 
+## WyreScapes en la nube — sin PC prendida (2026-11-29)
+
+Motivo: cortes de luz frecuentes; la tarea local de las 09:00 exige la PC prendida. Pasa a GitHub
+Actions como los beats: material y estados en Dropbox, títulos de un **banco mensual** escrito por
+adelantado (sin API de Claude). **Cada fase en un chat distinto, ejecutada con Sonnet (o Haiku donde
+se indica); Opus solo planifica.** Cada fase: tests verdes → marcar acá → commit → merge master → push.
+
+Dropbox (bajo `/Soft Projects/Type Beat Generator`): `contenido/canales/wyrescapes/{tracks,imagenes}/`
+(imágenes sin `Refes`), `datos/wyrescapes/titulos/banco_AAAA-MM.json`,
+`datos/wyrescapes/{state,images,published}.json` (CAS). Reusar `core/kit_cloud.py` (`read_json_rev`,
+`write_json`), `core/beat_assets.py` (`DropboxAssets`), `core/dropbox_layout.py`, patrón de token de
+`core/beat_worker.py:75-87`, y del flujo local `mixtape`, `mixtape_render`, `image_rotation`,
+`wyrescapes_daily.validate_metadata`/`slot_for`, `wyrescapes_upload.upload_scheduled`.
+
+- [ ] **Fase 1 – Banco de títulos (Sonnet).** `core/wyrescapes_bank.py` (esquema
+  `{month, items:[{title, description_body, question, hashtags}]}`, `next_entry` = primer título no
+  publicado, `build_metadata` validado con `validate_metadata`). Banco de diciembre 2026 con 35
+  entradas estilo «someone is still beside you.» (minúscula, punto final, nicho dormir/calma/noche/mar
+  azul; sin repetir publicados ni `MANUAL_TITLES`; nunca «nowayout»). CLI
+  `scripts/wyrescapes_bank.py upload|check` (check = cuántos quedan). `tests/test_wyrescapes_bank.py`.
+- [ ] **Fase 2 – Material y estado a Dropbox (Sonnet).** `core/wyrescapes_cloud.py` (rutas, estados con
+  CAS + reintento, listar/descargar assets a temp). CLI `scripts/wyrescapes_sync.py [--dry-run]`:
+  sube una vez `Desktop\WyreScapes\Tracks`, `Imagenes` (sin `Refes`) y los 3 JSON de `config/`;
+  idempotente. Corrida real y verificación en Dropbox. Tests con transporte falso.
+- [ ] **Fase 3 – Corrida en la nube (Sonnet).** `scripts/wyrescapes_cloud_run.py` (Linux, cwd temporal):
+  estados → si hoy ya se subió, salir → descargar → orden/imagen → render → siguiente título del banco
+  del mes (si falta el nuevo, sigue el anterior) → subir programado 12:00 AR → guardar estados con CAS
+  solo si subió. Token de `WYRESCAPES_YT_TOKEN_JSON`. `--dry-run`, `--private-pilot`. Telegram si
+  quedan ≤7 títulos o falla la subida. Tests con fakes.
+- [ ] **Fase 4 – Workflow (Haiku).** `.github/workflows/wyrescapes-daily.yml`: cron `0 12 * * *` y
+  `0 14 * * *` (idempotente), `workflow_dispatch` (`dry_run`, `private_pilot`), environment
+  `wyrescapes` solo master, timeout 90. Secretos (`WYRESCAPES_YT_TOKEN_JSON`, `BEAT_DROPBOX_*`,
+  Telegram) con `gh secret set --env wyrescapes` solo con OK de Matías. Corrida `dry_run` y luego
+  `private_pilot` (Matías revisa el video privado).
+- [ ] **Fase 5 – Activación (Haiku).** Apagar la tarea local `wyrescapes-daily`; verificar el primer
+  cron real (video programado 12:00 AR, registrado en `published.json` de Dropbox); actualizar memoria
+  y este plan; documentar la recarga mensual (aviso Telegram → chat Sonnet «banco de títulos
+  WyreScapes de <mes>» → `wyrescapes_bank.py upload`).
+
 ## WyreScapes — Mixtapes ambient diarias en AllusionBeatz (2026-11-21)
 
 Canal de música propia (no venta de beats), nicho dormir/calmarse. YouTube AllusionBeatz
