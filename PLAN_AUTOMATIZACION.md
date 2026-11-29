@@ -27,10 +27,20 @@ Dropbox (bajo `/Soft Projects/Type Beat Generator`): `contenido/canales/wyrescap
   `datos/wyrescapes/titulos/banco_2026-12.json` y releído idéntico; credenciales: env
   `BEAT_DROPBOX_*` o el llavero de la app (usar `.venv`, el Python del sistema no tiene `dropbox`).
   Suite 1058 OK, 4 omitidas.
-- [ ] **Fase 2 – Material y estado a Dropbox (Sonnet).** `core/wyrescapes_cloud.py` (rutas, estados con
+- [x] **Fase 2 – Material y estado a Dropbox (Sonnet).** `core/wyrescapes_cloud.py` (rutas, estados con
   CAS + reintento, listar/descargar assets a temp). CLI `scripts/wyrescapes_sync.py [--dry-run]`:
   sube una vez `Desktop\WyreScapes\Tracks`, `Imagenes` (sin `Refes`) y los 3 JSON de `config/`;
   idempotente. Corrida real y verificación en Dropbox. Tests con transporte falso.
+  ✅ COMPLETADA (2026-11-29): `read_state` / `write_state` / `update_state` (estado faltante = error,
+  nunca un vacío), `read_bank(mes)` (cae al mes anterior), `list_tracks` / `list_images` /
+  `downloaded_media` (temporal; nombres originales, baja con `DropboxAssets.download`), subida por
+  partes de 8 MB. CLI con `--force` solo para los JSON. Corrida real: 8 tracks y 36 imágenes (el
+  `.gif` no, la rotación no lo usa) iguales por nombre y hash, 3 estados iguales a los locales;
+  segunda corrida sin subir nada. `tests/test_wyrescapes_cloud.py` 27 OK; suite 1085 OK, 4 omitidas.
+  **Para las fases siguientes:** (a) solo existe el banco de diciembre: antes del 1/12 `read_bank`
+  del mes actual falla; (b) mientras siga la tarea local, los estados de Dropbox quedan atrasados:
+  al apagarla y **antes de que corra el primer cron** (el workflow de la Fase 4 ya lo tendría) correr
+  `wyrescapes_sync.py --force`, si no la nube puede subir dos veces el mismo día o repetir títulos.
 - [ ] **Fase 3 – Corrida en la nube (Sonnet).** `scripts/wyrescapes_cloud_run.py` (Linux, cwd temporal):
   estados → si hoy ya se subió, salir → descargar → orden/imagen → render → siguiente título del banco
   del mes (si falta el nuevo, sigue el anterior) → subir programado 12:00 AR → guardar estados con CAS
