@@ -56,6 +56,17 @@ def write_token(text, folder):
     os.chmod(path, 0o600)
 
 
+STATUS_VAR = 'WYRESCAPES_BANK_STATUS'  # archivo JSON que lee scripts/wyrescapes_bank_alert.py
+
+
+def status_writer(path):
+    """``fn(titulos_restantes, mes)`` que deja el conteo en ``path`` (sin datos del canal)."""
+    def write(left, month):
+        with open(path, 'w', encoding='utf-8') as fh:
+            json.dump({'titles_left': left, 'month': month}, fh)
+    return write
+
+
 def telegram(secrets, send):
     """``fn(texto)``, o None si Telegram no está configurado."""
     if not all((secrets.get(name) or '').strip() for name in TELEGRAM_VARS):
@@ -73,7 +84,10 @@ def main(argv=None, env=None, client_factory=dropbox_client, send=kit_notify.sen
                       help='Sube privado sin programar; no registra el día')
     args = parser.parse_args(argv)
 
-    secrets = take_secrets(os.environ if env is None else env)
+    source = os.environ if env is None else env
+    status_path = (source.get(STATUS_VAR) or '').strip()
+    bank_report = status_writer(status_path) if status_path and not args.dry_run else None
+    secrets = take_secrets(source)
     notify = None if args.dry_run else telegram(secrets, send)
     if notify is None and not args.dry_run:
         print('Telegram sin configurar: no habrá avisos.')
@@ -86,7 +100,7 @@ def main(argv=None, env=None, client_factory=dropbox_client, send=kit_notify.sen
             dbx = client_factory(env=secrets)
             result = runner.run(dbx, args.date, dry_run=args.dry_run,
                                 private_pilot=args.private_pilot, tokens_dir=folder,
-                                notify=notify, **options)
+                                notify=notify, bank_report=bank_report, **options)
     except Exception as exc:
         # En Actions solo el tipo del error: el mensaje de una librería puede traer datos.
         own = isinstance(exc, (runner.RunError, wd.DailyError))

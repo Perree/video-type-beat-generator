@@ -11,6 +11,7 @@ por nombre. Todas las funciones reciben el cliente de Dropbox (``dbx``).
 import contextlib
 import hashlib
 import os
+import re
 import tempfile
 from pathlib import Path
 
@@ -31,6 +32,7 @@ IMAGE_MAX_BYTES = 20 * 1024 * 1024
 CAS_ATTEMPTS = 3
 CHUNK_BYTES = 8 * 1024 * 1024  # más grande que esto se sube por sesión (el tope simple es 150 MB)
 HASH_BLOCK = 4 * 1024 * 1024  # bloque del content_hash de Dropbox
+_BANK_FILE = re.compile(r'^banco_(\d{4}-(?:0[1-9]|1[0-2]))\.json$')
 
 
 class WyreCloudError(RuntimeError):
@@ -93,13 +95,48 @@ def previous_month(month):
     return f'{year - 1}-12' if number == 1 else f'{year}-{number - 1:02d}'
 
 
-def read_bank(month, dbx):
-    """Banco validado de ``month`` (``AAAA-MM``); si no existe, el del mes anterior."""
-    for candidate in (month, previous_month(month)):
-        data, rev = kit_cloud.read_json_rev(bank_mod.dropbox_path(candidate), dbx=dbx)
-        if data is not None or rev is not None:
-            return bank_mod.validate_bank(data)
-    raise WyreCloudError(f'no hay banco de títulos de {month} ni del mes anterior')
+def _months_between(a, b):
+    return (int(a[:4]) * 12 + int(a[5:])) - (int(b[:4]) * 12 + int(b[5:]))
+
+
+def available_banks(dbx):
+    """Meses (``AAAA-MM``) con banco subido a Dropbox, ordenados."""
+    found = set()
+    for entry in list_folder(bank_mod.DROPBOX_DIR, dbx):
+        match = _BANK_FILE.match(entry['name'])
+        if match:
+            found.add(match.group(1))
+    return sorted(found)
+
+
+def bank_order(month, available):
+    """Meses del más cercano al más lejano; a igual distancia gana el anterior."""
+    return sorted(available, key=lambda m: (abs(_months_between(m, month)),
+                                            _months_between(m, month) > 0))
+
+
+def read_bank(month, dbx, published=None):
+    """Banco validado para ``month`` (``AAAA-MM``): el más cercano subido, anterior o posterior.
+
+    Con ``published`` (registro de subidas) prefiere el más cercano que todavía tenga títulos
+    sin usar. Si no hay ningún banco, error; un banco que existe pero es inválido también error
+    (no se salta a otro).
+    """
+    available = available_banks(dbx)
+    if not available:
+        raise WyreCloudError(f'no hay banco de títulos para {month} (ni otro mes subido)')
+    order = bank_order(month, available)
+    chosen = order[0]
+    if published is not None:
+        for candidate in order:
+            data, _ = kit_cloud.read_json_rev(bank_mod.dropbox_path(candidate), dbx=dbx)
+            if data is not None and bank_mod.next_entry(bank_mod.validate_bank(data), published):
+                chosen = candidate
+                break
+    data, rev = kit_cloud.read_json_rev(bank_mod.dropbox_path(chosen), dbx=dbx)
+    if data is None and rev is None:
+        raise WyreCloudError(f'el banco {chosen} desapareció de Dropbox')
+    return bank_mod.validate_bank(data)
 
 
 # --- archivos --------------------------------------------------------------

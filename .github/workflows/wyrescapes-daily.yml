@@ -1,12 +1,11 @@
 name: wyrescapes-daily
 
 on:
-  # Activación en la Fase 5. Dejar comentado hasta apagar la tarea local de las 09:00:
-  # si corre antes, puede subir el mismo día dos veces. Cuando se active, la corrida es
-  # idempotente (un día ya subido no se vuelve a subir).
-  # schedule:
-  #   - cron: '0 12 * * *' # 09:00 Buenos Aires
-  #   - cron: '0 14 * * *' # 11:00 Buenos Aires (reintento; sigue siendo idempotente)
+  # Activo desde la Fase 5 (tarea local pausada). La corrida es idempotente: un día ya subido
+  # no se vuelve a subir, así que el reintento de las 11:00 AR no duplica.
+  schedule:
+    - cron: '0 12 * * *' # 09:00 Buenos Aires
+    - cron: '0 14 * * *' # 11:00 Buenos Aires (reintento; sigue siendo idempotente)
   workflow_dispatch:
     inputs:
       dry_run:
@@ -34,6 +33,10 @@ jobs:
   daily:
     if: github.repository == 'Perree/video-type-beat-generator' && github.ref == 'refs/heads/master'
     environment: wyrescapes # Secretos propios; solo master (ver environment en GitHub).
+    # issues: write solo para el aviso de banco bajo (único job del workflow; sin Telegram).
+    permissions:
+      contents: read
+      issues: write
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -58,6 +61,7 @@ jobs:
           RUN_DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
           RUN_PRIVATE: ${{ github.event_name == 'workflow_dispatch' && inputs.private_pilot && 'true' || 'false' }}
           RUN_DATE: ${{ github.event_name == 'workflow_dispatch' && inputs.date || '' }}
+          WYRESCAPES_BANK_STATUS: ${{ runner.temp }}/wyrescapes_bank_status.json
         run: |
           args=()
           if [ "$RUN_DRY" = "true" ]; then
@@ -69,3 +73,11 @@ jobs:
             args+=(--date "$RUN_DATE")
           fi
           python scripts/wyrescapes_cloud_run.py "${args[@]}"
+      # Aviso de banco bajo: abre/actualiza/cierra el issue «WyreScapes: recargar banco de títulos».
+      # Corre también si la corrida falló (0 títulos) para que el issue quede al día.
+      - name: Aviso de banco de títulos
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WYRESCAPES_BANK_STATUS: ${{ runner.temp }}/wyrescapes_bank_status.json
+        run: python scripts/wyrescapes_bank_alert.py

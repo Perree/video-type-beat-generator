@@ -213,6 +213,30 @@ def test_low_titles_warning(dbx, tokens, count, warns):
         assert 'quedan 7 título(s)' in world.messages[0]
 
 
+def test_bank_report_gets_the_count_and_zero_before_failing(dbx, tokens):
+    _put(dbx, wc.bank_mod.dropbox_path('2026-12'), _bank(count=8))
+    reports = []
+    _run(dbx, World(), tokens, bank_report=lambda left, month: reports.append((left, month)))
+    assert reports == [(7, '2026-12')]
+
+    log = [_published()] + [_published('20261101', _title(n), 'x') for n in (1, 2)]
+    _put(dbx, wc.state_path('published'), log)
+    _put(dbx, wc.bank_mod.dropbox_path('2026-12'), _bank(count=2))
+    reports.clear()
+    with pytest.raises(runner.NoTitlesError):
+        _run(dbx, World(), tokens, bank_report=lambda left, month: reports.append((left, month)))
+    assert reports == [(0, '2026-12')]
+
+
+def test_bank_report_failure_does_not_fail_the_run(dbx, tokens):
+    _put(dbx, wc.bank_mod.dropbox_path('2026-12'), _bank(count=8))
+
+    def broken(left, month):
+        raise OSError('disco lleno')
+
+    assert _run(dbx, World(), tokens, bank_report=broken)['status'] == 'uploaded'
+
+
 def test_failing_notification_does_not_fail_the_run(dbx, tokens):
     _put(dbx, wc.bank_mod.dropbox_path('2026-12'), _bank(count=2))
     world = World()

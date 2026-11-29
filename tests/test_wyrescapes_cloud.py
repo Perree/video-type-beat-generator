@@ -177,12 +177,41 @@ def test_previous_month(month, previous):
     assert wc.previous_month(month) == previous
 
 
-def test_read_bank_falls_back_one_month(dbx):
+def test_read_bank_uses_the_nearest_available_month(dbx):
     dbx.put(wb.dropbox_path('2026-12'), json.dumps(_bank('2026-12')).encode('utf-8'))
     assert wc.read_bank('2026-12', dbx)['month'] == '2026-12'
-    assert wc.read_bank('2027-01', dbx)['month'] == '2026-12'
+    assert wc.read_bank('2027-01', dbx)['month'] == '2026-12'  # el anterior
+    assert wc.read_bank('2026-11', dbx)['month'] == '2026-12'  # hueco del 30/11: el siguiente
+    assert wc.read_bank('2027-02', dbx)['month'] == '2026-12'  # el más cercano que haya
+
+
+def test_read_bank_without_any_bank(dbx):
     with pytest.raises(wc.WyreCloudError, match='no hay banco'):
-        wc.read_bank('2027-02', dbx)
+        wc.read_bank('2026-11', dbx)
+
+
+def test_read_bank_prefers_a_bank_with_titles_left(dbx):
+    dbx.put(wb.dropbox_path('2026-10'), json.dumps(_bank('2026-10')).encode('utf-8'))
+    fresh = _bank('2026-12')
+    fresh['items'][0]['title'] = 'the moon is quiet now.'
+    dbx.put(wb.dropbox_path('2026-12'), json.dumps(fresh).encode('utf-8'))
+    old_titles = [{'title': 'the sea is quiet now.', 'video': 'x', 'youtube_id': 'x'}]
+    # Octubre está agotado (su único título ya se usó): a igual distancia gana diciembre.
+    assert wc.read_bank('2026-11', dbx, old_titles)['month'] == '2026-12'
+    assert wc.read_bank('2026-11', dbx)['month'] == '2026-10'  # sin registro: el anterior
+
+
+def test_bank_order_and_months():
+    assert wc.bank_order('2026-11', ['2026-10', '2026-12']) == ['2026-10', '2026-12']
+    assert wc.bank_order('2026-11', ['2026-12', '2027-03']) == ['2026-12', '2027-03']
+    assert wc.previous_month('2027-01') == '2026-12'
+
+
+def test_available_banks_ignores_other_files(dbx):
+    dbx.put(wb.dropbox_path('2026-12'), json.dumps(_bank('2026-12')).encode('utf-8'))
+    dbx.put(wc.DATA_DIR + '/titulos/notas.txt', b'x')
+    dbx.put(wc.DATA_DIR + '/titulos/banco_2026-13.json', b'{}')
+    assert wc.available_banks(dbx) == ['2026-12']
 
 
 def test_read_bank_invalid_does_not_fall_back(dbx):

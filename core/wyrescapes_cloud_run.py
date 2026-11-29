@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 
 from core import image_rotation, kit_notify, mixtape, youtube
 from core import wyrescapes_bank as bank_mod
+from core import wyrescapes_bank_alert as alert
 from core import wyrescapes_cloud as cloud
 from core import wyrescapes_cloud_save as save
 from core import wyrescapes_daily as wd
@@ -21,7 +22,7 @@ from core import wyrescapes_upload as wu
 from core.ffmpeg_util import get_media_duration
 from core.mixtape_render import render, track_durations
 
-LOW_TITLES = 7  # avisar cuando en el banco quedan estos o menos
+LOW_TITLES = alert.LOW_TITLES  # avisar cuando en el banco quedan estos o menos
 RELOAD_HINT = ('Cargar el banco del mes que sigue (chat «banco de títulos WyreScapes de <mes>» → '
                'scripts/wyrescapes_bank.py upload).')
 
@@ -59,6 +60,16 @@ def _safe_notify(notify, text, log):
         log(f'Aviso: no se pudo mandar el Telegram ({type(exc).__name__}).')
 
 
+def _report_bank(bank_report, left, month, log):
+    """Deja ``left`` y ``month`` para el aviso del issue; si falla, no cambia la corrida."""
+    if bank_report is None:
+        return
+    try:
+        bank_report(left, month)
+    except Exception as exc:
+        log(f'Aviso: no se pudo guardar el estado del banco ({type(exc).__name__}).')
+
+
 def error_kind(error):
     """Tipo (y código HTTP si lo hay) del error, sin su mensaje."""
     link = error
@@ -89,7 +100,7 @@ def failure_text(error, private_pilot=False):
 
 
 def run(dbx, day=None, *, dry_run=False, private_pilot=False, tokens_dir=None, notify=None,
-        clock=_utc_now, renderer=render, probe=get_media_duration,
+        bank_report=None, clock=_utc_now, renderer=render, probe=get_media_duration,
         can_open=image_rotation.ffmpeg_can_open, upload_options=None, rng=None, log=print,
         sleep=time.sleep):
     """Una corrida. Devuelve un dict con ``status``: already, dry-run, pilot o uploaded.
@@ -99,6 +110,8 @@ def run(dbx, day=None, *, dry_run=False, private_pilot=False, tokens_dir=None, n
         day: día a publicar; None = hoy en Argentina (y se anotan los días perdidos).
         tokens_dir: carpeta temporal con ``wyrescapes.json`` (no hace falta en dry-run).
         notify: ``fn(texto)`` o None; solo se usa para el aviso de pocos títulos.
+        bank_report: ``fn(titulos_restantes, mes)`` o None; lo llama con el conteo real
+            (también con 0 antes de fallar) para el aviso por issue de GitHub.
         upload_options: argumentos extra para ``wu.upload_scheduled`` (tests).
 
     Ante un fallo levanta la excepción con ``step`` puesto. Los estados remotos solo se
@@ -119,11 +132,12 @@ def run(dbx, day=None, *, dry_run=False, private_pilot=False, tokens_dir=None, n
 
         step = 'banco de títulos'
         month = f'{day:%Y-%m}'
-        bank = cloud.read_bank(month, dbx)
+        bank = cloud.read_bank(month, dbx, published)
         if bank.get('month') != month:
             log(f'Aviso: falta el banco de {month}; se usa el de {bank.get("month")}.')
         entry = bank_mod.next_entry(bank, published)
         if entry is None:
+            _report_bank(bank_report, 0, bank.get('month'), log)
             raise NoTitlesError(f'no quedan títulos en el banco de {bank.get("month")}.')
         meta = wd.validate_metadata(bank_mod.build_metadata(entry), published)
 
@@ -200,6 +214,7 @@ def run(dbx, day=None, *, dry_run=False, private_pilot=False, tokens_dir=None, n
                     publish_at = uploaded['publish_at']
 
         left = bank_mod.remaining(bank, counted)
+        _report_bank(bank_report, left, bank.get('month'), log)
         if left <= LOW_TITLES:
             text = (f'WyreScapes: quedan {left} título(s) en el banco de {bank.get("month")}. '
                     f'{RELOAD_HINT}')
