@@ -41,11 +41,26 @@ Dropbox (bajo `/Soft Projects/Type Beat Generator`): `contenido/canales/wyrescap
   del mes actual falla; (b) mientras siga la tarea local, los estados de Dropbox quedan atrasados:
   al apagarla y **antes de que corra el primer cron** (el workflow de la Fase 4 ya lo tendría) correr
   `wyrescapes_sync.py --force`, si no la nube puede subir dos veces el mismo día o repetir títulos.
-- [ ] **Fase 3 – Corrida en la nube (Sonnet).** `scripts/wyrescapes_cloud_run.py` (Linux, cwd temporal):
+- [x] **Fase 3 – Corrida en la nube (Sonnet).** `scripts/wyrescapes_cloud_run.py` (Linux, cwd temporal):
   estados → si hoy ya se subió, salir → descargar → orden/imagen → render → siguiente título del banco
   del mes (si falta el nuevo, sigue el anterior) → subir programado 12:00 AR → guardar estados con CAS
   solo si subió. Token de `WYRESCAPES_YT_TOKEN_JSON`. `--dry-run`, `--private-pilot`. Telegram si
   quedan ≤7 títulos o falla la subida. Tests con fakes.
+  ✅ COMPLETADA (2026-11-29): `core/wyrescapes_cloud_run.py` (flujo),
+  `core/wyrescapes_cloud_save.py` (los 3 estados por CAS, `published` primero, reaplicar no duplica)
+  y el CLI `scripts/wyrescapes_cloud_run.py [--date] [--dry-run | --private-pilot]`. Relee
+  `published` justo antes de subir; los días perdidos solo se anotan junto con una subida real y sin
+  `--date`. Corrida real `--dry-run --date 2026-12-01` desde un temporal, en Windows: 8 tracks,
+  31:33, 1893,0 s, 79 MB, ~3 min, título «you can put the day down now.», 35 títulos libres, estados
+  sin tocar. No probada en Linux ni con subida real. `tests/test_wyrescapes_cloud_run.py` 31 OK;
+  suite 1116 OK, 4 omitidas.
+  **Para la Fase 4:** (a) dependencias: `ffmpeg` por apt y `requirements-worker.txt`; (b) secretos:
+  `WYRESCAPES_YT_TOKEN_JSON` (= contenido de `tokens/wyrescapes.json`), `BEAT_DROPBOX_APP_KEY`,
+  `BEAT_DROPBOX_REFRESH_TOKEN` y, opcionales, `KIT_TELEGRAM_TOKEN` / `KIT_TELEGRAM_CHAT_ID`;
+  (c) un grupo `concurrency` sin `cancel-in-progress` (dos corridas a la vez podrían subir dos
+  veces, y cancelar entre la subida y el guardado también); (d) los tres modos respetan «día ya
+  subido», y antes del 1/12 no hay banco (noviembre falla): para `dry_run`/`private_pilot` conviene
+  un input `date` → `--date`.
 - [ ] **Fase 4 – Workflow (Haiku).** `.github/workflows/wyrescapes-daily.yml`: cron `0 12 * * *` y
   `0 14 * * *` (idempotente), `workflow_dispatch` (`dry_run`, `private_pilot`), environment
   `wyrescapes` solo master, timeout 90. Secretos (`WYRESCAPES_YT_TOKEN_JSON`, `BEAT_DROPBOX_*`,
