@@ -14,12 +14,19 @@ Dropbox (bajo `/Soft Projects/Type Beat Generator`): `contenido/canales/wyrescap
 `core/beat_worker.py:75-87`, y del flujo local `mixtape`, `mixtape_render`, `image_rotation`,
 `wyrescapes_daily.validate_metadata`/`slot_for`, `wyrescapes_upload.upload_scheduled`.
 
-- [ ] **Fase 1 – Banco de títulos (Sonnet).** `core/wyrescapes_bank.py` (esquema
+- [x] **Fase 1 – Banco de títulos (Sonnet).** `core/wyrescapes_bank.py` (esquema
   `{month, items:[{title, description_body, question, hashtags}]}`, `next_entry` = primer título no
   publicado, `build_metadata` validado con `validate_metadata`). Banco de diciembre 2026 con 35
   entradas estilo «someone is still beside you.» (minúscula, punto final, nicho dormir/calma/noche/mar
   azul; sin repetir publicados ni `MANUAL_TITLES`; nunca «nowayout»). CLI
   `scripts/wyrescapes_bank.py upload|check` (check = cuántos quedan). `tests/test_wyrescapes_bank.py`.
+  ✅ COMPLETADA (2026-11-29): `load_bank`, `validate_bank`, `next_entry` / `remaining` (con la lista
+  del registro de publicados), `build_metadata` (sin link de Spotify, lo antepone
+  `validate_metadata`) y `dropbox_path(mes)`. `config/wyrescapes_bank_2026-12.json` (35 entradas,
+  sin duración en el texto porque cambia con los tracks). Subido de verdad a
+  `datos/wyrescapes/titulos/banco_2026-12.json` y releído idéntico; credenciales: env
+  `BEAT_DROPBOX_*` o el llavero de la app (usar `.venv`, el Python del sistema no tiene `dropbox`).
+  Suite 1058 OK, 4 omitidas.
 - [ ] **Fase 2 – Material y estado a Dropbox (Sonnet).** `core/wyrescapes_cloud.py` (rutas, estados con
   CAS + reintento, listar/descargar assets a temp). CLI `scripts/wyrescapes_sync.py [--dry-run]`:
   sube una vez `Desktop\WyreScapes\Tracks`, `Imagenes` (sin `Refes`) y los 3 JSON de `config/`;
