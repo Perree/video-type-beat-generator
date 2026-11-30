@@ -2471,7 +2471,11 @@ Pendiente del usuario antes de las fases marcadas:
   `slots[].format: short|long`): corto = 4 loops (~1–1:30), largo = 6–8 loops (~2–3 min, el largo de los mejores
   videos). Guardar el formato en cada `run` para comparar después. Kits con pocos loops: solo corto.
   Tests y simulación de 8 semanas con la Fase 4.
-- [ ] **Fase 6 – Catálogo y rotación (Haiku).** Revisar en Dropbox qué kits de guitarras existen y no están en
+- [ ] **Fase 6 – Catálogo y rotación (Haiku).** Corregir géneros mal cargados en `kits.json` (2026-11-30: `SAUCO`
+  y `Yourself` son de guitarras y figuran como `reggaeton house`; los `FREE LOOP KIT - …` también, pero son gratis e
+  inactivos: no se venden, quedan afuera). El nombre del kit es lo que va antes del primer " - " (ya lo hace el nombre
+  corto: "CYPRUS - … (Production Suite)" → "CYPRUS"); vale para el título y para el texto del video (Fase 3).
+  Revisar en Dropbox qué kits de guitarras existen y no están en
   `kits.json` (o están inactivos), y proponer al usuario cuáles activar. Simular 8 semanas con los slots y formatos
   nuevos: ningún slot vacío y cuántas veces se repite un loop. Si las guitarras no alcanzan, decidir con el usuario
   (más kits, o más formato corto).
