@@ -1,0 +1,33 @@
+{
+  "frame": {
+    "enabled": true,
+    "position": "bottom",
+    "crop_top": 0.3,
+    "crop_by_file": {
+      "juice_pin_05.jpg": 0.55,
+      "juice_pin_13.jpg": 0.8,
+      "juice_pin_22.jpg": 0.85,
+      "juice_pin_30.jpg": 0.8,
+      "afro_rnb_pin_09.jpg": 0.05
+    },
+    "name": {
+      "font": "great_vibes",
+      "fallback_font": "oswald",
+      "size": 200,
+      "min_size": 120
+    },
+    "logo": {
+      "path": "assets/wyresounds_logo.png",
+      "height": 150,
+      "opacity": 0.75,
+      "corner": "top_right"
+    },
+    "notice": {
+      "text": "By downloading this kit, you agree to the Terms of Use\nlisted in the description. Please read them first.",
+      "font": "poppins",
+      "size": 30,
+      "opacity": 0.95,
+      "thumbnail": false
+    }
+  }
+}

@@ -22,6 +22,7 @@ import io
 import json
 import os
 import re
+import shutil
 import tempfile
 import unicodedata
 import urllib.error
@@ -32,7 +33,8 @@ from functools import partial
 
 from PIL import Image, ImageEnhance, ImageOps
 
-from core import dropbox_client, kit_cloud, kit_http, kit_llm, kit_notify, kit_source, kit_spend
+from core import (dropbox_client, kit_cloud, kit_frame, kit_http, kit_llm, kit_notify, kit_source,
+                  kit_spend)
 
 ENV_KEY = 'KIT_IMAGE_API_KEY'
 MODE_AUTO, MODE_MANUAL = 'auto', 'manual'
@@ -566,6 +568,15 @@ def _prepare_cover(src, dest, size=FREE_SIZE):
     return dest
 
 
+def _keep_original(src, work_dir, remote_path):
+    """La imagen sin tocar y con su nombre: ``kit_frame`` la recorta él mismo."""
+    with Image.open(src) as image:
+        image.verify()
+    folder = os.path.join(work_dir, 'kit_original')
+    os.makedirs(folder, exist_ok=True)
+    return shutil.copyfile(src, os.path.join(folder, os.path.basename(str(remote_path))))
+
+
 def _images(entries):
     return [{'name': e['name'], 'path': e['path']}
             for e in entries if not e['is_folder'] and dropbox_client.is_image(e['name'])]
@@ -614,7 +625,10 @@ def dropbox_image(kit_cfg, store, rng, work_dir, dbx=None, now=None, fetch=None)
         out = os.path.join(work_dir, FREE_NAME)
         with tempfile.TemporaryDirectory(prefix='kit_free_') as tmp:
             local = (fetch or partial(kit_source.download_pack_files, dbx=dbx))(chosen, tmp)
-            _prepare_cover(local[0], out)
+            if kit_frame.settings(kit_cfg.get('frame')):
+                out = _keep_original(local[0], work_dir, chosen[0])
+            else:
+                _prepare_cover(local[0], out)
     except Exception as exc:
         print(f"Portada sin IA: no se pudo usar una imagen de Dropbox ({type(exc).__name__}).")
         return None, []
