@@ -3,7 +3,8 @@
 
 Lee y escribe en Dropbox, vía ``kit_cloud``, dos JSON: ``kits.json`` (catálogo) y la config
 del worker, de la que solo toca las claves ``kit_preview.{channel, slots, genres, cover_mode,
-dropbox_root, scan_folders, loops_dirs, ignore_names, scan_max_depth}``,
+dropbox_root, scan_folders, loops_dirs, ignore_names, scan_max_depth}`` (las reglas propias de
+cada horario, como ``slots[].genres``, se conservan: ver ``kit_slots``),
 ``kit_preview.art.{refs_root, prompt}``, ``kit_preview.spend.{monthly_cap_usd,
 max_images_per_run}``, ``kit_preview.seo`` (ficha de SEO por género) y
 ``kit_preview.names.vary_name``. Los secretos (Telegram, YouTube, Dropbox, claves de API) viven
@@ -14,8 +15,8 @@ import copy
 import os
 from urllib.parse import urlparse
 
-from core import (kit_catalog, kit_cloud, kit_notify, kit_seo, kit_source, kit_spend,
-                  kit_state)
+from core import (kit_catalog, kit_cloud, kit_notify, kit_seo, kit_slots, kit_source,
+                  kit_spend, kit_state)
 from core import dropbox_layout
 
 CONFIG_PATH = os.environ.get('KIT_CONFIG_PATH') or dropbox_layout.KITS_CONFIG
@@ -192,7 +193,7 @@ def validate_settings(form):
     """Valida el formulario de configuración y devuelve un dict normalizado.
 
     Args:
-        form: ``{channel, slots: [{weekday, hour, minute}], genres: [str], refs_root,
+        form: ``{channel, slots: [{weekday, hour, minute, genres?}], genres: [str], refs_root,
             cover_mode}`` y, opcionales, ``dropbox_root``, ``scan_folders``, ``loops_dirs``,
             ``ignore_names``, ``scan_max_depth``, ``art_prompt``, ``monthly_cap_usd``,
             ``max_images_per_run``, ``seo`` (``{genero: ficha}``) y ``vary_name`` (las que
@@ -218,6 +219,13 @@ def validate_settings(form):
     genres = parse_genres('\n'.join(form.get('genres') or []))
     if not genres:
         raise SettingsError('Cargá al menos un género.')
+    # slots sale en el orden del formulario: cada uno recibe su regla de géneros.
+    for i, (item, slot) in enumerate(zip(slots, form['slots']), 1):
+        if kit_slots.GENRES in slot:
+            try:
+                item[kit_slots.GENRES] = kit_slots.clean_genres(slot[kit_slots.GENRES], genres)
+            except ValueError as exc:
+                raise SettingsError(f'Horario {i}: {exc}') from None
     refs_root = _text(form.get('refs_root')).rstrip('/')
     # Los espacios valen: la carpeta estándar (/Soft Projects/...) los tiene y la API de Dropbox los acepta.
     if refs_root and (not refs_root.startswith('/') or any(c in '\r\n\t' for c in refs_root)):
@@ -243,7 +251,7 @@ def apply_to_config(config, settings):
     kit = new.get('kit_preview')
     if not isinstance(kit, dict):
         kit = new['kit_preview'] = {}
-    kit['slots'] = [dict(s) for s in settings['slots']]
+    kit['slots'] = kit_slots.keep_rules(kit.get('slots'), settings['slots'])
     kit['genres'] = list(settings['genres'])
     kit['cover_mode'] = settings['cover_mode']
     if settings['channel']:

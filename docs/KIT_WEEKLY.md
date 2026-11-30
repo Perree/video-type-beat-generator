@@ -59,6 +59,24 @@ Qué kits salen y cómo se arma cada video lo decide `core/kit_week.py`:
   puede haber una semana incompleta cada tanto: se evita con más kits o con `cycle_rest_days: 28`.
 - Renombrar la carpeta de un kit en Dropbox lo convierte en un kit nuevo: hay que actualizar `folder` en `kits.json`.
 
+### Reparto por género
+
+Opcional, apagado sin la clave: cada horario de `kit_preview.slots` puede decir qué géneros acepta
+(`core/kit_slots.py`).
+
+```json
+{"weekday": 0, "hour": 18, "minute": 0, "genres": ["guitarras"]}
+```
+
+- El horario toma, entre los kits disponibles de esos géneros, el que hace más que no sale. Un horario sin `genres`
+  toma cualquier kit, como siempre.
+- Si no queda ninguno de sus géneros (o ninguno da video), usa cualquier otro antes que quedar vacío: lo dicen el log
+  y el resumen de Telegram.
+- Los nombres son los de `kit_preview.genres`. Una regla mal cargada no frena la semana: avisa por Telegram.
+- El panel no muestra la regla, pero la conserva al guardar (se reconoce por día y hora; si cambiás el horario de una
+  fila sin agregar ni quitar horarios, la regla se queda en esa fila). Para cambiarla se edita la config.
+- Bloque de WyreSounds (2 videos de guitarras y 1 de reggaeton house o afro R&B): `docs/wyresounds.slots.json`.
+
 En la PC, sin variables `KIT_*`, el worker usa `tokens/` y `config/` locales; `--cloud-config` lee la config de Dropbox
 aunque exista `config/app_config.json` (así corre **Probar sin subir** del panel).
 

@@ -27,8 +27,8 @@ SCRIPTS = os.path.join(ROOT, 'scripts')
 if SCRIPTS not in sys.path:
     sys.path.insert(0, SCRIPTS)
 
-from core import (kit_art, kit_channel, kit_cloud, kit_notify, kit_settings, kit_spend,
-                  kit_state, kit_trends)
+from core import (kit_art, kit_catalog, kit_channel, kit_cloud, kit_notify, kit_settings,
+                  kit_slots, kit_spend, kit_state, kit_trends)
 from core import human_schedule
 from core.kit_publish import DEFAULT_SLOTS, next_slot
 from core.publish_at import local_to_youtube_publish_at
@@ -234,8 +234,11 @@ def run_weekly(*, app_config, channel, channel_templates, dbx, dry_run=False, no
     tz = local_tz()
     now_local = now or datetime.now(tz).replace(tzinfo=None)
     kit_cfg = app_config.get('kit_preview') or {}
-    slots_cfg = human_schedule.annotate(kit_cfg.get('slots') or list(DEFAULT_SLOTS),
-                                        kit_cfg.get('human_schedule'))
+    # Reglas por horario (kit_preview.slots[].genres): sin ellas todo sale como siempre.
+    slots_cfg, slot_warnings = kit_slots.check(
+        human_schedule.annotate(kit_cfg.get('slots') or list(DEFAULT_SLOTS),
+                                kit_cfg.get('human_schedule')),
+        kit_catalog.configured_genres(app_config))
     # Un video por horario configurado, hasta SLOTS_PER_WEEK: con un solo horario sale uno.
     count = min(len(slots_cfg), SLOTS_PER_WEEK)
     slots, proposed = [], []
@@ -296,7 +299,7 @@ def run_weekly(*, app_config, channel, channel_templates, dbx, dry_run=False, no
             print(f"Fallo en lock ({type(exc).__name__}).")
             return 1
 
-    videos, warnings, used, failure = [], [], set(), None
+    videos, warnings, used, failure = [], list(slot_warnings), set(), None
     deferred = False
     from core.upload_budget import UploadDeferred
     skipped = unfilled = collided = 0
@@ -354,8 +357,10 @@ def run_weekly(*, app_config, channel, channel_templates, dbx, dry_run=False, no
                 continue
             store.proposed = iso
             done = slot_taken = False
+            wanted = kit_slots.spec_for(slot, slots_cfg).get(kit_slots.GENRES)
             while queue and not done:
-                selection = queue.pop(0)
+                index, other_genre = kit_slots.pick(queue, week['entries'], wanted)
+                selection = queue.pop(index)
                 path = selection['pack']['dropbox_path']
                 if dry_run:
                     used.add(path)
@@ -375,8 +380,8 @@ def run_weekly(*, app_config, channel, channel_templates, dbx, dry_run=False, no
                     skipped += 1
                     continue
                 except kit_week.SlotTaken:
-                    # El kit no se subió: vuelve primero a la cola para el próximo horario.
-                    queue.insert(0, selection)
+                    # El kit no se subió: vuelve a su lugar de la cola para el próximo horario.
+                    queue.insert(index, selection)
                     slot_taken = True
                     break
                 except UploadDeferred as exc:
@@ -399,6 +404,11 @@ def run_weekly(*, app_config, channel, channel_templates, dbx, dry_run=False, no
             if failure or deferred:
                 break
             if done:
+                if other_genre:
+                    warnings.append(
+                        f"El horario del {slot:%d/%m} no tenía kit disponible de sus géneros "
+                        f"({', '.join(wanted)}): se usó uno de otro género.")
+                    print(f"{step}: sin kit de sus géneros, va uno de otro género.")
                 print(f"{step}: ok.")
             elif slot_taken:
                 collided += 1
