@@ -1,5 +1,5 @@
 {
-  "_note": "Ficha «guitarras» de WyreSounds para aplicar en la Fase 7: reemplaza kit_preview.seo.guitarras en datos/loop_kits/config.json. fixed_tags van en todos los títulos; el resto de los lugares (hasta 4 en total) sale de tags, en orden al azar.",
+  "_note": "Fichas de WyreSounds para aplicar en la Fase 7: reemplazan kit_preview.seo.guitarras y agregan kit_preview.seo['guitarras afro rnb'] en datos/loop_kits/config.json. fixed_tags van en todos los títulos; el resto de los lugares (hasta 4 en total) sale de tags, en orden al azar.",
   "seo": {
     "guitarras": {
       "phrases": [
@@ -9,8 +9,42 @@
         "(GUITAR) Juice WRLD Loop Kit"
       ],
       "artists": [],
-      "tags": ["Guitar", "Emotional", "Dark", "Sad", "Melodic", "Sample Pack"],
-      "fixed_tags": ["Guitar", "Sample Pack"],
+      "tags": [
+        "Guitar",
+        "Emotional",
+        "Dark",
+        "Sad",
+        "Melodic",
+        "Sample Pack"
+      ],
+      "fixed_tags": [
+        "Guitar",
+        "Sample Pack"
+      ],
+      "title_template": "[FREE] {phrase} - \"{name}\" | ({tags})"
+    },
+    "guitarras afro rnb": {
+      "phrases": [
+        "Tems Loop Kit",
+        "Afro R&B Guitar Loop Kit",
+        "Tems x WizKid Loop Kit",
+        "(GUITAR) Afro R&B Loop Kit"
+      ],
+      "artists": [],
+      "tags": [
+        "Guitar",
+        "Afro Soul",
+        "R&B",
+        "Afrobeats",
+        "Emotional",
+        "Smooth",
+        "Melodic",
+        "Sample Pack"
+      ],
+      "fixed_tags": [
+        "Guitar",
+        "Sample Pack"
+      ],
       "title_template": "[FREE] {phrase} - \"{name}\" | ({tags})"
     }
   }
