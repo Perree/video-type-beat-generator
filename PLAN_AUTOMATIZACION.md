@@ -2499,7 +2499,7 @@ Pendiente del usuario antes de las fases marcadas:
     `kit_preview.genres` de la config; copia previa `tokens/wyresounds_config_before_genre.json`). Los 4 quedan
     inactivos hasta que `referencias/guitarras_afro_rnb/fondos` tenga imágenes (ya tiene 20; activación en la Fase 7).
     `999 - … (Production Suite) (1)` (112 loops, sin link) se ignora por pedido del usuario. Los `FREE LOOP KIT` y
-    `FREE Bloody Valentine` son gratis: fuera. Ficha de títulos del género nuevo: pendiente, va a la Fase 7.
+    `FREE Bloody Valentine` son gratis: fuera. Ficha de títulos del género nuevo aprobada por el usuario (2026-11-30) y lista en `docs/wyresounds.seo.json`: `[FREE] {phrase} - "{name}" | ({tags})`, frases `Tems Loop Kit`, `Afro R&B Guitar Loop Kit`, `Tems x WizKid Loop Kit`, `(GUITAR) Afro R&B Loop Kit`; fijas Guitar y Sample Pack.
   - Guitarras Juice WRLD activas (género `guitarras`): 999 (34 loops), MIDNIGHT (8), Lucid Dreams (7), Take Me Back (6).
   - Simulación 8 semanas (`tokens/f6_sim.py`, `kit_cycle.pick_week` real; 3 slots por semana: 2 Juice WRLD + 1 entre
     reggaeton house y guitarras afro R&B, con los 3 afro contados como activos): **sin slots vacíos** en ninguno de los
@@ -2511,7 +2511,7 @@ Pendiente del usuario antes de las fases marcadas:
   - Conclusión: las guitarras Juice WRLD son el cuello de botella: 4 kits alcanzan para 8 semanas, pero cada uno vuelve
     cada 2 semanas. Más kits o más formato corto (Fase 5) lo alivian.
 - [ ] **Fase 7 – Activación (Sonnet).** Config en Dropbox por CAS (copia previa en `tokens/`): descripción (F1),
-  ficha `guitarras` (F2), cuadro (F3), reparto y slots (F4), formatos (F5), kits activos (F6). Verificar que los
+  fichas `guitarras` y `guitarras afro rnb` (`docs/wyresounds.seo.json`), cuadro (F3), reparto y slots (F4), formatos (F5), kits activos (F6). Verificar que los
   otros canales quedan iguales. Dry-run de Actions, piloto privado, mostrar el video al usuario y marcar el plan.
 - [ ] **Fase 8 – Medición a las 4 semanas (Opus).** Comparar por formato (corto/largo) y por variante de título:
   vistas, retención y clics. Opcional: links de compra etiquetados por video para saber cuál vende (antes,
