@@ -26,6 +26,7 @@ NOW = datetime(2026, 10, 7, 10, 0)
 EXPECTED_UTC = ['2026-10-07T21:00:00Z', '2026-10-09T21:00:00Z', '2026-10-12T21:00:00Z']
 PACK_NAMES = [f'SmokePack{i}' for i in range(5)]
 FAKE_TOKEN = 'SMOKE-TELEGRAM-TOKEN-123'
+START = 'Automatización de Loop kits iniciada'
 
 
 class FakeTelegram:
@@ -34,6 +35,12 @@ class FakeTelegram:
 
     def send(self, text, photo=None):
         self.sent.append(text)
+
+    def after_start(self):
+        """Avisos posteriores al de inicio; None si una corrida real no avisó que arrancó."""
+        if not self.sent or START not in self.sent[0]:
+            return None
+        return self.sent[1:]
 
 
 class Counters:
@@ -155,7 +162,8 @@ def _check_calendar(out_dir):
     code, log = _run(dbx2, tg2, out_dir, calendar_fn=down)
     if code != 1 or Counters.uploads or dbx2.uploads or 'SECRET' in log:
         return f"calendario caído: code={code} subidas={Counters.uploads} escrituras={dbx2.uploads}"
-    if len(tg2.sent) != 1 or 'calendario' not in tg2.sent[0] or 'SECRET' in tg2.sent[0]:
+    sent = tg2.after_start()
+    if sent is None or len(sent) != 1 or 'calendario' not in sent[0] or 'SECRET' in sent[0]:
         return f"calendario caído: alerta incorrecta {tg2.sent}"
     return None
 
@@ -195,7 +203,7 @@ def _check_notify():
 def _check_template(out_dir):
     """Portada por plantilla: el máximo por corrida corta, pasa a manual y el gasto queda guardado."""
     from PIL import Image
-    from core import kit_spend, kit_template_art
+    from core import kit_art, kit_spend, kit_template_art
     calls = []
 
     def art_client(prompt, image_paths, cfg):
@@ -217,6 +225,8 @@ def _check_template(out_dir):
         'spend': {'max_images_per_run': 2, 'image_cost_usd': 0.25}})
     real = kit_template_art.list_folder
     kit_template_art.list_folder = list_folder
+    # La IA está apagada por defecto (2026-11-09): acá se prende para cubrir su tope de gasto.
+    ai_enabled, kit_art.AI_IMAGES_ENABLED = kit_art.AI_IMAGES_ENABLED, True
     try:
         _reset()
         dbx, tg = FakeDropbox(), FakeTelegram()
@@ -224,6 +234,7 @@ def _check_template(out_dir):
                                                                       'art_notify': tg.send})
     finally:
         kit_template_art.list_folder = real
+        kit_art.AI_IMAGES_ENABLED = ai_enabled
     state = kit_state.load(dbx=dbx)
     if code != 0 or Counters.uploads != 3:
         return f"template: code={code} subidas={Counters.uploads}"
@@ -236,7 +247,7 @@ def _check_template(out_dir):
     if sum(1 for r in refs if r) != 2 or len({r[0] for r in refs if r}) != 2:
         return f"template: los fondos usados no quedaron en el estado: {refs}"
     caps = [t for t in tg.sent if 'máximo de imágenes' in t]
-    if len(caps) != 1 or len(tg.sent) != 2:
+    if len(caps) != 1 or len(tg.after_start() or []) != 2:
         return f"template: debía haber un aviso del tope y el resumen: {tg.sent}"
     if any(name in t for t in caps + [log] for name in PACK_NAMES):
         return "template: un aviso o el log nombra un kit"
@@ -270,7 +281,8 @@ def main():
             return _fail(f"publishAt en UTC incorrecto: {Counters.publish_ats}")
         if state['lock'] is not None:
             return _fail("el lock quedó tomado")
-        if len(tg.sent) != 1 or tg.sent[0].count('https://studio.youtube.com/video/') != 3:
+        sent = tg.after_start()
+        if sent is None or len(sent) != 1 or sent[0].count('https://studio.youtube.com/video/') != 3:
             return _fail(f"resumen de Telegram incorrecto: {tg.sent}")
         if any(name in log for name in PACK_NAMES):
             return _fail("el log imprimió un nombre de kit")
@@ -331,6 +343,7 @@ def main():
         if code != 0 or Counters.uploads or Counters.renders or dbx4.uploads:
             return _fail(f"dry-run tocó algo externo: subidas={Counters.uploads} "
                          f"renders={Counters.renders} dropbox={dbx4.uploads}")
+        # El dry-run no manda el aviso de inicio: solo su resumen.
         if len(tg4.sent) != 1 or '3 kit(s) distintos' not in tg4.sent[0]:
             return _fail(f"dry-run no eligió 3 kits distintos: {tg4.sent}")
 
@@ -342,7 +355,7 @@ def main():
         lock = kit_state.load(dbx=dbx5)['lock']
         if code != 1 or Counters.uploads or not lock or lock['owner'] != 'otro':
             return _fail("con lock ajeno el worker corrió o lo liberó")
-        if not tg5.sent or 'lock' not in tg5.sent[0]:
+        if len(tg5.after_start() or []) != 1 or 'lock' not in tg5.sent[1]:
             return _fail("con lock ajeno no hubo alerta")
 
         err = _check_template(out_dir)
