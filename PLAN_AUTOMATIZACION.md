@@ -93,6 +93,10 @@ Dropbox (bajo `/Soft Projects/Type Beat Generator`): `contenido/canales/wyrescap
   `contenido/canales/wyrescapes/tracks` e `imagenes` (sin `Refes`); la corrida los toma sola.
   **Desde Fase 5 la PC no hace falta.** Corre en GitHub Actions a las 09:00 y 11:00 AR, sube a
   las 12:00 AR. La tarea local queda pausada como respaldo: no reactivarla (puede subir doble).
+**Horarios de respaldo (2026-11-30):** GitHub no disparó los crons de las 09:00 y 11:00 AR (se subió
+a mano); ahora son 09:17, 09:47, 10:23, 11:13 y 11:41 AR. Un día ya anotado en `published.json` se
+saltea. Ojo: si una subida falla a medias (subió pero no quedó anotada), el horario siguiente puede
+duplicarla: desactivar el workflow y mirar YouTube Studio.
 
 ## WyreScapes — Mixtapes ambient diarias en AllusionBeatz (2026-11-21)
 

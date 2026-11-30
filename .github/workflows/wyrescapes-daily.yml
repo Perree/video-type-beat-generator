@@ -1,11 +1,17 @@
 name: wyrescapes-daily
 
 on:
-  # Activo desde la Fase 5 (tarea local pausada). La corrida es idempotente: un día ya subido
-  # no se vuelve a subir, así que el reintento de las 11:00 AR no duplica.
+  # Activo desde la Fase 5 (tarea local pausada). GitHub demora o directamente saltea los crons,
+  # sobre todo los de la hora en punto: por eso hay varios horarios de respaldo fuera de hora,
+  # todos antes de las 12:00 AR. Sobran sin riesgo: la corrida es idempotente (un día ya subido
+  # se saltea) y el grupo `concurrency` impide corridas en paralelo. Excepción: si el video sube
+  # pero no se guarda published.json, desactivar el workflow (el horario siguiente lo repetiría).
   schedule:
-    - cron: '0 12 * * *' # 09:00 Buenos Aires
-    - cron: '0 14 * * *' # 11:00 Buenos Aires (reintento; sigue siendo idempotente)
+    - cron: '17 12 * * *' # 09:17 Buenos Aires
+    - cron: '47 12 * * *' # 09:47 Buenos Aires (respaldo)
+    - cron: '23 13 * * *' # 10:23 Buenos Aires (respaldo)
+    - cron: '13 14 * * *' # 11:13 Buenos Aires (respaldo)
+    - cron: '41 14 * * *' # 11:41 Buenos Aires (último respaldo)
   workflow_dispatch:
     inputs:
       dry_run:
