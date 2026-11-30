@@ -20,7 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-from core import kit_art, kit_cover, kit_names, kit_source, kit_store
+from core import kit_art, kit_cover, kit_frame, kit_names, kit_source, kit_store
 from core import human_schedule
 from core.kit_publish import DEFAULT_SLOTS, next_slot, publish_preview
 from core.kit_render import render as kit_render
@@ -277,7 +277,11 @@ def run_preview(
             client=art_client, notify=art_notify)
         if not background_local:
             raise SystemExit("El kit no tiene imágenes y no se pudo generar el fondo.")
-        if complete:
+        framed = kit_frame.for_video(kit_cfg.get('frame'), background_local,
+                                     kit_names.short_name(pack['name']), tmp)
+        if framed:
+            frame_local, thumbnail = framed
+        elif complete:
             frame_local, thumbnail = kit_cover.frame_for_video(
                 kit_cfg.get('cover'), background_local, tmp)
         else:

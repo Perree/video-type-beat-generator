@@ -210,6 +210,23 @@ Sin la clave, o con `"enabled": false`, no cambia nada.
 `template` se mezcla sobre `DEFAULT_TEMPLATE` (tamaño, colores, textos, posiciones y desgaste);
 solo hay que indicar lo que cambia. La marca va en la config, no en el código.
 
+## Cuadro uniforme con nombre y logo (opcional)
+
+Si `kit_preview.frame` existe (`core/kit_frame.py`), todos los videos salen iguales: la imagen
+recortada a cuadrado y del mismo tamaño al centro, los costados con la misma imagen difuminada, el
+nombre corto del kit en Great Vibes y el logo del canal. La miniatura sale de ese mismo cuadro. Pisa a
+`cover` y recibe la imagen original (en modo `dropbox` no se la recorta antes). Sin la clave, o con
+`"enabled": false`, no cambia nada. Bloque de WyreSounds: `docs/wyresounds.frame.json`.
+
+- `position`: `bottom` (abajo sobre la imagen), `center` o `below` (debajo, imagen más chica).
+- `crop_top`: en verticales, parte del sobrante que se recorta arriba (0 = pegado arriba, 0.5 =
+  centrado). `crop_by_file` cambia ese valor para una imagen puntual, por nombre de archivo.
+- `name`: `font`, `fallback_font` (nombres que no entran ni en dos líneas), `size`, `min_size`.
+- `logo`: `path` (relativo al repo), `height`, `opacity`, `corner`, `margin`.
+- `notice`: aviso sobre la imagen (p. ej. Términos de Uso): `text` (`\n` corta la línea; vacío =
+  sin aviso), `font`, `size`, `color`, `opacity`, `y`. Va por encima de la barra de reproducción
+  de YouTube y el nombre sube para dejarle lugar. No sale en la miniatura salvo `thumbnail: true`.
+
 ## Nombre del video por LLM (opcional)
 
 Con `kit_preview.names` en la config, cada video recibe un nombre corto de 1 o 2 palabras

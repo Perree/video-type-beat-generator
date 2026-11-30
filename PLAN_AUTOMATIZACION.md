@@ -2415,8 +2415,7 @@ Datos de partida (revisados el 2026-11-30, solo lectura):
   Juice WRLD del Pinterest del usuario, `juice_pin_01..30`, subidas sin pisar nada).
 
 Pendiente del usuario antes de las fases marcadas:
-- Fase 3: imagen de referencia de cómo va el nombre del kit, y el logo `WYRESOUNDS-LOGO-TRANSPARENTE-V2.png`
-  (está en su Dropbox; se toma por la API, no por el link compartido).
+- Fase 3: resuelto (2026-11-30): el diseño lo describió el usuario y el logo se tomó de su Dropbox por la API.
 
 - [x] **Fase 1 – Descripción nueva (Haiku, solo config). COMPLETADA (2026-11-30).** Guardada por CAS en
   `channels.WyreSounds.description_template` (rev `0166182c…`); resto de la config verificado igual en valores.
@@ -2461,7 +2460,15 @@ Pendiente del usuario antes de las fases marcadas:
   `(GUITAR) Juice WRLD Loop Kit`; `tags` en orden variable de: Guitar, Emotional, Dark, Sad, Melodic, Sample Pack
   (siempre Guitar y Sample Pack). Reglas actuales intactas (frase en los primeros 40 caracteres, ≤100, no repetir
   los últimos 20 títulos). Reggaeton house no cambia. Tests de rotación y largo; muestra de 12 títulos al usuario.
-- [ ] **Fase 3 – Cuadro uniforme, nombre del kit y logo (Sonnet). Necesita la referencia y el logo.**
+- [x] **Fase 3 – Cuadro uniforme, nombre del kit y logo (Sonnet). COMPLETADA (2026-11-30).**
+  **Resultado (muestra aprobada por el usuario, sin imagen de referencia: la describió):** `core/kit_frame.py`,
+  activado solo con `kit_preview.frame` (sin la clave nada cambia). Imagen cuadrada de 972 px centrada, costados
+  difuminados, nombre corto en Great Vibes abajo sobre la imagen, logo (`assets/wyresounds_logo.png`) arriba a la
+  derecha y aviso de Términos de Uso en Poppins sobre la imagen, por encima de la barra de YouTube (pedido
+  nuevo; la miniatura sale sin el aviso). En modo `dropbox` el cuadro recibe la imagen original (sin el recorte
+  centrado previo). Recorte `crop_top` 0.3 con excepciones por archivo (5 imágenes muy altas): un fondo nuevo con
+  el personaje muy abajo puede necesitar la suya. Bloque a aplicar en la Fase 7: `docs/wyresounds.frame.json`.
+  Plan original:
   Modo nuevo de cuadro sin la portada vieja (sin sello ni código de barras): imagen recortada a cuadrado
   (centrada; en verticales, recorte hacia arriba para no cortar la cara), siempre del mismo tamaño en el centro,
   costados = la misma imagen agrandada, difuminada y oscurecida (base: `kit_cover.to_video_frame`).

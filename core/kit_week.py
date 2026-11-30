@@ -11,7 +11,7 @@ import os
 import tempfile
 from datetime import timedelta
 
-from core import (kit_art, kit_audio, kit_autoadd, kit_catalog, kit_cloud, kit_cover, kit_cycle, kit_names,
+from core import (kit_art, kit_audio, kit_autoadd, kit_catalog, kit_cloud, kit_cover, kit_cycle, kit_frame, kit_names,
                   kit_seo, kit_settings, kit_source, kit_spend)
 from core import kit_publish
 from core.kit_publish import publish_preview
@@ -285,7 +285,11 @@ def make_video(selection, entry, *, kit_cfg, channel, channel_templates, slots_c
             if not background:
                 # Sin imagen propia y sin fondo generado no hay con qué armar la portada.
                 raise KitSkip('cover')
-            if complete:
+            # kit_preview.frame: cuadro uniforme con el nombre real del kit y el logo.
+            framed = kit_frame.for_video(kit_cfg.get('frame'), background, base_name, tmp)
+            if framed:
+                frame, thumbnail = framed
+            elif complete:
                 # Portada completa con IA: ya trae el título, solo falta el cuadro 16:9.
                 frame, thumbnail = kit_cover.frame_for_video(
                     kit_cfg.get('cover'), background, tmp)
