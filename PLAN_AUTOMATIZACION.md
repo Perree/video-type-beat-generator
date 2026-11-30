@@ -2462,13 +2462,14 @@ Pendiente del usuario antes de las fases marcadas:
   Aprobación: hoja con los 41 fondos de guitarras + 28 de reggaeton renderizados.
 - [ ] **Fase 4 – Reparto por género (Sonnet).** Regla por canal en `kit_preview` (p. ej.
   `genre_per_week: {"reggaeton house": 1}`): reggaeton/afro house sale como mucho 1 vez por semana, el resto
-  guitarras. Se quedan los **3 slots** (lunes, miércoles y viernes): 2 guitarras + 1 reggaeton house (decidido 2026-11-30). Si no hay kit de
+  guitarras. Se quedan los **3 slots** (lunes, miércoles y viernes): 2 guitarras + 1 reggaeton house (decidido 2026-11-30). **Actualizado (Fase 6):** el "1 por semana" abarca
+  los dos géneros: 1 slot entre reggaeton house y guitarras afro R&B (`guitarras afro rnb`); las 2 guitarras son Juice WRLD. Si no hay kit de
   guitarras disponible, el slot usa reggaeton antes que quedar vacío (con aviso). Tests en `kit_week`/`kit_select`.
 - [ ] **Fase 5 – Formato corto y largo (Sonnet).** Cantidad de loops por slot (`slots[].loops` o
   `slots[].format: short|long`): corto = 4 loops (~1–1:30), largo = 6–8 loops (~2–3 min, el largo de los mejores
   videos). Guardar el formato en cada `run` para comparar después. Kits con pocos loops: solo corto.
   Tests y simulación de 8 semanas con la Fase 4.
-- [ ] **Fase 6 – Catálogo y rotación (Haiku).** Corregir géneros mal cargados en `kits.json` (2026-11-30: `SAUCO`
+- [x] **Fase 6 – Catálogo y rotación (Haiku).** ✅ COMPLETADA (2026-11-30). Corregir géneros mal cargados en `kits.json` (2026-11-30: `SAUCO`
   y `Yourself` son de guitarras y figuran como `reggaeton house`; los `FREE LOOP KIT - …` también, pero son gratis e
   inactivos: no se venden, quedan afuera). El nombre del kit es lo que va antes del primer " - " (ya lo hace el nombre
   corto: "CYPRUS - … (Production Suite)" → "CYPRUS"); vale para el título y para el texto del video (Fase 3).
@@ -2476,6 +2477,23 @@ Pendiente del usuario antes de las fases marcadas:
   `kits.json` (o están inactivos), y proponer al usuario cuáles activar. Simular 8 semanas con los slots y formatos
   nuevos: ningún slot vacío y cuántas veces se repite un loop. Si las guitarras no alcanzan, decidir con el usuario
   (más kits, o más formato corto).
+  **Resultado (2026-11-30):**
+  - Catálogo: respaldo `tokens/wyresounds_kits_before_f6.json` (22 kits, rev `01660cdf707aada0000000261681830`).
+    Cold Summer, SAUCO, Yourself y R&B AFRO Guitars Bundle Pack pasan a género **`guitarras afro rnb`** (nuevo, en
+    `kit_preview.genres` de la config; copia previa `tokens/wyresounds_config_before_genre.json`). Los 4 quedan
+    inactivos hasta que `referencias/guitarras_afro_rnb/fondos` tenga imágenes (ya tiene 20; activación en la Fase 7).
+    `999 - … (Production Suite) (1)` (112 loops, sin link) se ignora por pedido del usuario. Los `FREE LOOP KIT` y
+    `FREE Bloody Valentine` son gratis: fuera. Ficha de títulos del género nuevo: pendiente, va a la Fase 7.
+  - Guitarras Juice WRLD activas (género `guitarras`): 999 (34 loops), MIDNIGHT (8), Lucid Dreams (7), Take Me Back (6).
+  - Simulación 8 semanas (`tokens/f6_sim.py`, `kit_cycle.pick_week` real; 3 slots por semana: 2 Juice WRLD + 1 entre
+    reggaeton house y guitarras afro R&B, con los 3 afro contados como activos): **sin slots vacíos** en ninguno de los
+    dos escenarios. Juice WRLD: cada kit cada 2 semanas (4 usos en 8 semanas). Afro/reggaeton: 8 usos en 7 kits (SOLA 2,
+    el resto 1). Repetición de loops (rotación aproximada, sin audio): Lucid, MIDNIGHT y Take Me Back de 2 a 4 usos por
+    loop en 8 semanas; 999 (34 loops), 0 o 1. Escenario largo (mitad de los JW con 7 loops): MIDNIGHT sube de 2 a 3–4 usos
+    por loop; el resto casi igual. No modela el descanso de ciclo (`cycle_max_videos` 99 por defecto) ni el audio real
+    (`kit_audio.plan_audio`).
+  - Conclusión: las guitarras Juice WRLD son el cuello de botella: 4 kits alcanzan para 8 semanas, pero cada uno vuelve
+    cada 2 semanas. Más kits o más formato corto (Fase 5) lo alivian.
 - [ ] **Fase 7 – Activación (Sonnet).** Config en Dropbox por CAS (copia previa en `tokens/`): descripción (F1),
   ficha `guitarras` (F2), cuadro (F3), reparto y slots (F4), formatos (F5), kits activos (F6). Verificar que los
   otros canales quedan iguales. Dry-run de Actions, piloto privado, mostrar el video al usuario y marcar el plan.
