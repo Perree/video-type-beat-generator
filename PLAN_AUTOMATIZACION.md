@@ -2391,3 +2391,93 @@ Competencia de referencia: Gerome Beatz (`(FREE) plugg x suei type beat - "nombr
   Activado en config y registro (`tokens/seen3am_activate.py`, copia previa en `tokens/seen3am_activation_before.json`).
   La corrida diaria de las 19:00 sube por anticipado (escalonado 2–4 días) para publicar a las 10:00.
 - Ojo: con 10 beats alcanza para 10 días; los beats nuevos tienen que llevar en BeatStars alguno de esos tags.
+
+## WyreSounds — Videos que venden: descripción, títulos, guitarras, duración y estética (plan 2026-11-30)
+
+Objetivo: que cada video lleve a **comprar el kit** (primero) o a **bajar los loops gratis** (segundo).
+Planificó Opus; cada fase se ejecuta en un chat distinto con **Sonnet** (o **Haiku** donde se indica), en su
+propia rama. Tests y verificación en verde → commit, merge a `master` y push; si no, no se mergea.
+Orden: 1, 2 y 6 pueden ir en paralelo (no tocan los mismos archivos); 3 → 4 → 5 una por vez (pueden tocar `core/kit_week.py`);
+7 al final; 8 a las 4 semanas.
+
+Datos de partida (revisados el 2026-11-30, solo lectura):
+- Config real en Dropbox `/Soft Projects/Type Beat Generator/datos/loop_kits/config.json`, canal `WyreSounds`,
+  slots lunes/miércoles/viernes 18:00, `loops_per_video` por defecto 4 (`core/kit_audio.py`).
+- Últimos 8 videos: 4 loops, 59–151 s (mediana ~95 s). Los 6 más vistos del canal duran 2:02–3:06.
+- Descripción actual: `{hook}` + `{chapters}` arriba; compra en la línea ~10; el link gratis repetido 2 veces;
+  8 links compitiendo; licencia de 7 líneas.
+- Catálogo `kits.json`: 22 kits (6 guitarras, 16 reggaeton house); activos 4 + 4. **Pocos kits de guitarras**:
+  con más videos de guitarras y más largos, los loops se repiten rápido (ver Fase 6).
+- Ficha SEO `guitarras`: `phrase: "Guitar Loop Kit"`, artistas Juice WRLD/Iann Dior/Kid LAROI/NBA YoungBoy.
+- Imagen del video: hoy entra tal cual con franjas negras (`core/kit_render.py`, `force_original_aspect_ratio`
+  + `pad`), así que cada video tiene otro tamaño. `kit_preview.cover` no está configurado en WyreSounds.
+- Fondos `contenido/loop_kits/referencias/guitarras/fondos`: 11 → **41** (2026-11-30: 30 imágenes anime de
+  Juice WRLD del Pinterest del usuario, `juice_pin_01..30`, subidas sin pisar nada).
+
+Pendiente del usuario antes de las fases marcadas:
+- Fase 1: confirmar que la licencia paga es realmente sin reparto ni crédito (si no, se ajusta la línea).
+- Fase 5: imagen de referencia de cómo va el nombre del kit, y el logo `WYRESOUNDS-LOGO-TRANSPARENTE-V2.png`
+  (está en su Dropbox; se toma por la API, no por el link compartido).
+
+- [ ] **Fase 1 – Descripción nueva (Haiku, solo config).** Reemplazar `description_template` del canal en Dropbox
+  por CAS (copia previa local en `tokens/`, git-ignored). Orden: compra → gratis → `{hook}` → licencia corta como
+  argumento de venta → extras → `{chapters}` al final → hashtags → ignore tags. Sin formulario VIP ni
+  "how to sell beats". Texto acordado:
+  ```
+  🛒 GET THE FULL KIT "{name}" (Royalty-Free, HQ WAVs + Stems): {link}
+  🆓 FREE starter loops + weekly loops by email: https://free.wyresounds.com/starter
+
+  {hook}
+
+  💡 Full kit = royalty-free: no splits, keep 100% of your beat.
+  Free/starter loops = 50/50 collab on BeatStars ("matwyre") + credit "MatWyre".
+  Paid kits: see the License PDF inside the folder.
+
+  ━━━━━━━━━━
+  🎸 Custom loops (Fiverr): https://www.fiverr.com/s/7YRVPvW
+  💻 Store: https://wyresounds.com/
+  📸 IG: https://instagram.com/matwyreoff
+  📩 contact@wyresounds.com
+
+  ⏱️ Loops in this video:
+  {chapters}
+
+  #WyreSounds #LoopKit #GuitarLoops
+
+  Ignore Tags: (las de hoy, sin cambios)
+  ```
+  Verificar con `kit_publish` renderizando la descripción de un kit real (link por kit vía `payhip_url`,
+  capítulos reconocibles al final, ≤5000 caracteres). Mostrar el texto final al usuario antes de guardar.
+- [ ] **Fase 2 – Títulos de guitarras con patrón fijo (Sonnet).** `core/kit_seo.py`: campo nuevo `phrases`
+  (lista) que rota igual que hoy rotan artista y etiquetas, guardado en la variante del estado. Ficha `guitarras`:
+  plantilla sin `{artist}`: `[FREE] {phrase} - "{name}" | ({tags})` con
+  `phrases`: `Juice WRLD Loop Kit`, `Guitar Juice WRLD Loop Kit`, `Juice WRLD Guitar Loop Kit`,
+  `(GUITAR) Juice WRLD Loop Kit`; `tags` en orden variable de: Guitar, Emotional, Dark, Sad, Melodic, Sample Pack
+  (siempre Guitar y Sample Pack). Reglas actuales intactas (frase en los primeros 40 caracteres, ≤100, no repetir
+  los últimos 20 títulos). Reggaeton house no cambia. Tests de rotación y largo; muestra de 12 títulos al usuario.
+- [ ] **Fase 3 – Cuadro uniforme, nombre del kit y logo (Sonnet). Necesita la referencia y el logo.**
+  Modo nuevo de cuadro sin la portada vieja (sin sello ni código de barras): imagen recortada a cuadrado
+  (centrada; en verticales, recorte hacia arriba para no cortar la cara), siempre del mismo tamaño en el centro,
+  costados = la misma imagen agrandada, difuminada y oscurecida (base: `kit_cover.to_video_frame`).
+  Encima: nombre del kit en Great Vibes (`core/beat_title_overlay.py`, misma fuente que ey mat; con nombres largos
+  se achica o pasa a una fuente legible) y logo WyreSounds chico en una esquina (`assets/`). La miniatura sale del
+  mismo cuadro. Activable por config (`kit_preview.frame` o similar) para no afectar a kiezsa loops / WyreAfro.
+  Aprobación: hoja con los 41 fondos de guitarras + 28 de reggaeton renderizados.
+- [ ] **Fase 4 – Reparto por género (Sonnet).** Regla por canal en `kit_preview` (p. ej.
+  `genre_per_week: {"reggaeton house": 1}`): reggaeton/afro house sale como mucho 1 vez por semana, el resto
+  guitarras. Pasar a **4 slots** (3 guitarras + 1 reggaeton; confirmar días con el usuario). Si no hay kit de
+  guitarras disponible, el slot usa reggaeton antes que quedar vacío (con aviso). Tests en `kit_week`/`kit_select`.
+- [ ] **Fase 5 – Formato corto y largo (Sonnet).** Cantidad de loops por slot (`slots[].loops` o
+  `slots[].format: short|long`): corto = 4 loops (~1–1:30), largo = 6–8 loops (~2–3 min, el largo de los mejores
+  videos). Guardar el formato en cada `run` para comparar después. Kits con pocos loops: solo corto.
+  Tests y simulación de 8 semanas con la Fase 4.
+- [ ] **Fase 6 – Catálogo y rotación (Haiku).** Revisar en Dropbox qué kits de guitarras existen y no están en
+  `kits.json` (o están inactivos), y proponer al usuario cuáles activar. Simular 8 semanas con los slots y formatos
+  nuevos: ningún slot vacío y cuántas veces se repite un loop. Si las guitarras no alcanzan, decidir con el usuario
+  (más kits, o más formato corto).
+- [ ] **Fase 7 – Activación (Sonnet).** Config en Dropbox por CAS (copia previa en `tokens/`): descripción (F1),
+  ficha `guitarras` (F2), cuadro (F3), reparto y slots (F4), formatos (F5), kits activos (F6). Verificar que los
+  otros canales quedan iguales. Dry-run de Actions, piloto privado, mostrar el video al usuario y marcar el plan.
+- [ ] **Fase 8 – Medición a las 4 semanas (Opus).** Comparar por formato (corto/largo) y por variante de título:
+  vistas, retención y clics. Opcional: links de compra etiquetados por video para saber cuál vende (antes,
+  verificar si la tienda lo permite).
