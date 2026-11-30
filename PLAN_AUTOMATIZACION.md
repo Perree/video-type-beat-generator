@@ -2449,7 +2449,12 @@ Pendiente del usuario antes de las fases marcadas:
   ```
   Verificar con `kit_publish` renderizando la descripción de un kit real (link por kit vía `payhip_url`,
   capítulos reconocibles al final, ≤5000 caracteres). Mostrar el texto final al usuario antes de guardar.
-- [ ] **Fase 2 – Títulos de guitarras con patrón fijo (Sonnet).** `core/kit_seo.py`: campo nuevo `phrases`
+- [x] **Fase 2 – Títulos de guitarras con patrón fijo (Sonnet). COMPLETADA (2026-11-30).** `phrases` rota y
+  queda en la variante; campo nuevo `fixed_tags` (Guitar y Sample Pack siempre, en orden variable: muestra de 12
+  títulos aprobada). Sin esos campos los títulos salen igual que antes. Las tendencias semanales no tocan fichas
+  con `phrases`; el panel suma "Frases que rotan" y "Etiquetas fijas". Ficha a aplicar en la Fase 7:
+  `docs/wyresounds.seo.json` (tiene que reemplazar entera a la actual, sin artistas).
+  Plan original: `core/kit_seo.py`: campo nuevo `phrases`
   (lista) que rota igual que hoy rotan artista y etiquetas, guardado en la variante del estado. Ficha `guitarras`:
   plantilla sin `{artist}`: `[FREE] {phrase} - "{name}" | ({tags})` con
   `phrases`: `Juice WRLD Loop Kit`, `Guitar Juice WRLD Loop Kit`, `Juice WRLD Guitar Loop Kit`,

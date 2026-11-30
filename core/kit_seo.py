@@ -2,8 +2,8 @@
 """SEO de los videos de loop kits: título por ficha de género, capítulos y gancho.
 
 La ficha vive en la config del canal (``kit_preview.seo.<genero>``), no en el repo:
-``{phrase, artists[], tags[], title_template, examples[]}``. El título lo arma el código con
-esa ficha y el nombre real del kit; ningún texto del título sale de un modelo de lenguaje.
+``{phrase, artists[], tags[], title_template, examples[]}`` y, opcionales, ``phrases[]`` y
+``fixed_tags[]``. El título lo arma el código con esa ficha y el nombre real del kit; ningún texto del título sale de un modelo de lenguaje.
 El modelo solo escribe el gancho de la descripción (1 o 2 frases), y si falla o el tope de
 gasto no deja, el video sale sin gancho. Solo librería estándar; los avisos no llevan
 nombres de kit ni de archivo.
@@ -14,7 +14,10 @@ from functools import partial
 
 DEFAULT_TEMPLATE = '[FREE] {artist} {phrase} - "{name}" | ({tags})'
 MARKERS = ('artist', 'artists', 'phrase', 'name', 'tags')
-FIELDS = ('phrase', 'artists', 'tags', 'title_template', 'examples')
+FIELDS = ('phrase', 'phrases', 'artists', 'tags', 'fixed_tags', 'title_template', 'examples')
+# Opcionales: `phrases` rota en lugar de `phrase`; `fixed_tags` van en todos los títulos
+# y `tags` pone las que varían. Solo están en la ficha si traen algo.
+OPTIONAL_LISTS = ('phrases', 'fixed_tags')
 MAX_ITEMS = 40
 MAX_ITEM_LEN = 80
 MAX_TEMPLATE = 200
@@ -121,9 +124,11 @@ def is_empty(raw):
 
 
 def is_blank(raw):
-    """True si no hay frase principal: sin frase no hay ficha, aunque haya artistas cargados."""
+    """True si no hay ``phrase`` ni ``phrases``: sin frase no hay ficha, aunque haya artistas."""
     if not isinstance(raw, dict):
         return True
+    if raw.get('phrases'):
+        return False
     phrase = raw.get('phrase')
     return phrase is None or (isinstance(phrase, str) and not phrase.strip())
 
@@ -131,17 +136,23 @@ def is_blank(raw):
 def validate(raw, partial=False):
     """Ficha normalizada ``{phrase, artists, tags, title_template, examples}``.
 
+    Con ``phrases`` o ``fixed_tags`` suma esas claves; ``phrase`` pasa a ser la primera de
+    ``phrases``, para lo que necesita una sola.
+
     Con ``partial`` se admite sin frase: es una ficha a medio cargar, que se guarda pero no
     se usa (``load`` la ignora).
 
     Raises:
         KitSeoError: tipos o largos inválidos, falta la frase, la plantilla no lleva
-            ``{name}`` y ``{phrase}`` o usa un marcador desconocido, o la frase no puede
-            quedar dentro de los primeros 40 caracteres del título.
+            ``{name}`` y ``{phrase}`` o usa un marcador desconocido, alguna frase no puede
+            quedar dentro de los primeros 40 caracteres de un título de hasta 100, o las
+            etiquetas fijas son más de 4 o la plantilla no lleva ``{tags}``.
     """
     if not isinstance(raw, dict):
         raise KitSeoError('la ficha debe ser un objeto.')
-    phrase = _text(raw.get('phrase'), 'frase', MAX_ITEM_LEN)
+    phrases = _list(raw.get('phrases'), 'frases')
+    # Con `phrases`, la frase suelta no se usa: `phrase` pasa a ser la primera de la lista.
+    phrase = phrases[0] if phrases else _text(raw.get('phrase'), 'frase', MAX_ITEM_LEN)
     if not phrase and not partial:
         raise KitSeoError('falta la frase principal.')
     template = _text(raw.get('title_template'), 'plantilla del título', MAX_TEMPLATE)
@@ -157,22 +168,41 @@ def validate(raw, partial=False):
            'tags': _list(raw.get('tags'), 'etiquetas'),
            'title_template': template,
            'examples': _list(raw.get('examples'), 'ejemplos', MAX_EXAMPLES, MAX_EXAMPLE_LEN)}
-    if phrase and not _phrase_in_place(_probe(seo, ''), phrase):
-        # Ni sin artista entra: ningún video de este género tendría título por SEO.
-        raise KitSeoError(f'la frase no queda dentro de los primeros {PHRASE_WITHIN} caracteres '
-                          'del título: acortala o ponela antes en la plantilla.')
+    fixed = _list(raw.get('fixed_tags'), 'etiquetas fijas')
+    if len(fixed) > TAGS_PER_TITLE:
+        raise KitSeoError(f'etiquetas fijas: admite hasta {TAGS_PER_TITLE}.')
+    if fixed and 'tags' not in found:
+        raise KitSeoError('plantilla del título: con etiquetas fijas tiene que llevar {tags}.')
+    if phrases:
+        seo['phrases'] = phrases
+    if fixed:
+        seo['fixed_tags'] = fixed
+    for number, item in enumerate(phrases or ([phrase] if phrase else []), 1):
+        label = f'frases, línea {number}:' if phrases else 'la frase'
+        shortest = _probe(seo, '', item)
+        if not _phrase_in_place(shortest, item):
+            # Ni sin artista entra: ningún video de este género tendría título con ella.
+            raise KitSeoError(f'{label} no queda dentro de los primeros {PHRASE_WITHIN} '
+                              'caracteres del título: acortala o ponela antes en la plantilla.')
+        if (phrases or fixed) and len(shortest) > TITLE_MAX:
+            raise KitSeoError(f'{label} no deja armar un título de hasta {TITLE_MAX} caracteres '
+                              'con la plantilla y las etiquetas fijas.')
     return seo
 
 
 def unfit_artists(seo):
     """Artistas de la ficha que no pueden ir de principal: empujan la frase más allá del 40."""
     return [artist for artist in seo['artists']
-            if not _phrase_in_place(_probe(seo, artist), seo['phrase'])]
+            if not any(_phrase_in_place(_probe(seo, artist, phrase), phrase)
+                       for phrase in seo.get('phrases') or [seo['phrase']])]
 
 
 def to_config(seo):
     """Ficha validada tal como se guarda: sin la plantilla de fábrica ni listas vacías."""
     out = {'phrase': seo['phrase'], 'artists': list(seo['artists']), 'tags': list(seo['tags'])}
+    for key in OPTIONAL_LISTS:
+        if seo.get(key):
+            out[key] = list(seo[key])
     if seo['title_template'] != DEFAULT_TEMPLATE:
         out['title_template'] = seo['title_template']
     if seo['examples']:
@@ -190,8 +220,10 @@ def form(raw):
     def items(key):
         value = raw.get(key)
         return [str(v) for v in value if str(v).strip()] if isinstance(value, (list, tuple)) else []
-    return {'phrase': text('phrase'), 'artists': items('artists'), 'tags': items('tags'),
-            'title_template': text('title_template'), 'examples': items('examples')}
+    out = {'phrase': text('phrase'), 'artists': items('artists'), 'tags': items('tags'),
+           'title_template': text('title_template'), 'examples': items('examples')}
+    out.update({key: items(key) for key in OPTIONAL_LISTS})
+    return out
 
 
 def find_key(table, genre):
@@ -241,16 +273,29 @@ def _render(template, **values):
     return _tidy(_MARKER.sub(lambda m: values[m.group(1)], template))
 
 
-def _probe(seo, artist):
-    """Título más corto posible con ese artista: sin etiquetas y con un nombre mínimo."""
-    return _render(seo['title_template'], artist=artist, artists=artist, phrase=seo['phrase'],
-                   name=_NAME_PROBE, tags='')
+def _probe(seo, artist, phrase):
+    """Título más corto posible: nombre mínimo y solo las etiquetas fijas."""
+    return _render(seo['title_template'], artist=artist, artists=artist, phrase=phrase,
+                   name=_NAME_PROBE, tags=', '.join(seo.get('fixed_tags') or []))
 
 
-def _variant_key(variant):
+def _variant_key(variant, by_phrase=False):
+    """Qué hace distinta a una variante. La frase solo cuenta en las fichas con `phrases`:
+    con una sola, las tendencias la cambian de semana a semana sin renovar la rueda."""
     tags = variant.get('tags')
-    return (_fold(variant.get('artist')),
-            tuple(sorted(_fold(tag) for tag in (tags if isinstance(tags, (list, tuple)) else []))))
+    key = (_fold(variant.get('artist')),
+           tuple(sorted(_fold(tag) for tag in (tags if isinstance(tags, (list, tuple)) else []))))
+    return key + (_fold(variant.get('phrase')),) if by_phrase else key
+
+
+def _oldest_first(items, used, field, rng):
+    """`items` en orden de turno: primero los que `used` no tiene en `field`, al azar, y
+    después del que hace más que no sale al más reciente."""
+    last_use = {_fold(v.get(field)): i for i, v in enumerate(used)}
+    order = list(items)
+    rng.shuffle(order)
+    order.sort(key=lambda item: last_use.get(_fold(item), -1))  # estable
+    return order
 
 
 def _phrase_in_place(title, phrase):
@@ -258,34 +303,56 @@ def _phrase_in_place(title, phrase):
     return 0 <= at and at + len(phrase) <= PHRASE_WITHIN
 
 
-def _pick_tags(tags, rng):
-    most = min(TAGS_PER_TITLE, len(tags))
-    if not most:
+def _sample(tags, room, rng):
+    most = min(room, len(tags))
+    if most <= 0:
         return []
     return rng.sample(tags, rng.randint(max(1, most - 1), most))
 
 
-def _fit(seo, name, main, others, tags):
-    """Título que cumple las reglas con ese artista, o None. Recorta etiquetas, no el nombre."""
+def _pick_tags(seo, rng):
+    """Etiquetas de un título. Las fijas van siempre; el resto de los lugares (hasta 4 en
+    total) sale de `tags`, y todas juntas quedan en orden al azar."""
+    fixed = seo.get('fixed_tags') or []
+    if not fixed:
+        return _sample(seo['tags'], TAGS_PER_TITLE, rng)
+    held = {_fold(tag) for tag in fixed}
+    free = [tag for tag in seo['tags'] if _fold(tag) not in held]
+    chosen = list(fixed) + _sample(free, TAGS_PER_TITLE - len(fixed), rng)
+    rng.shuffle(chosen)
+    return chosen
+
+
+def _fit(seo, phrase, name, main, others, tags):
+    """Título que cumple las reglas con esa frase y ese artista, o None.
+
+    Recorta etiquetas variables; nunca el nombre ni las etiquetas fijas."""
     template = seo['title_template']
     tags = list(tags)
+    held = {_fold(tag) for tag in seo.get('fixed_tags') or []}
+    floor = len(held) + 1   # al buscar el objetivo queda al menos una etiqueta variable
+
+    def drop():
+        for index in range(len(tags) - 1, -1, -1):
+            if _fold(tags[index]) not in held:
+                del tags[index]
+                return True
+        return False
     shown = ([main] + others)[:ARTISTS_PER_TITLE] if main else []
 
     def build():
-        return _render(template, artist=main, artists=', '.join(shown), phrase=seo['phrase'],
+        return _render(template, artist=main, artists=', '.join(shown), phrase=phrase,
                        name=name, tags=', '.join(tags))
     title = build()
-    while len(title) > TITLE_TARGET and len(tags) > 1:
-        tags.pop()
+    while len(title) > TITLE_TARGET and len(tags) > floor and drop():
         title = build()
-    if len(title) > TITLE_MAX and tags:
-        tags.pop()
+    if len(title) > TITLE_MAX and drop():
         title = build()
     while ('{artists}' in template and len(shown) > 1
-           and (len(title) > TITLE_MAX or not _phrase_in_place(title, seo['phrase']))):
+           and (len(title) > TITLE_MAX or not _phrase_in_place(title, phrase))):
         shown.pop()
         title = build()
-    if len(title) > TITLE_MAX or not _phrase_in_place(title, seo['phrase']):
+    if len(title) > TITLE_MAX or not _phrase_in_place(title, phrase):
         return None
     return title, shown, tags
 
@@ -293,7 +360,8 @@ def _fit(seo, name, main, others, tags):
 def build_title(seo, name, used_variants, rng, recent_titles=()):
     """Título del video y la variante usada, para comparar después cuál rinde mejor.
 
-    Elige un artista principal que el kit todavía no usó (si ya usó todos, el que hace más
+    Con ``phrases``, primero elige una frase que el kit todavía no usó (si ya usó todas, la
+    que hace más que no sale). Elige un artista principal que el kit todavía no usó (si ya usó todos, el que hace más
     que no sale) y una mezcla de etiquetas que no repita una variante de ``used_variants``;
     el resto de los artistas va en orden rotado para ``{artists}``. Determinístico con ``rng``.
 
@@ -312,36 +380,40 @@ def build_title(seo, name, used_variants, rng, recent_titles=()):
     if not name:
         return None, None
     used = [v for v in used_variants or [] if isinstance(v, dict)]
-    used_keys = {_variant_key(v) for v in used}
+    rotating = bool(seo.get('phrases'))
+    used_keys = {_variant_key(v, rotating) for v in used}
     used_tags = {key[1] for key in used_keys}
     recent = {_fold(t) for t in list(recent_titles or [])[-RECENT_TITLES:] if t}
-    last_use = {_fold(v.get('artist')): i for i, v in enumerate(used)}
-    artists = list(seo['artists'])
-    rng.shuffle(artists)
-    artists.sort(key=lambda a: last_use.get(_fold(a), -1))  # estable: primero los sin usar
+    artists = _oldest_first(seo['artists'], used, 'artist', rng)
+    # Con `phrases`, primero rota la frase; dentro de cada frase, el artista y las etiquetas.
+    phrases = (_oldest_first(seo['phrases'], used, 'phrase', rng) if rotating
+               else [seo['phrase']])
 
     best = None
-    # Sin artistas, o si ninguno deja la frase al principio, el título sale sin artista.
-    for order, main in enumerate(artists + ['']):
-        if not main and best is not None:
-            break
-        at = artists.index(main) if main else 0
-        others = artists[at + 1:] + artists[:at] if main else []
-        for _ in range(_TRIES):
-            built = _fit(seo, name, main, others, _pick_tags(seo['tags'], rng))
-            if built is None:
+    for turn, phrase in enumerate(phrases):
+        # Sin artistas, o si ninguno deja la frase al principio, el título sale sin artista.
+        for order, main in enumerate(artists + ['']):
+            if not main and best is not None and best[0][1] == turn:
                 break
-            title, shown, tags = built
-            variant = {'artist': main, 'artists': shown, 'tags': tags,
-                       'phrase': seo['phrase'], 'title': title}
-            key = _variant_key(variant)
-            repeated = key in used_keys or _fold(title) in recent
-            rank = (repeated, order, key[1] in used_tags)
-            if best is None or rank < best[0]:
-                best = (rank, title, variant)
-            if rank == (False, order, False):
+            at = artists.index(main) if main else 0
+            others = artists[at + 1:] + artists[:at] if main else []
+            for _ in range(_TRIES):
+                built = _fit(seo, phrase, name, main, others, _pick_tags(seo, rng))
+                if built is None:
+                    break
+                title, shown, tags = built
+                variant = {'artist': main, 'artists': shown, 'tags': tags,
+                           'phrase': phrase, 'title': title}
+                key = _variant_key(variant, rotating)
+                repeated = key in used_keys or _fold(title) in recent
+                rank = (repeated, turn, order, key[1] in used_tags)
+                if best is None or rank < best[0]:
+                    best = (rank, title, variant)
+                if rank == (False, turn, order, False):
+                    break
+            if best is not None and best[0][:3] == (False, turn, order):
                 break
-        if best is not None and not best[0][0] and best[0][1] == order:
+        if best is not None and not best[0][0]:
             break
     return (best[1], best[2]) if best else (None, None)
 
@@ -431,6 +503,7 @@ def _invents_numbers(text, seo, description):
     """True si el gancho trae cifras que no están en la descripción del kit ni en la ficha."""
     seo = seo or {}
     known = ' '.join([str(description or ''), str(seo.get('phrase') or ''),
+                      *(seo.get('phrases') or []), *(seo.get('fixed_tags') or []),
                       *(seo.get('tags') or []), *(seo.get('artists') or [])])
     return bool(set(_DIGITS.findall(text)) - set(_DIGITS.findall(known)))
 

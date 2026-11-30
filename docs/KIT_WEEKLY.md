@@ -240,6 +240,14 @@ videos de ese género lo arma `core/kit_seo.py`, sin modelo de lenguaje, con el 
   se recortan etiquetas, nunca el nombre ni la frase), sin `<` ni `>` ni espacios dobles, y sin repetir
   uno de los últimos 20 títulos del canal. Si ningún título las cumple (nombre muy largo, plantilla que
   deja la frase lejos) se usa la plantilla de título del canal y llega un aviso.
+- **Frases que rotan (opcional):** `phrases` es una lista que reemplaza a `phrase`. Cada video usa una
+  frase que ese kit todavía no usó (si ya usó todas, la que hace más que no sale). Cada una tiene que
+  cumplir las reglas del título; si alguna no puede, la ficha se rechaza. La variante registra la usada.
+  Las tendencias semanales no modifican una ficha con `phrases`.
+- **Etiquetas fijas (opcional):** las de `fixed_tags` (hasta 4) van en todos los títulos y nunca se
+  recortan; los lugares libres hasta 4 salen de `tags` y el orden de todas es al azar. Repetir en `tags`
+  una etiqueta fija no la duplica. Necesitan `{tags}` en la plantilla. Ejemplo:
+  [`wyresounds.seo.json`](wyresounds.seo.json).
 - La frase tiene que entrar en esos 40 caracteres junto con lo que va antes: con la plantilla de fábrica
   quedan 33 para artista más frase. Una frase que no entra ni sin artista se rechaza al guardar. Un
   artista demasiado largo no sale de principal: el panel lo avisa al guardar y, si ninguno entra, el

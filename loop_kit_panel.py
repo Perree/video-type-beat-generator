@@ -385,6 +385,10 @@ class LoopKitPanel(QWidget, KitConnectionsForm, AutomationSaveBar, ChannelWizard
         self.seo_phrase = QLineEdit()
         self.seo_phrase.setPlaceholderText("Frase que la gente busca")
         form.addRow("Frase principal", self.seo_phrase)
+        self.seo_phrases = QPlainTextEdit()
+        self.seo_phrases.setPlaceholderText("Opcional: una frase por línea; reemplazan a la principal")
+        self.seo_fixed = QPlainTextEdit()
+        self.seo_fixed.setPlaceholderText("Opcional: etiquetas que van en todos los títulos")
         self.seo_artists = QPlainTextEdit()
         self.seo_artists.setPlaceholderText("Un artista por línea")
         self.seo_tags = QPlainTextEdit()
@@ -393,10 +397,13 @@ class LoopKitPanel(QWidget, KitConnectionsForm, AutomationSaveBar, ChannelWizard
         self.seo_template.setPlaceholderText(kit_seo.DEFAULT_TEMPLATE)
         self.seo_examples = QPlainTextEdit()
         self.seo_examples.setPlaceholderText("Un título de ejemplo por línea")
-        for edit in (self.seo_artists, self.seo_tags, self.seo_examples):
+        for edit in (self.seo_phrases, self.seo_artists, self.seo_tags, self.seo_fixed,
+                     self.seo_examples):
             edit.setFixedHeight(70)
+        form.addRow("Frases que rotan", self.seo_phrases)
         form.addRow("Artistas", self.seo_artists)
         form.addRow("Etiquetas", self.seo_tags)
+        form.addRow("Etiquetas fijas", self.seo_fixed)
         form.addRow("Plantilla del título", self.seo_template)
         form.addRow("Títulos de ejemplo", self.seo_examples)
         self.vary_name = QCheckBox("Variar también el nombre")
@@ -404,7 +411,8 @@ class LoopKitPanel(QWidget, KitConnectionsForm, AutomationSaveBar, ChannelWizard
         hint = QLabel("Con ficha, el título lo arma el programa: nombre real del kit, la frase "
                       "al principio y, en cada video del kit, otro artista y otra mezcla de "
                       "etiquetas. La plantilla admite {artist}, {artists}, {phrase}, {name} y "
-                      "{tags}; vacía usa la de fábrica. La frase tiene que terminar dentro de "
+                      "{tags}; vacía usa la de fábrica. Con frases que rotan, cada video usa otra; las "
+                      "etiquetas fijas (hasta 4) van en todos los títulos. La frase tiene que terminar dentro de "
                       "los primeros 40 caracteres del título, artista incluido. Un género sin "
                       "frase no tiene ficha y sigue con la plantilla de título del canal. En la descripción del canal, "
                       "{hook} es el gancho y {chapters} los capítulos. Variar el nombre lo "
@@ -418,6 +426,8 @@ class LoopKitPanel(QWidget, KitConnectionsForm, AutomationSaveBar, ChannelWizard
 
     def _seo_fields(self):
         return {'phrase': self.seo_phrase.text(),
+                'phrases': kit_seo.lines(self.seo_phrases.toPlainText()),
+                'fixed_tags': kit_seo.lines(self.seo_fixed.toPlainText()),
                 'artists': kit_seo.lines(self.seo_artists.toPlainText()),
                 'tags': kit_seo.lines(self.seo_tags.toPlainText()),
                 'title_template': self.seo_template.text(),
@@ -432,6 +442,8 @@ class LoopKitPanel(QWidget, KitConnectionsForm, AutomationSaveBar, ChannelWizard
         self._seo_current = genre or None
         ficha = kit_seo.form(self._seo.get(kit_seo.find_key(self._seo, genre) or genre))
         self.seo_phrase.setText(ficha['phrase'])
+        self.seo_phrases.setPlainText('\n'.join(ficha['phrases']))
+        self.seo_fixed.setPlainText('\n'.join(ficha['fixed_tags']))
         self.seo_artists.setPlainText('\n'.join(ficha['artists']))
         self.seo_tags.setPlainText('\n'.join(ficha['tags']))
         self.seo_template.setText(ficha['title_template'])

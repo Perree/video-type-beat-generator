@@ -414,8 +414,8 @@ def _apply(kit_cfg, dbx, path, budget, llm_call, fetch, now, env, only):
             seo = kit_seo.load({'seo': {key: raw}}, key)
         except kit_seo.KitSeoError:
             continue
-        if seo is None:
-            continue
+        if seo is None or seo.get('phrases'):
+            continue  # con `phrases` el patrón del título lo fija la ficha del panel
         chosen = None
         if report:
             found = kit_seo.find_key(report['genres'], key)
