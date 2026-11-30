@@ -2418,7 +2418,11 @@ Pendiente del usuario antes de las fases marcadas:
 - Fase 3: imagen de referencia de cómo va el nombre del kit, y el logo `WYRESOUNDS-LOGO-TRANSPARENTE-V2.png`
   (está en su Dropbox; se toma por la API, no por el link compartido).
 
-- [ ] **Fase 1 – Descripción nueva (Haiku, solo config).** Reemplazar `description_template` del canal en Dropbox
+- [x] **Fase 1 – Descripción nueva (Haiku, solo config). COMPLETADA (2026-11-30).** Guardada por CAS en
+  `channels.WyreSounds.description_template` (rev `0166182c…`); resto de la config verificado igual en valores.
+  Render de prueba con MIDNIGHT: 833 caracteres, `{link}` = `payhip_url`, capítulos al final desde 0:00.
+  Copia previa: `tokens/wyresounds_config_before_f1.json` (git-ignored).
+  Plan original: reemplazar `description_template` del canal en Dropbox
   por CAS (copia previa local en `tokens/`, git-ignored). Orden: compra → gratis → `{hook}` → aviso de licencia en
   una línea → extras → `{chapters}` al final → hashtags → ignore tags. Sin formulario VIP ni
   "how to sell beats". Texto acordado:
