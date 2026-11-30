@@ -2415,13 +2415,12 @@ Datos de partida (revisados el 2026-11-30, solo lectura):
   Juice WRLD del Pinterest del usuario, `juice_pin_01..30`, subidas sin pisar nada).
 
 Pendiente del usuario antes de las fases marcadas:
-- Fase 1: confirmar que la licencia paga es realmente sin reparto ni crédito (si no, se ajusta la línea).
-- Fase 5: imagen de referencia de cómo va el nombre del kit, y el logo `WYRESOUNDS-LOGO-TRANSPARENTE-V2.png`
+- Fase 3: imagen de referencia de cómo va el nombre del kit, y el logo `WYRESOUNDS-LOGO-TRANSPARENTE-V2.png`
   (está en su Dropbox; se toma por la API, no por el link compartido).
 
 - [ ] **Fase 1 – Descripción nueva (Haiku, solo config).** Reemplazar `description_template` del canal en Dropbox
-  por CAS (copia previa local en `tokens/`, git-ignored). Orden: compra → gratis → `{hook}` → licencia corta como
-  argumento de venta → extras → `{chapters}` al final → hashtags → ignore tags. Sin formulario VIP ni
+  por CAS (copia previa local en `tokens/`, git-ignored). Orden: compra → gratis → `{hook}` → aviso de licencia en
+  una línea → extras → `{chapters}` al final → hashtags → ignore tags. Sin formulario VIP ni
   "how to sell beats". Texto acordado:
   ```
   🛒 GET THE FULL KIT "{name}" (Royalty-Free, HQ WAVs + Stems): {link}
@@ -2429,9 +2428,7 @@ Pendiente del usuario antes de las fases marcadas:
 
   {hook}
 
-  💡 Full kit = royalty-free: no splits, keep 100% of your beat.
-  Free/starter loops = 50/50 collab on BeatStars ("matwyre") + credit "MatWyre".
-  Paid kits: see the License PDF inside the folder.
+  ⚠️ Each kit has its own license terms: please read them before using the loops.
 
   ━━━━━━━━━━
   🎸 Custom loops (Fiverr): https://www.fiverr.com/s/7YRVPvW
@@ -2465,7 +2462,7 @@ Pendiente del usuario antes de las fases marcadas:
   Aprobación: hoja con los 41 fondos de guitarras + 28 de reggaeton renderizados.
 - [ ] **Fase 4 – Reparto por género (Sonnet).** Regla por canal en `kit_preview` (p. ej.
   `genre_per_week: {"reggaeton house": 1}`): reggaeton/afro house sale como mucho 1 vez por semana, el resto
-  guitarras. Pasar a **4 slots** (3 guitarras + 1 reggaeton; confirmar días con el usuario). Si no hay kit de
+  guitarras. Se quedan los **3 slots** (lunes, miércoles y viernes): 2 guitarras + 1 reggaeton house (decidido 2026-11-30). Si no hay kit de
   guitarras disponible, el slot usa reggaeton antes que quedar vacío (con aviso). Tests en `kit_week`/`kit_select`.
 - [ ] **Fase 5 – Formato corto y largo (Sonnet).** Cantidad de loops por slot (`slots[].loops` o
   `slots[].format: short|long`): corto = 4 loops (~1–1:30), largo = 6–8 loops (~2–3 min, el largo de los mejores
