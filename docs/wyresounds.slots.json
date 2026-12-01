@@ -1,7 +1,7 @@
 {
   "slots": [
-    {"weekday": 0, "hour": 18, "minute": 0, "genres": ["guitarras"]},
-    {"weekday": 2, "hour": 18, "minute": 0, "genres": ["reggaeton house", "guitarras afro rnb"]},
-    {"weekday": 4, "hour": 18, "minute": 0, "genres": ["guitarras"]}
+    {"weekday": 0, "hour": 18, "minute": 0, "genres": ["guitarras"], "format": "short"},
+    {"weekday": 2, "hour": 18, "minute": 0, "genres": ["reggaeton house", "guitarras afro rnb"], "format": "long"},
+    {"weekday": 4, "hour": 18, "minute": 0, "genres": ["guitarras"], "format": "long"}
   ]
 }

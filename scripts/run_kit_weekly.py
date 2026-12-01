@@ -234,7 +234,7 @@ def run_weekly(*, app_config, channel, channel_templates, dbx, dry_run=False, no
     tz = local_tz()
     now_local = now or datetime.now(tz).replace(tzinfo=None)
     kit_cfg = app_config.get('kit_preview') or {}
-    # Reglas por horario (kit_preview.slots[].genres): sin ellas todo sale como siempre.
+    # Reglas por horario (slots[].genres y slots[].format): sin ellas todo sale como siempre.
     slots_cfg, slot_warnings = kit_slots.check(
         human_schedule.annotate(kit_cfg.get('slots') or list(DEFAULT_SLOTS),
                                 kit_cfg.get('human_schedule')),
@@ -357,7 +357,8 @@ def run_weekly(*, app_config, channel, channel_templates, dbx, dry_run=False, no
                 continue
             store.proposed = iso
             done = slot_taken = False
-            wanted = kit_slots.spec_for(slot, slots_cfg).get(kit_slots.GENRES)
+            spec = kit_slots.spec_for(slot, slots_cfg)
+            wanted, video_format = spec.get(kit_slots.GENRES), spec.get(kit_slots.FORMAT)
             while queue and not done:
                 index, other_genre = kit_slots.pick(queue, week['entries'], wanted)
                 selection = queue.pop(index)
@@ -375,7 +376,8 @@ def run_weekly(*, app_config, channel, channel_templates, dbx, dry_run=False, no
                             slots_cfg=slots_cfg, slot=slot, now=now_local, state=state,
                             store=store, rng=rng, dbx=dbx, tz=tz,
                             hooks=dict(hooks, before_insert=before_insert), budget=budget,
-                            output_dir=output_dir or tempfile.gettempdir())
+                            output_dir=output_dir or tempfile.gettempdir(),
+                            video_format=video_format)
                 except kit_week.KitSkip:
                     skipped += 1
                     continue
@@ -409,6 +411,8 @@ def run_weekly(*, app_config, channel, channel_templates, dbx, dry_run=False, no
                         f"El horario del {slot:%d/%m} no tenía kit disponible de sus géneros "
                         f"({', '.join(wanted)}): se usó uno de otro género.")
                     print(f"{step}: sin kit de sus géneros, va uno de otro género.")
+                if not dry_run and video_format == 'long' and video['format'] == 'short':
+                    print(f"{step}: al kit no le alcanzan los loops, va en formato corto.")
                 print(f"{step}: ok.")
             elif slot_taken:
                 collided += 1
