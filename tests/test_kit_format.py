@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """Formato corto y largo por horario de loop kits (sin red ni ffmpeg)."""
+import json
 import os
 import random
 import sys
@@ -14,7 +15,7 @@ for path in (ROOT, os.path.join(ROOT, 'scripts'), os.path.join(ROOT, 'tests')):
 
 import smoke_kit_weekly as weekly
 from smoke_kit_weekly import Counters, FakeDropbox, FakeTelegram
-from test_kit_slots import SUNDAY
+from test_kit_slots import DOC, SUNDAY
 from core import kit_cloud, kit_format, kit_settings, kit_slots, kit_source, kit_state, youtube
 from core.kit_trim import KitTrimError
 
@@ -128,6 +129,13 @@ class SlotCheckTests(unittest.TestCase):
             [{**self.SLOT, 'genres': 'guitarras', 'format': 'long'}])
         self.assertEqual(slots, [{**self.SLOT, 'format': 'long'}])
         self.assertEqual(len(warnings), 1)
+
+
+class DocumentedBlockTests(unittest.TestCase):
+    def test_wyresounds_block_is_short_monday_and_long_wednesday_and_friday(self):
+        slots = json.loads(DOC.read_text(encoding='utf-8'))['slots']
+        self.assertEqual({s['weekday']: s['format'] for s in slots},
+                         {0: 'short', 2: 'long', 4: 'long'})
 
 
 class WeeklyFormatTests(unittest.TestCase):

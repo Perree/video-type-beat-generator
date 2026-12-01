@@ -75,7 +75,8 @@ Opcional, apagado sin la clave: cada horario de `kit_preview.slots` puede decir 
 - Los nombres son los de `kit_preview.genres`. Una regla mal cargada no frena la semana: avisa por Telegram.
 - El panel no muestra la regla, pero la conserva al guardar (se reconoce por día y hora; si cambiás el horario de una
   fila sin agregar ni quitar horarios, la regla se queda en esa fila). Para cambiarla se edita la config.
-- Bloque de WyreSounds (2 videos de guitarras y 1 de reggaeton house o afro R&B): `docs/wyresounds.slots.json`.
+- Bloque de WyreSounds (2 videos de guitarras y 1 de reggaeton house o afro R&B; lunes corto, miércoles y viernes
+  largos): `docs/wyresounds.slots.json`.
 
 ### Formato corto y largo
 

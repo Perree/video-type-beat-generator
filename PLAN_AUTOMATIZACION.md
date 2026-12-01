@@ -2495,10 +2495,24 @@ Pendiente del usuario antes de las fases marcadas:
   guitarras. Se quedan los **3 slots** (lunes, miércoles y viernes): 2 guitarras + 1 reggaeton house (decidido 2026-11-30). **Actualizado (Fase 6):** el "1 por semana" abarca
   los dos géneros: 1 slot entre reggaeton house y guitarras afro R&B (`guitarras afro rnb`); las 2 guitarras son Juice WRLD. Si no hay kit de
   guitarras disponible, el slot usa reggaeton antes que quedar vacío (con aviso). Tests en `kit_week`/`kit_select`.
-- [ ] **Fase 5 – Formato corto y largo (Sonnet).** Cantidad de loops por slot (`slots[].loops` o
-  `slots[].format: short|long`): corto = 4 loops (~1–1:30), largo = 6–8 loops (~2–3 min, el largo de los mejores
-  videos). Guardar el formato en cada `run` para comparar después. Kits con pocos loops: solo corto.
-  Tests y simulación de 8 semanas con la Fase 4.
+- [x] **Fase 5 – Formato corto y largo (Sonnet). COMPLETADA (2026-12-01).**
+  **Resultado:** `kit_preview.slots[].format: short|long`, apagado sin la clave (`core/kit_format.py`). Corto = 4
+  loops; largo = 6–8 loops, suma desde 6 hasta llegar a 2 min. Un kit sin 6 loops utilizables sale corto, con aviso
+  en el log y en Telegram. Cada corrida con formato guarda en el estado `format` (el que salió), `loop_count` y
+  `duration_s`. Combinación elegida por el usuario: **lunes corto, miércoles y viernes largos** (bloque listo en
+  `docs/wyresounds.slots.json`, con géneros y formato; no se tocó Dropbox).
+  - Simulación de 8 semanas con el worker real (catálogo y estado reales del 01/12, 3 afro R&B activos, 40 pasadas
+    desde el 13/12; `tokens/f5_sim.py` del worktree): sin horarios vacíos. Veces que sale cada loop, promedio /
+    máximo: Take Me Back 2,7/4 y Lucid Dreams 2,3/4 (igual que todo corto), MIDNIGHT 3,0/4 (todo corto: 2,0/2),
+    999 0,7/1 (0,5/1). En reggaeton/afro solo Cold Summer llega a repetir (2).
+  - Largos: mediana ~2:55, pero casi la mitad pasa de 3 min (1 de cada 10, de ~3:45) porque muchos loops duran ~30 s
+    y el mínimo es 6. Las duraciones de loops que nunca salieron (todos los afro R&B) son estimadas.
+  - **Para la Fase 7:** qué kits caen el viernes depende del orden de la rotación al activar (con el estado del 01/12:
+    MIDNIGHT y 999). Revisarlo con un dry-run o la simulación; si caen Take Me Back y Lucid Dreams (quedarían en
+    4,0/4 y 3,4/4), pasar `long` al lunes y `short` al viernes.
+  Plan original: cantidad de loops por slot (`slots[].loops` o `slots[].format: short|long`): corto = 4 loops
+  (~1–1:30), largo = 6–8 loops (~2–3 min, el largo de los mejores videos). Guardar el formato en cada `run` para
+  comparar después. Kits con pocos loops: solo corto. Tests y simulación de 8 semanas con la Fase 4.
 - [x] **Fase 6 – Catálogo y rotación (Haiku).** ✅ COMPLETADA (2026-11-30). Corregir géneros mal cargados en `kits.json` (2026-11-30: `SAUCO`
   y `Yourself` son de guitarras y figuran como `reggaeton house`; los `FREE LOOP KIT - …` también, pero son gratis e
   inactivos: no se venden, quedan afuera). El nombre del kit es lo que va antes del primer " - " (ya lo hace el nombre
