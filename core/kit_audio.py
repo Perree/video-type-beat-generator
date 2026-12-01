@@ -69,20 +69,25 @@ def _segment(rec, start, end):
             'start': round(start, 3), 'end': round(end, 3)}
 
 
-def _plan_fixed(pack, used, rng, count, trim, local_fn, end_fn):
+def _plan_fixed(pack, used, rng, count, trim, local_fn, end_fn, *, max_loops=0, goal_s=0.0,
+                fallback_loops=0):
     """Modo por cantidad: ``count`` loops al azar, primero los no usados en el ciclo.
 
     Si al kit le quedan menos de ``count`` sin usar, se completan con loops ya usados y el
     kit cierra el ciclo (``exhausted``): la próxima vuelta arranca de nuevo con otro orden.
+    Con ``max_loops`` se siguen sumando loops, hasta ese tope, mientras duren menos de
+    ``goal_s``. Si no hay ``count`` utilizables salen ``fallback_loops`` (0 = no hay video);
+    con ``fallback_loops`` el ciclo cierra recién cuando no quedan esa cantidad sin usar.
     """
     loops = list(pack.get('loops') or [])
     fresh = [loop for loop in loops if loop['path'] not in used]
     rest = [loop for loop in loops if loop['path'] in used]
     rng.shuffle(fresh)
     rng.shuffle(rest)
-    segments, unusable, fresh_taken = [], 0, 0
+    top = max(count, max_loops)
+    segments, unusable, taken_fresh, total = [], 0, [], 0.0
     for index, loop in enumerate(fresh + rest):
-        if len(segments) >= count:
+        if len(segments) >= top or (len(segments) >= count and total >= goal_s):
             break
         try:
             end = round(float(end_fn(local_fn(loop), **trim)), 3)
@@ -92,22 +97,28 @@ def _plan_fixed(pack, used, rng, count, trim, local_fn, end_fn):
             unusable += 1
             continue
         segments.append(_segment(loop, 0.0, end))
-        fresh_taken += index < len(fresh)
+        taken_fresh.append(index < len(fresh))
+        total += end
     warnings = []
     if unusable:
         warnings.append(f"{unusable} loop(s) no se pudieron usar (sin corte claro).")
-    if len(segments) < count:
+    if len(segments) < count and fallback_loops and len(segments) >= fallback_loops:
+        segments, taken_fresh = segments[:fallback_loops], taken_fresh[:fallback_loops]
+    elif len(segments) < count:
         return {'ok': False, 'mode': None, 'segments': [], 'duration': 0.0, 'short': True,
                 'exhausted': True,
-                'warnings': warnings + [f"El kit no junta {count} loops utilizables: no se arma video."]}
+                'warnings': warnings + [f"El kit no junta {fallback_loops or count} loops "
+                                        "utilizables: no se arma video."]}
     return {'ok': True, 'mode': 'assembled', 'segments': segments,
             'duration': round(sum(seg['end'] - seg['start'] for seg in segments), 3),
-            'short': False, 'exhausted': len(fresh) - fresh_taken < count, 'warnings': warnings}
+            'short': False,
+            'exhausted': len(fresh) - sum(taken_fresh) < (fallback_loops or count),
+            'warnings': warnings}
 
 
 def plan_audio(pack, used_before, rng, target_min=135, target_max=195, *, short_min=0,
-               min_loops=DEFAULT_MIN_LOOPS, loops_per_video=0, trim=None, local_fn=None,
-               end_fn=None):
+               min_loops=DEFAULT_MIN_LOOPS, loops_per_video=0, max_loops=0, goal_s=0.0,
+               fallback_loops=0, trim=None, local_fn=None, end_fn=None):
     """Decide los tramos de audio de un video para que dure entre target_min y target_max.
 
     Args:
@@ -120,6 +131,8 @@ def plan_audio(pack, used_before, rng, target_min=135, target_max=195, *, short_
         local_fn: ``rec -> ruta local``; por defecto ``rec['local']`` o ``rec['path']``.
             Para Dropbox usar ``downloader(tmp)``.
         end_fn: reemplazo de ``kit_trim.preview_end_sec`` para pruebas sin ffmpeg.
+        max_loops, goal_s, fallback_loops: solo en modo por cantidad (``loops_per_video``);
+            los usa el formato largo (``kit_format``).
 
     Returns:
         dict ``{ok, mode, segments, duration, short, exhausted, warnings}``. ``mode`` es
@@ -138,7 +151,9 @@ def plan_audio(pack, used_before, rng, target_min=135, target_max=195, *, short_
     end_fn = end_fn or preview_end_sec
     used = _used_paths(used_before)
     if int(loops_per_video or 0) > 0:
-        return _plan_fixed(pack, used, rng, int(loops_per_video), trim, local_fn, end_fn)
+        return _plan_fixed(pack, used, rng, int(loops_per_video), trim, local_fn, end_fn,
+                           max_loops=int(max_loops), goal_s=float(goal_s),
+                           fallback_loops=int(fallback_loops))
     warnings = []
 
     def nothing(text):

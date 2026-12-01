@@ -174,7 +174,7 @@ def publish_preview(channel, video, thumbnail, pack_name, slots, templates, *,
                     pack_id, audio_mode, db_path=None, now=None,
                     image_path=None, loops_json=None, tz=None, store=None,
                     video_name=None, tracking_id=None, ref_images=None,
-                    title=None, desc_vars=None, seo=None, upload_budget=None):
+                    title=None, desc_vars=None, seo=None, length=None, upload_budget=None):
     """Sube el preview al próximo slot y registra la corrida.
 
     Args:
@@ -197,6 +197,8 @@ def publish_preview(channel, video, thumbnail, pack_name, slots, templates, *,
         desc_vars: ``{hook, chapters}`` para los marcadores de la descripción; si la
             plantilla no trae el marcador no se agrega nada.
         seo: variante de título del video (artista, etiquetas, frase); se guarda en la corrida.
+        length: ``{format, loop_count, duration_s}`` de un video con formato; se guarda en la
+            corrida (estado en la nube).
 
     Returns:
         dict con estado (``scheduled`` o ``private_pending``), slot local,
@@ -229,6 +231,7 @@ def publish_preview(channel, video, thumbnail, pack_name, slots, templates, *,
 
     extra = {k: v for k, v in (('video_name', video_name), ('tracking_id', tracking_id),
                                ('ref_images', ref_images), ('seo', seo)) if v}
+    extra.update(length or {})
     run_id = (store or kit_store).record_run(
         pack_id,
         db_path=db_path,

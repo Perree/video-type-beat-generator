@@ -1,10 +1,13 @@
 # -*- coding: utf-8 -*-
-"""Reglas propias de cada horario de ``kit_preview.slots`` (hoy: qué géneros acepta).
+"""Reglas propias de cada horario de ``kit_preview.slots``: géneros y formato.
 
 ``{"weekday": 0, "hour": 18, "minute": 0, "genres": ["guitarras"]}``. Sin ``genres`` el
 horario toma cualquier kit, como siempre. La prioridad no cambia: de la cola de
 ``kit_week.open_week`` (primero el que hace más que no sale) el horario toma el primer kit de
 sus géneros y, si no queda ninguno, el primero de la cola antes que quedar sin video.
+
+``"format": "short"`` o ``"long"`` elige el largo del video (``kit_format``); sin la clave
+sale como siempre.
 
 Toda clave de un horario que no sea día u hora es una regla suya: se conserva al guardar
 desde el panel aunque el panel no la muestre.
@@ -12,10 +15,12 @@ desde el panel aunque el panel no la muestre.
 import copy
 from datetime import timedelta
 
+from core import kit_format
 from core.kit_publish import next_slot
 
 TIME_KEYS = ('weekday', 'hour', 'minute')
 GENRES = 'genres'
+FORMAT = 'format'
 
 
 def _norm(value):
@@ -49,6 +54,7 @@ def check(slots, configured=None):
 
     Una lista mal formada se quita (el horario toma cualquier kit). Un género que no está
     configurado se deja: no coincide con ningún kit, así que ese horario cae en el plan B.
+    Un formato desconocido se quita (el video sale como siempre).
     """
     out, warnings = [], []
     for number, slot in enumerate(slots, 1):
@@ -64,6 +70,13 @@ def check(slots, configured=None):
                     clean_genres(slot[GENRES], configured)
                 except ValueError as exc:
                     warnings.append(f'Horario {number}: {exc}')
+        if FORMAT in slot:
+            try:
+                slot = {**slot, FORMAT: kit_format.clean(slot[FORMAT])}
+            except ValueError:
+                slot = {k: v for k, v in slot.items() if k != FORMAT}
+                warnings.append(f'Horario {number}: "format" está mal cargado en la config; '
+                                'ese horario sale con el largo de siempre.')
         out.append(slot)
     return out, warnings
 

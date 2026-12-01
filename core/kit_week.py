@@ -11,8 +11,8 @@ import os
 import tempfile
 from datetime import timedelta
 
-from core import (kit_art, kit_audio, kit_autoadd, kit_catalog, kit_cloud, kit_cover, kit_cycle, kit_frame, kit_names,
-                  kit_seo, kit_settings, kit_source, kit_spend)
+from core import (kit_art, kit_audio, kit_autoadd, kit_catalog, kit_cloud, kit_cover, kit_cycle,
+                  kit_format, kit_frame, kit_names, kit_seo, kit_settings, kit_source, kit_spend)
 from core import kit_publish
 from core.kit_publish import publish_preview
 from core.kit_render import render as kit_render
@@ -186,7 +186,8 @@ def video_link(link, channel_templates):
 
 
 def make_video(selection, entry, *, kit_cfg, channel, channel_templates, slots_cfg, slot, now,
-               state, store, rng, output_dir, dbx=None, tz=None, hooks=None, budget=None):
+               state, store, rng, output_dir, dbx=None, tz=None, hooks=None, budget=None,
+               video_format=None):
     """Arma, sube y registra el video de un kit para ``slot``.
 
     Args:
@@ -202,6 +203,8 @@ def make_video(selection, entry, *, kit_cfg, channel, channel_templates, slots_c
             calendario de YouTube) y puede levantar ``SlotTaken``.
         budget: ``kit_spend.Budget`` de la corrida (tope de gasto de las portadas con IA y
             del gancho de la descripción).
+        video_format: ``"short"`` o ``"long"`` del horario (``kit_format``); None usa la
+            config de ``kit_preview`` y la corrida se registra como siempre.
 
     Si el género del kit tiene ficha en ``kit_preview.seo``, el título lo arma ``kit_seo``
     con el nombre real del kit (``kit_names`` solo corre con ``names.vary_name``) y la
@@ -209,7 +212,8 @@ def make_video(selection, entry, *, kit_cfg, channel, channel_templates, slots_c
     siempre.
 
     Returns:
-        dict ``{youtube_id, title, pack_path, warnings}``.
+        dict ``{youtube_id, title, pack_path, format, warnings}``; ``format`` es el que salió
+        (None sin ``video_format``).
 
     Raises:
         KitSkip: el kit no dio un video antes de subir nada (audio insuficiente, descarga,
@@ -236,12 +240,16 @@ def make_video(selection, entry, *, kit_cfg, channel, channel_templates, slots_c
             src_dir = os.path.join(tmp, 'src')
             os.makedirs(src_dir)
             local_fn = kit_audio.downloader(src_dir, dbx=dbx)
-            plan = kit_audio.plan_audio(
-                pack, kit_cycle.used_segments(state, path, now, cycle_cfg), rng,
-                audio_cfg['target_min_s'], audio_cfg['target_max_s'],
-                short_min=audio_cfg['short_min_s'], min_loops=audio_cfg['min_loops'],
-                loops_per_video=audio_cfg['loops_per_video'],
-                trim=kit_cfg.get('trim'), local_fn=local_fn, end_fn=hooks.get('end_fn'))
+            used = kit_cycle.used_segments(state, path, now, cycle_cfg)
+            audio_kw = {'trim': kit_cfg.get('trim'), 'local_fn': local_fn,
+                        'end_fn': hooks.get('end_fn')}
+            if video_format:
+                plan = kit_format.plan_audio(pack, used, rng, video_format, **audio_kw)
+            else:
+                plan = kit_audio.plan_audio(
+                    pack, used, rng, audio_cfg['target_min_s'], audio_cfg['target_max_s'],
+                    short_min=audio_cfg['short_min_s'], min_loops=audio_cfg['min_loops'],
+                    loops_per_video=audio_cfg['loops_per_video'], **audio_kw)
             if not plan['ok']:
                 raise KitSkip('audio')
             warnings += plan['warnings']
@@ -326,6 +334,8 @@ def make_video(selection, entry, *, kit_cfg, channel, channel_templates, slots_c
             image_path=image.get('path') if image else None, loops_json=plan['segments'], store=store, tz=tz,
             video_name=video_name, tracking_id=tracking_id, ref_images=ref_images,
             title=title, desc_vars=desc_vars, seo=variant,
+            length={'format': plan['format'], 'loop_count': len(plan['segments']),
+                    'duration_s': plan['duration']} if video_format else None,
             upload_budget=hooks.get('upload_budget'))
 
     if pub.get('thumbnail_error'):
@@ -339,4 +349,4 @@ def make_video(selection, entry, *, kit_cfg, channel, channel_templates, slots_c
     except Exception:
         warnings.append("No se pudo guardar el ciclo de un kit.")
     return {'youtube_id': pub.get('youtube_id'), 'title': pub.get('title'),
-            'pack_path': path, 'warnings': warnings}
+            'pack_path': path, 'format': plan.get('format'), 'warnings': warnings}

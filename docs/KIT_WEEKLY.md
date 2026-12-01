@@ -77,6 +77,22 @@ Opcional, apagado sin la clave: cada horario de `kit_preview.slots` puede decir 
   fila sin agregar ni quitar horarios, la regla se queda en esa fila). Para cambiarla se edita la config.
 - Bloque de WyreSounds (2 videos de guitarras y 1 de reggaeton house o afro R&B): `docs/wyresounds.slots.json`.
 
+### Formato corto y largo
+
+Opcional, apagado sin la clave: cada horario puede elegir el largo del video (`core/kit_format.py`).
+
+```json
+{"weekday": 2, "hour": 18, "minute": 0, "format": "long"}
+```
+
+- `short`: 4 loops (~1–1:30).
+- `long`: de 6 a 8 loops; suma desde 6 hasta llegar a 2 minutos o a 8 loops. Con loops largos puede pasar de 3
+  minutos; si con 8 no llega a 2, sale igual y avisa.
+- Un loop nunca se repite dentro del video; contra los videos anteriores del kit van primero los sin usar.
+- Un kit sin 6 loops utilizables sale corto (el log y Telegram lo dicen). Con menos de 4 no da video.
+- Con la clave, la corrida guarda en el estado `format` (el que salió), `loop_count` y `duration_s`.
+- Sin la clave manda `loops_per_video` y la corrida se registra como siempre.
+
 En la PC, sin variables `KIT_*`, el worker usa `tokens/` y `config/` locales; `--cloud-config` lee la config de Dropbox
 aunque exista `config/app_config.json` (así corre **Probar sin subir** del panel).
 
