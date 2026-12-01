@@ -132,10 +132,10 @@ class SlotCheckTests(unittest.TestCase):
 
 
 class DocumentedBlockTests(unittest.TestCase):
-    def test_wyresounds_block_is_short_monday_and_long_wednesday_and_friday(self):
+    def test_wyresounds_block_is_long_monday_and_wednesday_and_short_friday(self):
         slots = json.loads(DOC.read_text(encoding='utf-8'))['slots']
         self.assertEqual({s['weekday']: s['format'] for s in slots},
-                         {0: 'short', 2: 'long', 4: 'long'})
+                         {0: 'long', 2: 'long', 4: 'short'})
 
 
 class WeeklyFormatTests(unittest.TestCase):
