@@ -329,8 +329,12 @@ def check_shared(fake, gh):
                              'KIT_LLM_API_KEY': S['llm']})
     check(envs == [None, 'kit-weekly', 'kit-weekly-canal-smoke'],
           f'compartidos: no fueron a todos los Environments ({envs})')
-    check(all(fake.value(e, 'KIT_TELEGRAM_TOKEN') == S['tg'] for e in envs),
+    check(all(fake.value(e, 'KIT_LLM_API_KEY') == S['llm'] for e in envs),
           'compartidos: valor distinto en algún Environment')
+    # Telegram es global: vive solo en el repo, con los nombres que lee cada workflow.
+    check(fake.value(None, 'AUTOMATION_TELEGRAM_TOKEN') == S['tg']
+          and all(fake.value(e, 'KIT_TELEGRAM_TOKEN') is None for e in envs),
+          'compartidos: Telegram no quedó solo en el repo')
     st.save_beat_notion(S['notion'], PAGE)
     code, text = st.secrets_badge(st.NOTION_KEYS)
     check(code == st.OK and text.startswith('cargado ✓ (2026-10-18)'), f'badge: {text}')
