@@ -187,7 +187,7 @@ def video_link(link, channel_templates):
 
 def make_video(selection, entry, *, kit_cfg, channel, channel_templates, slots_cfg, slot, now,
                state, store, rng, output_dir, dbx=None, tz=None, hooks=None, budget=None,
-               video_format=None):
+               video_format=None, schedule=True):
     """Arma, sube y registra el video de un kit para ``slot``.
 
     Args:
@@ -201,10 +201,13 @@ def make_video(selection, entry, *, kit_cfg, channel, channel_templates, slots_c
             ``cover_fn``, ``llm_call``, ``art_client``, ``art_notify``, ``art_verify``.
             ``before_insert(slot)`` corre justo antes de ``videos.insert`` (relectura del
             calendario de YouTube) y puede levantar ``SlotTaken``.
+            ``on_media(video, miniatura)`` corre antes de subir, con los archivos todavía
+            en disco.
         budget: ``kit_spend.Budget`` de la corrida (tope de gasto de las portadas con IA y
             del gancho de la descripción).
         video_format: ``"short"`` o ``"long"`` del horario (``kit_format``); None usa la
             config de ``kit_preview`` y la corrida se registra como siempre.
+        schedule: False sube en privado sin fecha (``kit_pilot``).
 
     Si el género del kit tiene ficha en ``kit_preview.seo``, el título lo arma ``kit_seo``
     con el nombre real del kit (``kit_names`` solo corre con ``names.vary_name``) y la
@@ -212,8 +215,8 @@ def make_video(selection, entry, *, kit_cfg, channel, channel_templates, slots_c
     siempre.
 
     Returns:
-        dict ``{youtube_id, title, pack_path, format, warnings}``; ``format`` es el que salió
-        (None sin ``video_format``).
+        dict ``{youtube_id, title, description, privacy, pack_path, format, warnings}``;
+        ``format`` es el que salió (None sin ``video_format``).
 
     Raises:
         KitSkip: el kit no dio un video antes de subir nada (audio insuficiente, descarga,
@@ -328,6 +331,8 @@ def make_video(selection, entry, *, kit_cfg, channel, channel_templates, slots_c
 
         if hooks.get('before_insert'):
             hooks['before_insert'](slot)
+        if hooks.get('on_media'):
+            hooks['on_media'](video, thumbnail)
         pub = publish_preview(
             channel, video, thumbnail, display_name, slots_cfg, templates,
             pack_id=pack_id, audio_mode=plan['mode'], now=slot - timedelta(minutes=1),
@@ -336,7 +341,7 @@ def make_video(selection, entry, *, kit_cfg, channel, channel_templates, slots_c
             title=title, desc_vars=desc_vars, seo=variant,
             length={'format': plan['format'], 'loop_count': len(plan['segments']),
                     'duration_s': plan['duration']} if video_format else None,
-            upload_budget=hooks.get('upload_budget'))
+            upload_budget=hooks.get('upload_budget'), schedule=schedule)
 
     if pub.get('thumbnail_error'):
         warnings.append("YouTube no aceptó la miniatura de un video.")
@@ -349,4 +354,5 @@ def make_video(selection, entry, *, kit_cfg, channel, channel_templates, slots_c
     except Exception:
         warnings.append("No se pudo guardar el ciclo de un kit.")
     return {'youtube_id': pub.get('youtube_id'), 'title': pub.get('title'),
+            'description': pub.get('description'), 'privacy': pub.get('privacy'),
             'pack_path': path, 'format': plan.get('format'), 'warnings': warnings}

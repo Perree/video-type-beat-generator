@@ -17,6 +17,10 @@ on:
         description: 'Solo elegir kits y slots; no renderiza ni sube'
         type: boolean
         default: true
+      pilot:
+        description: 'Piloto: un video privado sin fecha (requiere dry_run desmarcado)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -99,9 +103,12 @@ jobs:
           # Hosts extra para el LLM o la API de imágenes (variable del repo, no secreto).
           KIT_API_HOSTS: ${{ vars.KIT_API_HOSTS }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
+          PILOT: ${{ github.event_name == 'workflow_dispatch' && inputs.pilot || 'false' }}
         run: |
           if [ "$DRY_RUN" = "true" ]; then
             python scripts/run_kit_weekly.py --dry-run
+          elif [ "$PILOT" = "true" ]; then
+            python scripts/run_kit_weekly.py --pilot
           else
             python scripts/run_kit_weekly.py
           fi

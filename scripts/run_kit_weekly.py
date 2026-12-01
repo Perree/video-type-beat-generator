@@ -27,8 +27,8 @@ SCRIPTS = os.path.join(ROOT, 'scripts')
 if SCRIPTS not in sys.path:
     sys.path.insert(0, SCRIPTS)
 
-from core import (kit_art, kit_catalog, kit_channel, kit_cloud, kit_notify, kit_settings,
-                  kit_slots, kit_spend, kit_state, kit_trends)
+from core import (kit_art, kit_catalog, kit_channel, kit_cloud, kit_notify, kit_pilot,
+                  kit_settings, kit_slots, kit_spend, kit_state, kit_trends)
 from core import human_schedule
 from core.kit_publish import DEFAULT_SLOTS, next_slot
 from core.publish_at import local_to_youtube_publish_at
@@ -456,6 +456,80 @@ def run_weekly(*, app_config, channel, channel_templates, dbx, dry_run=False, no
     return 0
 
 
+def run_pilot(*, app_config, channel, channel_templates, dbx, now=None, seed=None,
+              notifier=kit_notify, output_dir=None, hooks=None, paths=None, label=None):
+    """Sube un video de prueba (privado, sin fecha) y devuelve el código de salida.
+
+    Imita el primer horario sin video (sus géneros y su formato) sin consumirlo: ver
+    ``kit_pilot``. No toma el lock ni escribe catálogo o estado.
+    """
+    hooks = dict(hooks or {})
+    own = paths is not None and not paths.is_default
+    if label:
+        notifier = kit_channel.Prefixed(notifier, label)
+        hooks.setdefault('art_notify', notifier.send)
+    list_packs_fn = hooks.pop('list_packs_fn', None)
+    frame_fn = hooks.pop('frame_fn', kit_pilot.extract_frame)
+    tz = local_tz()
+    now_local = now or datetime.now(tz).replace(tzinfo=None)
+    kit_cfg = app_config.get('kit_preview') or {}
+    step = 'piloto'
+    try:
+        from core import kit_week
+        slots_cfg, warnings = kit_slots.check(
+            human_schedule.annotate(kit_cfg.get('slots') or list(DEFAULT_SLOTS),
+                                    kit_cfg.get('human_schedule')),
+            kit_catalog.configured_genres(app_config))
+        shadow = kit_pilot.ShadowDropbox(dbx)
+        state_path = paths.state if own else kit_state.STATE_PATH
+        store = CloudStore(shadow, now_local, paths.state if own else None)
+        state = store.load()
+        taken = scheduled_packs(state)
+        slot = next(s for s in upcoming_slots(now_local, slots_cfg, 4 * len(slots_cfg))
+                    if local_to_youtube_publish_at(True, s, tz=tz) not in taken)
+        spec = kit_slots.spec_for(slot, slots_cfg)
+        rng = random.Random(seed)
+        week = kit_week.open_week(
+            app_config, state, store.selection_history(), now_local, rng, dbx=shadow,
+            list_packs_fn=list_packs_fn, channel_link=channel_templates.get('link'),
+            **({'kits_path': paths.kits} if own else {}))
+        warnings += week['warnings']
+        made = kit_pilot.make(
+            week, spec.get(kit_slots.GENRES), hooks=hooks, frame_fn=frame_fn, kit_cfg=kit_cfg,
+            channel=channel, channel_templates=channel_templates, slots_cfg=slots_cfg,
+            slot=slot, now=now_local, state=state, store=store, rng=rng, dbx=shadow, tz=tz,
+            budget=kit_spend.Budget(kit_spend.settings(kit_cfg), store, now_local),
+            output_dir=output_dir or tempfile.gettempdir(),
+            video_format=spec.get(kit_slots.FORMAT))
+        if made is None:
+            raise RuntimeError('ningún kit dio un video')
+        video, media, other_genre = made
+        warnings += video['warnings']
+        if other_genre:
+            warnings.append('No había kit de los géneros del horario: salió uno de otro género.')
+        _notify(notifier, _with_warnings(
+            "Loop kits (piloto): un video subido en privado y sin fecha; no usa ningún "
+            f"horario.\n{video.get('title')}\n"
+            + kit_notify.STUDIO_URL.format(video['youtube_id']), warnings))
+        step = 'recibo del piloto'
+        run = store.load()['runs'][-1]
+        folder = (f"{state_path.rsplit('/', 1)[0]}/piloto/"
+                  f"{now_local.strftime('%Y%m%d_%H%M%S')}")
+        kit_pilot.save_receipt(dbx, folder, {
+            'youtube_id': video['youtube_id'], 'privacy': video['privacy'],
+            'title': video['title'], 'description': video['description'],
+            'pack_path': video['pack_path'], 'format': video['format'],
+            'loop_count': run.get('loop_count'), 'duration_s': run.get('duration_s'),
+            'ref_images': run.get('ref_images'), 'like_slot': slot.isoformat(),
+            'warnings': warnings}, media)
+    except (Exception, SystemExit) as exc:
+        _notify(notifier, kit_notify.alert(exc, step=step))
+        print(f"Fallo en {step} ({kit_notify.error_kind(exc)}).")
+        return 1
+    print('piloto: ok.')
+    return 0
+
+
 @contextlib.contextmanager
 def _local_credentials():
     """Corre con los tokens y la config de esta PC (cwd en el repo)."""
@@ -488,6 +562,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description='Worker semanal de previews de loop kits.')
     parser.add_argument('--dry-run', action='store_true',
                         help='Elige kits y slots; no renderiza, no sube, no guarda estado.')
+    parser.add_argument('--pilot', action='store_true',
+                        help='Un video privado sin fecha; no usa horarios ni toca el estado.')
     parser.add_argument('--channel', help='Canal loop_kits (obligatorio si hay varios).')
     parser.add_argument('--automation', default=os.environ.get(kit_channel.ENV_AUTOMATION),
                         help='Slug del canal cuya automatización corre (vacío o "default": '
@@ -502,6 +578,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if not 0 <= args.catch_up <= 6:
         parser.error('--catch-up va de 0 a 6.')
+    if args.pilot and (args.dry_run or args.catch_up):
+        parser.error('--pilot no se combina con --dry-run ni con --catch-up.')
 
     label = None
     try:
@@ -538,6 +616,11 @@ def main(argv=None):
             from core.upload_budget import UploadBudget
             from core.beat_cloud import DropboxTransport
             with tempfile.TemporaryDirectory(prefix='kit_weekly_') as out:
+                if args.pilot:
+                    return run_pilot(
+                        app_config=app_config, channel=channel, channel_templates=templates,
+                        dbx=dbx, seed=args.seed, output_dir=out, paths=paths, label=label,
+                        hooks={'upload_budget': UploadBudget(DropboxTransport(dbx))})
                 return run_weekly(app_config=app_config, channel=channel,
                                   channel_templates=templates, dbx=dbx,
                                   dry_run=args.dry_run, seed=args.seed, output_dir=out,

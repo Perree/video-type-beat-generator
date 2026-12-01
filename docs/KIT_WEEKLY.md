@@ -30,6 +30,14 @@ Studio: solo se elige otro día.
 Si la lectura del calendario falla, esa corrida no sube nada, no reescribe el estado por ese motivo
 y llega la alerta de Telegram que ya usa el worker. `--dry-run` no llama a YouTube.
 
+### Piloto
+
+`--pilot` (en Actions: `dry_run=false` y `pilot=true`) sube **un** video real en privado y sin fecha, con los géneros y
+el formato del primer horario que todavía no tiene video (`core/kit_pilot.py`). No toma el lock ni escribe catálogo o
+estado, así que el kit sigue disponible para su horario; sí cuenta un intento del cupo de subidas. Deja en Dropbox,
+junto al estado, `piloto/<fecha>/` con `recibo.json` (id, título, descripción), la miniatura y un frame del video. El
+video queda en YouTube Studio: no hay que programarlo (se puede borrar).
+
 Qué kits salen y cómo se arma cada video lo decide `core/kit_week.py`:
 
 - Los kits salen de las categorías de `kit_preview.scan_folders` dentro de `kit_preview.dropbox_root` (obligatorio);

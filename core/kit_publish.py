@@ -174,7 +174,8 @@ def publish_preview(channel, video, thumbnail, pack_name, slots, templates, *,
                     pack_id, audio_mode, db_path=None, now=None,
                     image_path=None, loops_json=None, tz=None, store=None,
                     video_name=None, tracking_id=None, ref_images=None,
-                    title=None, desc_vars=None, seo=None, length=None, upload_budget=None):
+                    title=None, desc_vars=None, seo=None, length=None, upload_budget=None,
+                    schedule=True):
     """Sube el preview al próximo slot y registra la corrida.
 
     Args:
@@ -199,10 +200,11 @@ def publish_preview(channel, video, thumbnail, pack_name, slots, templates, *,
         seo: variante de título del video (artista, etiquetas, frase); se guarda en la corrida.
         length: ``{format, loop_count, duration_s}`` de un video con formato; se guarda en la
             corrida (estado en la nube).
+        schedule: False sube en privado sin ``publishAt`` (piloto): ``estado=pilot``.
 
     Returns:
         dict con estado (``scheduled`` o ``private_pending``), slot local,
-        publish_at (ISO o None), youtube_id, url, title y run_id.
+        publish_at (ISO o None), youtube_id, url, privacy, title, description y run_id.
 
     Raises:
         youtube.YouTubeError: cualquier fallo que no sea de programación,
@@ -218,11 +220,13 @@ def publish_preview(channel, video, thumbnail, pack_name, slots, templates, *,
         call = lambda: _insert(channel, video, title, body, tags, thumbnail, publish_at)
         return upload_budget.call(channel, call) if upload_budget else call()
 
-    estado = 'scheduled'
+    estado = 'scheduled' if schedule else 'pilot'
+    if not schedule:
+        publish_iso = None
     try:
         uploaded = insert(publish_iso)
     except youtube.YouTubeError as exc:
-        if not _schedule_rejected(exc):
+        if not schedule or not _schedule_rejected(exc):
             raise
         # publishAt rechazado: mismo archivo, privado, sin fecha.
         uploaded = insert(None)
@@ -254,6 +258,7 @@ def publish_preview(channel, video, thumbnail, pack_name, slots, templates, *,
         'url': uploaded.get('url'),
         'privacy': uploaded.get('privacy'),
         'title': title,
+        'description': body,
         'run_id': run_id,
         'thumbnail_error': uploaded.get('thumbnail_error') or '',
     }
