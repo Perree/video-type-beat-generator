@@ -2538,7 +2538,28 @@ Pendiente del usuario antes de las fases marcadas:
     (`kit_audio.plan_audio`).
   - Conclusión: las guitarras Juice WRLD son el cuello de botella: 4 kits alcanzan para 8 semanas, pero cada uno vuelve
     cada 2 semanas. Más kits o más formato corto (Fase 5) lo alivian.
-- [ ] **Fase 7 – Activación (Sonnet).** Config en Dropbox por CAS (copia previa en `tokens/`): descripción (F1),
+- [x] **Fase 7 – Activación (Sonnet). COMPLETADA (2026-12-01, activo en vivo; video del piloto aprobado).**
+  **Resultado:**
+  - Aplicado por CAS solo sobre WyreSounds: fichas `guitarras` y `guitarras afro rnb`, `kit_preview.frame` y
+    `slots`; activos Cold Summer, SAUCO y Yourself. La descripción (F1) ya estaba. Resto de config y catálogo igual
+    en valores (releído y comparado con la copia). Config rev `016618328248e080000000261681830` →
+    `0166191b504f1aa0000000261681830`; kits `0166183293c1f620000000261681830` → `0166191b52421e90000000261681830`.
+  - Copia previa: `tokens/wyresounds_f7_backup_20261201_093134` (git-ignored, también en el repo principal). Volver:
+    `python tokens/wyresounds_f7_activate.py --restore <esa carpeta>`.
+  - Cambio elegido por el usuario sobre la Fase 5: **lunes y miércoles largos, viernes corto** (con la rotación, los
+    viernes caen Take Me Back y Lucid Dreams).
+  - Los videos del 02, 04 y 07/12 ya estaban programados con el formato anterior: lo nuevo sale desde el miércoles
+    09/12 (corrida del domingo 06/12). Previsualización local: mié 09 Cold Summer, vie 11 Take Me Back, lun 14 999.
+  - Los 2 smokes de nube eran pruebas viejas (Telegram global; tope de 25 intentos): corregidos. Smokes de kits y nube
+    verdes (los relacionados se repitieron con el piloto); pytest 1248 OK (4 salteadas).
+  - Dry-run de Actions `46647051649` verde (los 3 horarios de esa semana ya ocupados: no elige kit).
+  - Piloto: modo nuevo `--pilot` (`core/kit_pilot.py`, ver `docs/KIT_WEEKLY.md`). Corrida `46650943191` verde: video
+    privado sin fecha `k1a2BWLAPj8` (Cold Summer, largo, 6 loops, 121 s); estado sin cambios; recibo en
+    `datos/loop_kits/estado/piloto/20261201_095602`.
+  - Pendientes anteriores a esta fase, sin tocar: la descripción sale sin la frase de `{hook}` (tampoco en los videos
+    del 20 al 30/11); una recuperación diaria demorada puede programar un video de la semana siguiente (corrida
+    `46637999383`, 07/12); 3 kits de Dropbox sin género reconocible quedan afuera.
+  Plan original: config en Dropbox por CAS (copia previa en `tokens/`): descripción (F1),
   fichas `guitarras` y `guitarras afro rnb` (`docs/wyresounds.seo.json`), cuadro (F3), reparto y slots (F4, `docs/wyresounds.slots.json`), formatos (F5), kits activos (F6). Verificar que los
   otros canales quedan iguales. Dry-run de Actions, piloto privado, mostrar el video al usuario y marcar el plan.
 - [ ] ~~**Fase 8 – Medición a las 4 semanas (Opus).**~~ ❌ CANCELADA por el usuario (2026-12-01). Comparar por formato (corto/largo) y por variante de título:
