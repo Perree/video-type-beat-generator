@@ -617,6 +617,25 @@ def test_cli_ahead_failure_reports_the_day_and_what_was_done(dbx, capsys):
     assert _uploaded_days(dbx) == ['20261204', '20261205']
 
 
+def _workflow(name):
+    path = os.path.join(os.path.dirname(__file__), os.pardir, '.github', 'workflows', name)
+    with open(path, encoding='utf-8') as fh:
+        return fh.read()
+
+
+def test_scheduled_beats_runs_also_fill_the_buffer():
+    text = _workflow('wyrescapes-daily.yml')
+    # El disparador va por nombre: si el de beats se renombra, el respaldo muere sin avisar.
+    assert _workflow('type-beats-daily.yml').startswith('name: type-beats-daily\n')
+    assert 'workflows: [type-beats-daily]' in text
+    # Solo las corridas programadas de beats suben, y en modo real con el búfer completo.
+    assert "github.event.workflow_run.event == 'schedule'" in text
+    for flag in ('RUN_DRY', 'RUN_PRIVATE', 'RUN_DATE'):
+        (line,) = [ln for ln in text.splitlines() if ln.strip().startswith(f'{flag}:')]
+        assert "github.event_name == 'workflow_dispatch' &&" in line
+    assert "inputs.ahead || '3'" in text
+
+
 def test_state_missing_fails(dbx, tokens):
     del dbx.files[wc.state_path('published')]
     with pytest.raises(wc.WyreCloudError, match='falta'):

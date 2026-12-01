@@ -11,6 +11,13 @@ on:
     - cron: '17 3 * * *' # 00:17 Buenos Aires
     - cron: '37 12 * * *' # 09:37 Buenos Aires
     - cron: '47 20 * * *' # 17:47 Buenos Aires
+  # Respaldo (2026-12-01): los crons propios no habían disparado nunca y el de beats sí (tarde).
+  # Cada corrida programada de `type-beats-daily` también completa el búfer; las manuales de beats
+  # (dry-run, pilotos) no: el job las saltea. Desactivar este workflow corta las dos vías.
+  workflow_run:
+    workflows: [type-beats-daily]
+    types: [requested]
+    branches: [master]
   workflow_dispatch:
     inputs:
       dry_run:
@@ -41,7 +48,9 @@ concurrency:
 
 jobs:
   daily:
-    if: github.repository == 'Perree/video-type-beat-generator' && github.ref == 'refs/heads/master'
+    if: >-
+      github.repository == 'Perree/video-type-beat-generator' && github.ref == 'refs/heads/master' &&
+      (github.event_name != 'workflow_run' || github.event.workflow_run.event == 'schedule')
     environment: wyrescapes # Secretos propios; solo master (ver environment en GitHub).
     # issues: write solo para el aviso de banco bajo (único job del workflow; sin Telegram).
     permissions:

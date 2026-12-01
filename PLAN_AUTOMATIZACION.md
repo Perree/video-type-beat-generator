@@ -107,6 +107,11 @@ antes (al procesar hoy sin `--date`). Reemplaza los horarios de respaldo del 30/
 omitidas.
 Ojo: si una subida falla a medias (subió pero no quedó anotada), la corrida siguiente puede
 duplicarla: desactivar el workflow y mirar YouTube Studio.
+**Respaldo desde beats (2026-12-01):** como los crons propios no habían disparado nunca,
+`wyrescapes-daily` también corre (`workflow_run`, `requested`) cuando arranca `type-beats-daily` por
+cron, que sí dispara aunque horas tarde; las corridas manuales de beats quedan salteadas. Sin permisos
+nuevos y sin tocar el workflow de beats. Va por nombre de workflow: no renombrar `type-beats-daily`
+(hay test). Desactivar `wyrescapes-daily` corta las dos vías. Suite 1266 OK, 4 omitidas.
 
 ## WyreScapes — Mixtapes ambient diarias en AllusionBeatz (2026-11-21)
 
