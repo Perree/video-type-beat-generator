@@ -2541,6 +2541,6 @@ Pendiente del usuario antes de las fases marcadas:
 - [ ] **Fase 7 – Activación (Sonnet).** Config en Dropbox por CAS (copia previa en `tokens/`): descripción (F1),
   fichas `guitarras` y `guitarras afro rnb` (`docs/wyresounds.seo.json`), cuadro (F3), reparto y slots (F4, `docs/wyresounds.slots.json`), formatos (F5), kits activos (F6). Verificar que los
   otros canales quedan iguales. Dry-run de Actions, piloto privado, mostrar el video al usuario y marcar el plan.
-- [ ] **Fase 8 – Medición a las 4 semanas (Opus).** Comparar por formato (corto/largo) y por variante de título:
+- [ ] ~~**Fase 8 – Medición a las 4 semanas (Opus).**~~ ❌ CANCELADA por el usuario (2026-12-01). Comparar por formato (corto/largo) y por variante de título:
   vistas, retención y clics. Opcional: links de compra etiquetados por video para saber cuál vende (antes,
   verificar si la tienda lo permite).
