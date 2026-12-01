@@ -164,10 +164,12 @@ def _seo_texts(seo, name, path, plan, entry, genre, kit_cfg, templates, state, s
         if blocked:
             warnings.append(f"Un video salió sin gancho en la descripción: {blocked}.")
         else:
+            reasons = []
             desc_vars['hook'] = kit_seo.hook(
                 (entry or {}).get('description'), genre, seo, llm_call=hooks.get('llm_call'),
                 cfg=kit_cfg.get('names'), key=kit_cloud.secret(kit_names.ENV_LLM_KEY) or None,
-                budget=budget)
+                budget=budget, on_fail=reasons.append)
+            warnings += [f"Un video salió sin gancho en la descripción: {r}" for r in reasons]
     return title, variant, desc_vars, warnings
 
 

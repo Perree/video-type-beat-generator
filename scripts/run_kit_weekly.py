@@ -562,6 +562,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description='Worker semanal de previews de loop kits.')
     parser.add_argument('--dry-run', action='store_true',
                         help='Elige kits y slots; no renderiza, no sube, no guarda estado.')
+    parser.add_argument('--check-llm', action='store_true',
+                        help='Solo prueba la IA de texto (clave, saldo y modelo); no sube nada.')
     parser.add_argument('--pilot', action='store_true',
                         help='Un video privado sin fecha; no usa horarios ni toca el estado.')
     parser.add_argument('--channel', help='Canal loop_kits (obligatorio si hay varios).')
@@ -605,6 +607,12 @@ def main(argv=None):
                 paths, channel,
                 kit_cloud.secret(kit_cloud.ENV_YT_CHANNEL) if kit_cloud.in_cloud() else None)
             label = channel
+            if args.check_llm:
+                from core import kit_llm, kit_names
+                reason = kit_llm.check((app_config.get('kit_preview') or {}).get('names'),
+                                       kit_cloud.secret(kit_names.ENV_LLM_KEY) or None)
+                print(f"IA de texto: {reason or 'ok.'}")
+                return 1 if reason else 0
             calendar_fn = None
             if not args.dry_run:
                 # Antes de gastar en portadas: ¿se puede entrar al canal? Es solo lectura

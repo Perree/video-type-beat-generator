@@ -533,7 +533,8 @@ def clean_hook(raw, seo=None, description=None):
     return text
 
 
-def hook(kit_description, genre, seo, llm_call=None, cfg=None, key=None, budget=None):
+def hook(kit_description, genre, seo, llm_call=None, cfg=None, key=None, budget=None,
+         on_fail=None):
     """Gancho de la descripción: una sola llamada de texto, o '' si no se puede.
 
     Args:
@@ -542,13 +543,20 @@ def hook(kit_description, genre, seo, llm_call=None, cfg=None, key=None, budget=
         llm_call: ``(system, user) -> str`` inyectable; sin él se usa ``kit_llm`` con ``cfg``
             (``base_url``, ``model``, ``key_file``) y ``key``.
         budget: ``kit_spend.Budget`` de la corrida; el costo de texto entra en el tope mensual.
+        on_fail: recibe el motivo (sin datos privados) si se intentó y no salió gancho. Sin
+            modelo configurado o con el tope alcanzado no se llama.
 
     Nunca levanta: sin modelo configurado, con el tope alcanzado, si el modelo falla o
     devuelve algo que no sirve, el video sale sin gancho.
     """
+    def failed(reason):
+        if on_fail is not None:
+            on_fail(reason)
+        return ''
+
     try:
+        from core import kit_llm
         if llm_call is None:
-            from core import kit_llm
             cfg = dict(cfg or {})
             if not cfg.get('base_url') or not cfg.get('model'):
                 return ''
@@ -560,12 +568,18 @@ def hook(kit_description, genre, seo, llm_call=None, cfg=None, key=None, budget=
         cost = budget.text_cost() if budget is not None else 0.0
         if budget is not None and budget.blocked(cost):
             return ''
+        error = None
         try:
             raw = llm_call(_HOOK_SYSTEM, _hook_prompt(kit_description, genre, seo))
-        except Exception:
+        except Exception as exc:
             raw = ''  # un fallo dudoso (timeout, 5xx) se cuenta igual como cobrado
+            # El mensaje de KitLlmError es fijo; el de otros errores puede traer datos.
+            error = str(exc) if isinstance(exc, kit_llm.KitLlmError) else type(exc).__name__
         if budget is not None:
             budget.charge(cost)
-        return clean_hook(raw, seo, kit_description)
-    except Exception:
-        return ''
+        if error:
+            return failed(error)
+        return (clean_hook(raw, seo, kit_description)
+                or failed('la respuesta de la IA no pasó las reglas del texto.'))
+    except Exception as exc:
+        return failed(f'no se pudo preparar la llamada a la IA ({type(exc).__name__}).')

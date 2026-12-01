@@ -12,6 +12,7 @@ variable de entorno ``KIT_API_HOSTS``) y, con credenciales ``KIT_*`` en el entor
 """
 import json
 import os
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -21,6 +22,10 @@ ENV_HOSTS = 'KIT_API_HOSTS'
 ALLOWED_HOSTS = ('api.openai.com',)
 _DEFAULT_TIMEOUT = 60
 _DEFAULT_MAX_TOKENS = 300
+# Códigos fijos de error de la API que se pueden mostrar (no traen datos).
+_API_CODES = frozenset((
+    'insufficient_quota', 'invalid_api_key', 'model_not_found', 'rate_limit_exceeded',
+    'billing_hard_limit_reached', 'billing_not_active', 'account_deactivated'))
 
 
 class KitLlmError(Exception):
@@ -78,6 +83,27 @@ def read_key(cfg):
     return key
 
 
+def _reason(error):
+    """Motivo apto para un aviso: tipo del error y, si la API respondió, estado y código."""
+    if not isinstance(error, urllib.error.HTTPError):
+        return type(error).__name__
+    try:
+        body = json.loads(kit_http.read_response(error).decode('utf-8'))['error']
+        found = next((c for c in (body.get('code'), body.get('type')) if c in _API_CODES), '')
+    except Exception:
+        found = ''
+    return f"HTTP {error.code}" + (f" {found}" if found else '')
+
+
+def check(cfg, key=None):
+    """Una llamada mínima para probar clave, saldo y modelo: '' si anda, o el motivo."""
+    try:
+        call('Reply with the single word: ok', 'ok', {**(cfg or {}), 'max_tokens': 5}, key=key)
+    except KitLlmError as e:
+        return str(e)
+    return ''
+
+
 def call(system, user, cfg, key=None):
     """Devuelve el texto de la respuesta. Sin ``key`` la lee de ``cfg['key_file']``."""
     cfg = cfg or {}
@@ -102,8 +128,8 @@ def call(system, user, cfg, key=None):
             data = json.loads(kit_http.read_response(resp).decode('utf-8'))
         text = data['choices'][0]['message']['content']
     except Exception as e:
-        # Solo el tipo: el texto del error puede incluir la URL o cabeceras.
-        raise KitLlmError(f"El LLM no respondió ({type(e).__name__}).") from None
+        # Solo tipo y códigos fijos: el texto del error puede incluir la URL o cabeceras.
+        raise KitLlmError(f"El LLM no respondió ({_reason(e)}).") from None
     if not isinstance(text, str):
         raise KitLlmError("Respuesta del LLM sin texto.")
     return text

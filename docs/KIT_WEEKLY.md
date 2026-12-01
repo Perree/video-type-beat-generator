@@ -38,6 +38,10 @@ estado, así que el kit sigue disponible para su horario; sí cuenta un intento 
 junto al estado, `piloto/<fecha>/` con `recibo.json` (id, título, descripción), la miniatura y un frame del video. El
 video queda en YouTube Studio: no hay que programarlo (se puede borrar).
 
+Si un video sale sin el gancho (`{hook}`) de la descripción, el resumen de Telegram dice el motivo. Para probar la
+IA sin subir nada: en Actions marcar `check_llm` (o `--check-llm` en la PC); el log dice `IA de texto: ok.` o el
+código del error (por ejemplo `HTTP 429 insufficient_quota`: falta saldo).
+
 Qué kits salen y cómo se arma cada video lo decide `core/kit_week.py`:
 
 - Los kits salen de las categorías de `kit_preview.scan_folders` dentro de `kit_preview.dropbox_root` (obligatorio);
