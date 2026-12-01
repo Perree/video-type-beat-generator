@@ -2476,7 +2476,21 @@ Pendiente del usuario antes de las fases marcadas:
   se achica o pasa a una fuente legible) y logo WyreSounds chico en una esquina (`assets/`). La miniatura sale del
   mismo cuadro. Activable por config (`kit_preview.frame` o similar) para no afectar a kiezsa loops / WyreAfro.
   Aprobación: hoja con los 41 fondos de guitarras + 28 de reggaeton renderizados.
-- [ ] **Fase 4 – Reparto por género (Sonnet).** Regla por canal en `kit_preview` (p. ej.
+- [x] **Fase 4 – Reparto por género (Sonnet). COMPLETADA (2026-12-01).**
+  **Resultado:** la regla quedó **por horario**, no por semana: `kit_preview.slots[].genres`, apagada sin la clave
+  (`core/kit_slots.py`). El horario toma, de sus géneros, el kit que hace más que no sale; si no queda ninguno usa
+  otro con aviso en el log y en Telegram. El panel valida el campo y lo conserva al guardar (`core/kit_settings.py`).
+  Día elegido por el usuario: **miércoles** para reggaeton house / afro R&B; lunes y viernes, guitarras. Bloque a
+  aplicar en la Fase 7: `docs/wyresounds.slots.json` (reemplaza `kit_preview.slots`; no se tocó Dropbox).
+  - Para la Fase 5: lo que sea por horario va en el mismo slot (`kit_slots.spec_for` devuelve el slot de cada fecha
+    y el panel conserva cualquier clave que no sea día u hora).
+  - Simulación de 8 semanas con el worker real sobre el catálogo, las carpetas y el estado reales (solo lectura; los
+    3 kits afro R&B contados como activos; `tokens/f4_sim.py` del worktree): 24 de 24 videos, 2 guitarras + 1 del
+    otro grupo cada semana, sin avisos de plan B. Cada kit de guitarras sale cada 2 semanas.
+  - Pruebas: `tests/test_kit_slots.py`; suite pytest 1222 OK (4 salteadas). `smoke_kit_weekly.py` arreglado (no
+    esperaba el aviso de inicio ni la IA apagada). Fallan igual que antes de esta fase, sin tocar:
+    `smoke_cloud_credentials.py` y `smoke_cloud_migration.py`.
+  Plan original: Regla por canal en `kit_preview` (p. ej.
   `genre_per_week: {"reggaeton house": 1}`): reggaeton/afro house sale como mucho 1 vez por semana, el resto
   guitarras. Se quedan los **3 slots** (lunes, miércoles y viernes): 2 guitarras + 1 reggaeton house (decidido 2026-11-30). **Actualizado (Fase 6):** el "1 por semana" abarca
   los dos géneros: 1 slot entre reggaeton house y guitarras afro R&B (`guitarras afro rnb`); las 2 guitarras son Juice WRLD. Si no hay kit de
@@ -2511,7 +2525,7 @@ Pendiente del usuario antes de las fases marcadas:
   - Conclusión: las guitarras Juice WRLD son el cuello de botella: 4 kits alcanzan para 8 semanas, pero cada uno vuelve
     cada 2 semanas. Más kits o más formato corto (Fase 5) lo alivian.
 - [ ] **Fase 7 – Activación (Sonnet).** Config en Dropbox por CAS (copia previa en `tokens/`): descripción (F1),
-  fichas `guitarras` y `guitarras afro rnb` (`docs/wyresounds.seo.json`), cuadro (F3), reparto y slots (F4), formatos (F5), kits activos (F6). Verificar que los
+  fichas `guitarras` y `guitarras afro rnb` (`docs/wyresounds.seo.json`), cuadro (F3), reparto y slots (F4, `docs/wyresounds.slots.json`), formatos (F5), kits activos (F6). Verificar que los
   otros canales quedan iguales. Dry-run de Actions, piloto privado, mostrar el video al usuario y marcar el plan.
 - [ ] **Fase 8 – Medición a las 4 semanas (Opus).** Comparar por formato (corto/largo) y por variante de título:
   vistas, retención y clics. Opcional: links de compra etiquetados por video para saber cuál vende (antes,
