@@ -5,6 +5,7 @@ from datetime import date, datetime, timezone
 
 import pytest
 
+from core import wyrescapes_buffer as buffer
 from core import wyrescapes_cloud as wc
 from core import wyrescapes_cloud_run as runner
 from core import wyrescapes_cloud_save as save
@@ -89,8 +90,10 @@ class World:
         if self.upload_error:
             raise self.upload_error
         assert os.path.isfile(video)
+        youtube_id = f'new{123 + len(self.uploads)}'  # cada subida, un id distinto
         self.uploads.append(dict(kwargs, channel=channel, title=title, description=description))
-        return {'youtube_id': 'new123', 'url': 'https://youtu.be/new123', 'thumbnail_error': ''}
+        return {'youtube_id': youtube_id, 'url': f'https://youtu.be/{youtube_id}',
+                'thumbnail_error': ''}
 
     def options(self):
         def thumb(image, out):
@@ -354,6 +357,146 @@ def test_apply_image_over_a_concurrent_change():
         'cycle_used': ['b'], 'last': 'b', 'cycles': 2}
 
 
+# --- búfer de días por adelantado -------------------------------------------
+
+def _ahead(dbx, world, tokens, ahead=3, day=None, clock=None, **kwargs):
+    return buffer.run_ahead(dbx, day, ahead, tokens_dir=tokens, clock=clock or _clock(),
+                            notify=world.messages.append, sleep=lambda s: None,
+                            **world.options(), **kwargs)
+
+
+def _uploaded_days(dbx):
+    return [e['video'][len('wyrescapes_'):-len('.mp4')]
+            for e in _stored(dbx, 'published') if e.get('youtube_id')]
+
+
+def test_ahead_fills_the_buffer_in_order(dbx, tokens):
+    for name in ('night.jpg', 'tide.png'):
+        dbx.put(f'{wc.IMAGES_DIR}/{name}', b'image ' + name.encode())
+    world, seen = World(), []
+    results = _ahead(dbx, world, tokens,
+                     on_result=lambda r: seen.append((r['day'], len(world.uploads))))
+    days = ['2026-12-05', '2026-12-06', '2026-12-07', '2026-12-08']
+    assert [r['day'] for r in results] == days
+    assert [r['status'] for r in results] == ['uploaded'] * 4
+    assert seen == list(zip(days, (1, 2, 3, 4)))  # cada día se informa antes del siguiente
+    assert [u['publish_at'] for u in world.uploads] == [f'{d}T15:00:00Z' for d in days]
+    assert [u['title'] for u in world.uploads] == [_title(n) for n in (1, 2, 3, 4)]
+    assert len({r['image'] for r in results}) == 4
+    assert _uploaded_days(dbx) == ['20261204', '20261205', '20261206', '20261207', '20261208']
+    assert _stored(dbx, 'state')['videos'] == 4
+    assert sorted(_stored(dbx, 'images')['cycle_used']) == sorted(r['image'] for r in results)
+    assert not [e for e in _stored(dbx, 'published') if e.get('missed')]
+
+
+def test_ahead_skips_published_days(dbx, tokens):
+    _put(dbx, wc.state_path('published'),
+         [_published('20261205', youtube_id='today'), _published('20261207', 'x.', 'later')])
+    world = World()
+    results = _ahead(dbx, world, tokens)
+    assert [r['status'] for r in results] == ['already', 'uploaded', 'already', 'uploaded']
+    assert [u['publish_at'] for u in world.uploads] == [
+        '2026-12-06T15:00:00Z', '2026-12-08T15:00:00Z']
+    assert len(world.renders) == 2
+
+
+def test_ahead_with_a_full_buffer_does_nothing(dbx, tokens):
+    _ahead(dbx, World(), tokens)
+    dbx.writes.clear()
+    world = World()
+    assert [r['status'] for r in _ahead(dbx, world, tokens)] == ['already'] * 4
+    assert not world.renders and not world.uploads and not dbx.writes
+
+
+def test_ahead_stops_at_the_first_failure_and_keeps_earlier_days(dbx, tokens):
+    world = World()
+
+    def third_fails():
+        if len(world.renders) == 3:
+            world.upload_error = youtube.YouTubeError('quota')
+
+    world.on_render = third_fails
+    with pytest.raises(wu.UploadError) as caught:
+        _ahead(dbx, world, tokens)
+    assert caught.value.step == 'subida' and caught.value.day == '2026-12-07'
+    assert len(world.renders) == 3 and len(world.uploads) == 2  # el cuarto día ni se intenta
+    assert _uploaded_days(dbx) == ['20261204', '20261205', '20261206']
+    assert _stored(dbx, 'state')['videos'] == 2
+
+
+def test_ahead_stops_when_published_cannot_be_saved(dbx, tokens):
+    original = dbx.files_upload
+
+    def broken(payload, path, mode=None, mute=False):
+        if path == wc.state_path('published'):
+            raise RuntimeError('internal_error')
+        return original(payload, path, mode=mode, mute=mute)
+
+    dbx.files_upload = broken
+    world = World()
+    with pytest.raises(save.StateSaveError):
+        _ahead(dbx, world, tokens)
+    assert len(world.uploads) == 1
+
+
+def test_ahead_zero_is_a_single_run(dbx, tokens):
+    _put(dbx, wc.state_path('published'), [_published('20261202')])
+    world = World()
+    (result,) = _ahead(dbx, world, tokens, ahead=0)
+    assert result['day'] == '2026-12-05' and len(world.uploads) == 1
+    assert [e.get('day') for e in _stored(dbx, 'published') if e.get('missed')] == [
+        '2026-12-03', '2026-12-04']
+
+
+def test_ahead_notes_missed_days_only_once(dbx, tokens):
+    _put(dbx, wc.state_path('published'), [_published('20261202')])
+    _ahead(dbx, World(), tokens)
+    log = _stored(dbx, 'published')
+    assert [e.get('day') for e in log if e.get('missed')] == ['2026-12-03', '2026-12-04']
+
+
+def test_ahead_from_an_explicit_date_notes_nothing(dbx, tokens):
+    _put(dbx, wc.state_path('published'), [_published('20261202')])
+    results = _ahead(dbx, World(), tokens, ahead=1, day=date(2026, 12, 7))
+    assert [r['day'] for r in results] == ['2026-12-07', '2026-12-08']
+    assert not [e for e in _stored(dbx, 'published') if e.get('missed')]
+
+
+@pytest.mark.parametrize('january,banks', [
+    (True, ['2026-12', '2026-12', '2027-01', '2027-01']),
+    (False, ['2026-12'] * 4),
+])
+def test_ahead_picks_the_bank_of_each_day(dbx, tokens, january, banks):
+    if january:
+        data = _bank('2027-01')
+        for number, item in enumerate(data['items'], 1):
+            item['title'] = f'january is soft, night {"i" * number}.'
+        _put(dbx, wc.bank_mod.dropbox_path('2027-01'), data)
+    first = date(2026, 12, 30)
+    world = World()
+    results = _ahead(dbx, world, tokens, clock=_clock(9, first))
+    assert [r['bank'] for r in results] == banks
+    assert len({u['title'] for u in world.uploads}) == 4
+    missing = [line for line in world.logs if 'falta el banco de 2027-01' in line]
+    assert len(missing) == (0 if january else 2)
+
+
+def test_ahead_private_pilot_does_one_day(dbx, tokens):
+    world = World()
+    (result,) = _ahead(dbx, world, tokens, private_pilot=True)
+    assert result['status'] == 'pilot' and len(world.uploads) == 1
+    assert not dbx.writes
+
+
+def test_ahead_dry_run_renders_every_day_without_writing(dbx):
+    world = World()
+    results = _ahead(dbx, world, None, dry_run=True)
+    assert [r['status'] for r in results] == ['dry-run'] * 4
+    assert [r['publish_at'][:10] for r in results] == [
+        '2026-12-05', '2026-12-06', '2026-12-07', '2026-12-08']
+    assert len(world.renders) == 4 and not world.uploads and not dbx.writes
+
+
 # --- CLI -------------------------------------------------------------------
 
 class _Env(dict):
@@ -444,6 +587,34 @@ def test_cli_dry_run_needs_no_token_and_sends_nothing(dbx):
 def test_cli_flags_are_exclusive():
     with pytest.raises(SystemExit):
         cli.main(['--dry-run', '--private-pilot'], env={})
+
+
+@pytest.mark.parametrize('value', ['4', '-1', 'x'])
+def test_cli_ahead_is_capped_by_the_quota(value):
+    with pytest.raises(SystemExit):
+        cli.main(['--ahead', value], env={})
+
+
+def test_cli_ahead_uploads_each_day(dbx, capsys):
+    world = World()
+    assert _main(dbx, world, _Env(), argv=['--ahead', '3'])[0] == 0
+    assert len(world.uploads) == 4
+    assert capsys.readouterr().out.count('"status": "uploaded"') == 4
+
+
+def test_cli_ahead_failure_reports_the_day_and_what_was_done(dbx, capsys):
+    world, sent = World(), []
+
+    def second_fails():
+        if len(world.renders) == 2:
+            world.upload_error = youtube.YouTubeError('secret detail')
+
+    world.on_render = second_fails
+    assert _main(dbx, world, _Env(), argv=['--ahead', '3'], sent=sent)[0] == 1
+    out = capsys.readouterr().out
+    assert 'https://youtu.be/new123' in out and 'Se cortó en el 2026-12-06' in out
+    assert 'Día: 2026-12-06' in sent[0] and 'secret detail' not in sent[0]
+    assert _uploaded_days(dbx) == ['20261204', '20261205']
 
 
 def test_state_missing_fails(dbx, tokens):

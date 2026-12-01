@@ -1,17 +1,16 @@
 name: wyrescapes-daily
 
 on:
-  # Activo desde la Fase 5 (tarea local pausada). GitHub demora o directamente saltea los crons,
-  # sobre todo los de la hora en punto: por eso hay varios horarios de respaldo fuera de hora,
-  # todos antes de las 12:00 AR. Sobran sin riesgo: la corrida es idempotente (un día ya subido
-  # se saltea) y el grupo `concurrency` impide corridas en paralelo. Excepción: si el video sube
-  # pero no se guarda published.json, desactivar el workflow (el horario siguiente lo repetiría).
+  # Activo desde la Fase 5 (tarea local pausada). GitHub demora horas o saltea los crons, así que
+  # cada corrida deja subidos y programados hoy y los 3 días siguientes (`--ahead 3`): cualquier
+  # corrida, a la hora que sea, completa el búfer y las 12:00 AR no dependen del cron. Sobran sin
+  # riesgo: un día ya subido se saltea y `concurrency` impide corridas en paralelo. Excepción: si
+  # un video sube pero no se guarda published.json, desactivar el workflow (otra lo repetiría).
+  # No pasar de 3 días: cada subida gasta ~1600 unidades de las 10.000 diarias de YouTube.
   schedule:
-    - cron: '17 12 * * *' # 09:17 Buenos Aires
-    - cron: '47 12 * * *' # 09:47 Buenos Aires (respaldo)
-    - cron: '23 13 * * *' # 10:23 Buenos Aires (respaldo)
-    - cron: '13 14 * * *' # 11:13 Buenos Aires (respaldo)
-    - cron: '41 14 * * *' # 11:41 Buenos Aires (último respaldo)
+    - cron: '17 3 * * *' # 00:17 Buenos Aires
+    - cron: '37 12 * * *' # 09:37 Buenos Aires
+    - cron: '47 20 * * *' # 17:47 Buenos Aires
   workflow_dispatch:
     inputs:
       dry_run:
@@ -23,9 +22,14 @@ on:
         type: boolean
         default: true
       date:
-        description: 'Día a publicar AAAA-MM-DD (vacío = hoy en Argentina; pruebas antes del 1/12)'
+        description: 'Primer día AAAA-MM-DD (vacío = hoy en Argentina)'
         type: string
         default: ''
+      ahead:
+        description: 'Días siguientes a dejar subidos (el piloto privado hace uno solo)'
+        type: choice
+        options: ['0', '1', '2', '3']
+        default: '3'
 
 permissions:
   contents: read
@@ -44,7 +48,7 @@ jobs:
       contents: read
       issues: write
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 120 # hasta 4 días de render y subida (~11 min cada uno)
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -67,9 +71,10 @@ jobs:
           RUN_DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
           RUN_PRIVATE: ${{ github.event_name == 'workflow_dispatch' && inputs.private_pilot && 'true' || 'false' }}
           RUN_DATE: ${{ github.event_name == 'workflow_dispatch' && inputs.date || '' }}
+          RUN_AHEAD: ${{ github.event_name == 'workflow_dispatch' && inputs.ahead || '3' }}
           WYRESCAPES_BANK_STATUS: ${{ runner.temp }}/wyrescapes_bank_status.json
         run: |
-          args=()
+          args=(--ahead "$RUN_AHEAD")
           if [ "$RUN_DRY" = "true" ]; then
             args+=(--dry-run)
           elif [ "$RUN_PRIVATE" = "true" ]; then

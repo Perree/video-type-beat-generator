@@ -87,11 +87,11 @@ def failure_text(error, private_pilot=False):
         text = (f'{prefix}: el video SÍ se subió ({error.url}) pero no se guardó '
                 f'{", ".join(error.failed)} en Dropbox.')
         if 'published.json' in error.failed:
-            text += (' Desactivar el workflow o anotarlo a mano: otra corrida de hoy puede '
+            text += (' Desactivar el workflow o anotarlo a mano: otra corrida puede '
                      'subirlo de nuevo.')
         return text
     if isinstance(error, NoTitlesError):
-        return f'{prefix}: no se subió nada, {error} {RELOAD_HINT}'
+        return f'{prefix}: no se subió el video, {error} {RELOAD_HINT}'
     step = getattr(error, 'step', 'preparación')
     text = f'{prefix}: falló el paso «{step}» ({error_kind(error)}). Revisar el log de Actions.'
     if step == 'subida':

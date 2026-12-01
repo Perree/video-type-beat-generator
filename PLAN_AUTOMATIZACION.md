@@ -93,9 +93,19 @@ Dropbox (bajo `/Soft Projects/Type Beat Generator`): `contenido/canales/wyrescap
   `contenido/canales/wyrescapes/tracks` e `imagenes` (sin `Refes`); la corrida los toma sola.
   **Desde Fase 5 la PC no hace falta.** Corre en GitHub Actions a las 09:00 y 11:00 AR, sube a
   las 12:00 AR. La tarea local queda pausada como respaldo: no reactivarla (puede subir doble).
-**Horarios de respaldo (2026-11-30):** GitHub no disparó los crons de las 09:00 y 11:00 AR (se subió
-a mano); ahora son 09:17, 09:47, 10:23, 11:13 y 11:41 AR. Un día ya anotado en `published.json` se
-saltea. Ojo: si una subida falla a medias (subió pero no quedó anotada), el horario siguiente puede
+**Búfer de 3 días (2026-12-01):** el `schedule` de GitHub en este repo no es confiable: el 30/11 y el
+1/12 los crons de `wyrescapes-daily` (de a 5 por la mañana) no dispararon nunca y hubo que subir a
+mano; `type-beats-daily` llega ~5 h tarde y no se nota porque programa 14 días antes. Ahora cada
+corrida deja subidos y programados a las 12:00 AR hoy y los 3 días siguientes
+(`scripts/wyrescapes_cloud_run.py --ahead 3`, `core/wyrescapes_buffer.py`): en orden, de a uno,
+salteando lo que ya está en `published.json`, guardando estados tras cada subida y cortando en el
+primer fallo (lo hecho queda). Cada día usa el banco de su mes. Crons: 00:17, 09:37 y 17:47 AR
+(cualquiera completa el búfer); `workflow_dispatch` con `ahead` 0–3 (por defecto 3; el piloto privado
+hace un solo día); timeout 120. Tope 3 por la cuota de YouTube (~1600 unidades por subida, 10.000 por
+día). El banco se gasta 3 días antes: recargar con ese margen. Los días perdidos se anotan igual que
+antes (al procesar hoy sin `--date`). Reemplaza los horarios de respaldo del 30/11. Suite 1265 OK, 4
+omitidas.
+Ojo: si una subida falla a medias (subió pero no quedó anotada), la corrida siguiente puede
 duplicarla: desactivar el workflow y mirar YouTube Studio.
 
 ## WyreScapes — Mixtapes ambient diarias en AllusionBeatz (2026-11-21)
