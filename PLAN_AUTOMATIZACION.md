@@ -2580,3 +2580,8 @@ Pendiente del usuario antes de las fases marcadas:
 - [ ] ~~**Fase 8 – Medición a las 4 semanas (Opus).**~~ ❌ CANCELADA por el usuario (2026-12-01). Comparar por formato (corto/largo) y por variante de título:
   vistas, retención y clics. Opcional: links de compra etiquetados por video para saber cuál vende (antes,
   verificar si la tienda lo permite).
+
+## Watchdog — aviso por Telegram si una automatización no corrió ✅ COMPLETADA (2026-12-02)
+
+Ver `docs/WATCHDOG.md`. Redisparo automático implementado pero apagado (`WATCHDOG_DISPATCH`).
+Además, `timeout-minutes: 15` en el paso "Dependencies" de `type-beats-daily`.

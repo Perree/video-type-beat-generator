@@ -1,0 +1,51 @@
+name: watchdog
+
+# Avisa por Telegram si una automatización no corrió (docs/WATCHDOG.md). Los crons de GitHub
+# llegan tarde o no llegan: por eso hay varios, más el final de cada corrida vigilada.
+on:
+  schedule:
+    - cron: '13 1 * * *'
+    - cron: '43 7 * * *'
+    - cron: '23 13 * * *'
+    - cron: '53 18 * * *'
+  workflow_run:
+    workflows: [type-beats-daily, kit-weekly, wyrescapes-daily]
+    types: [completed]
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      test_message:
+        description: 'Prueba: manda un Telegram de ejemplo; no avisa atrasos, no dispara, no toca issues'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: watchdog
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    if: github.repository == 'Perree/video-type-beat-generator' && github.ref == 'refs/heads/master'
+    # actions: write solo para el redisparo opcional; issues: write para no repetir el aviso.
+    permissions:
+      contents: read
+      actions: write
+      issues: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Revisar corridas
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          WATCHDOG_TELEGRAM_TOKEN: ${{ secrets.AUTOMATION_TELEGRAM_TOKEN || secrets.KIT_TELEGRAM_TOKEN }}
+          WATCHDOG_TELEGRAM_CHAT_ID: ${{ secrets.AUTOMATION_TELEGRAM_CHAT_ID || secrets.KIT_TELEGRAM_CHAT_ID }}
+          WATCHDOG_TEST: ${{ github.event_name == 'workflow_dispatch' && inputs.test_message && 'true' || 'false' }}
+          # Variable del repo: 'true' para que además redispare la corrida que faltó.
+          WATCHDOG_DISPATCH: ${{ vars.WATCHDOG_DISPATCH }}
+        run: python3 -m core.watchdog_run

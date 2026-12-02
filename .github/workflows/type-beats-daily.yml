@@ -1,4 +1,6 @@
 name: type-beats-daily
+# La marca final la lee core/watchdog.py: solo `[live]` cuenta como corrida real manual.
+run-name: "type-beats-daily [${{ github.event_name != 'workflow_dispatch' && github.event_name || inputs.dry_run && 'dry-run' || inputs.private_pilot && 'pilot' || (inputs.verify_metadata || inputs.channel != '') && 'partial' || 'live' }}]"
 
 on:
   schedule:
@@ -79,6 +81,8 @@ jobs:
         with:
           python-version: '3.12'
       - name: Dependencies
+        # apt/pip colgado (run 45752793067: 150 min) no debe comerse el job ni la matriz.
+        timeout-minutes: 15
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg

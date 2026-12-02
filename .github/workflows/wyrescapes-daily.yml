@@ -1,4 +1,6 @@
 name: wyrescapes-daily
+# La marca final la lee core/watchdog.py: solo `[live]` cuenta como corrida real manual.
+run-name: "wyrescapes-daily [${{ github.event_name != 'workflow_dispatch' && github.event_name || inputs.dry_run && 'dry-run' || inputs.private_pilot && 'pilot' || inputs.date != '' && 'partial' || 'live' }}]"
 
 on:
   # Activo desde la Fase 5 (tarea local pausada). GitHub demora horas o saltea los crons, así que
