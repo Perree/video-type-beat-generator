@@ -37,7 +37,10 @@ class Telegram:
         self.token, self.chat = token, chat
 
     def __call__(self, summary):
-        payload = json.dumps({'chat_id': self.chat, 'text': message(summary)}).encode()
+        self.send_text(message(summary))
+
+    def send_text(self, text):
+        payload = json.dumps({'chat_id': self.chat, 'text': text}).encode()
         request = urllib.request.Request('https://api.telegram.org/bot' + self.token + '/sendMessage',
             data=payload, headers={'Content-Type': 'application/json'}, method='POST')
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())

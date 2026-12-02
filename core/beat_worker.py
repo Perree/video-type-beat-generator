@@ -10,7 +10,8 @@ from core.beat_cloud import BeatCloud, DropboxTransport, decode_document
 from core.beat_daily import run_daily
 from core.beat_share import ShareLinks
 from core.beat_notion import fetch_report
-from core.beat_notify import COUNTERS, Telegram
+from core.beat_notify import COUNTERS
+from core.beat_run_summary import write_summary, SLUG
 from core.beat_reasons import note
 from core.beat_youtube import BeatYouTube
 from core.beat_logs import quiet_dependencies
@@ -32,8 +33,9 @@ def _paused_summary(args):
     return summary
 
 
-def _with_slug(notifier, slug):
-    return lambda summary: notifier(dict(summary, slug=slug))
+def _summary_writer(slug):
+    """Sin Telegram por canal: el resumen queda en un archivo y el job `notify` manda uno solo."""
+    return lambda summary: write_summary(summary, slug)
 
 
 def main(argv=None):
@@ -57,16 +59,8 @@ def main(argv=None):
             slug = os.environ.get('BEAT_SLUG')
             if actions:
                 check_context()
-            notifier = None if args.dry_run else Telegram(os.environ['BEAT_TELEGRAM_TOKEN'],
-                                                         os.environ['BEAT_TELEGRAM_CHAT_ID'])
-            if notifier is not None and slug:
-                # Con varios canales en el mismo chat, el mensaje dice de cuál es.
-                notifier = _with_slug(notifier, slug)
-            if notifier is not None:
-                try:
-                    notifier({'event': 'started'})
-                except Exception:
-                    pass
+            if not args.dry_run and slug and SLUG.fullmatch(slug):
+                notifier = _summary_writer(slug)
             channel = os.environ['BEAT_CHANNEL_ID']
             transport = DropboxTransport.from_env()
             assets = DropboxAssets.from_env()

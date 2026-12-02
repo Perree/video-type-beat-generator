@@ -903,9 +903,8 @@ class DailyTests(unittest.TestCase):
 
     def test_cli_alert_names_the_channel_slug(self):
         output, alerts = io.StringIO(), []
-        with patch.dict('os.environ', {'BEAT_CHANNEL_ID': 'channel', 'BEAT_SLUG': 'ey-mat',
-                'BEAT_TELEGRAM_TOKEN': '123:abc', 'BEAT_TELEGRAM_CHAT_ID': '456'}, clear=True), \
-             patch('core.beat_worker.Telegram', return_value=alerts.append), \
+        with patch.dict('os.environ', {'BEAT_CHANNEL_ID': 'channel', 'BEAT_SLUG': 'ey-mat'}, clear=True), \
+             patch('core.beat_worker.write_summary', side_effect=lambda s, slug: alerts.append(dict(s, slug=slug))), \
              patch('core.beat_worker.DropboxTransport.from_env', side_effect=RuntimeError('SECRET')), \
              patch('sys.stdout', output):
             self.assertEqual(worker_main([]), 1)
@@ -915,18 +914,17 @@ class DailyTests(unittest.TestCase):
     def test_cli_channel_missing_in_config_is_paused_not_failed(self):
         output, alerts = io.StringIO(), []
         with patch.dict('os.environ', {'BEAT_CHANNEL_ID': 'mattwyyre', 'BEAT_YT_TOKEN_JSON': '{}',
-                'BEAT_TELEGRAM_TOKEN': '123:abc', 'BEAT_TELEGRAM_CHAT_ID': '456'}, clear=True), \
-             patch('core.beat_worker.Telegram', return_value=alerts.append), \
+                'BEAT_SLUG': 'mattwyre'}, clear=True), \
+             patch('core.beat_worker.write_summary', side_effect=lambda s, slug: alerts.append(dict(s, slug=slug))), \
              patch('core.beat_worker.DropboxTransport.from_env', return_value=self.memory), \
              patch('core.beat_worker.DropboxAssets.from_env', return_value=DropboxAssets(self.assets_client)), \
              patch('sys.stdout', output):
             self.assertEqual(worker_main(['--receipts', str(self.receipts)]), 0)
-        self.assertEqual(len(alerts), 2)
-        self.assertEqual(alerts[0], {'event': 'started'})
-        self.assertEqual(alerts[1]['blocked'], 1)
-        self.assertEqual(alerts[1]['failed'], 0)
-        self.assertEqual(alerts[1]['reasons'], {'channel_missing_in_config': 1})
-        text = message(alerts[1])
+        self.assertEqual(len(alerts), 1)
+        self.assertEqual(alerts[0]['blocked'], 1)
+        self.assertEqual(alerts[0]['failed'], 0)
+        self.assertEqual(alerts[0]['reasons'], {'channel_missing_in_config': 1})
+        text = message(alerts[0])
         self.assertTrue(text.startswith('ACCIÓN NECESARIA:'))
         self.assertIn('Mis canales', text)
         self.assertEqual(self.calls, [])
@@ -942,13 +940,12 @@ class DailyTests(unittest.TestCase):
 
     def test_cli_cloud_bootstrap_failure_sends_sanitized_alert(self):
         output, alerts = io.StringIO(), []
-        with patch.dict('os.environ', {'BEAT_CHANNEL_ID': 'channel',
-                'BEAT_TELEGRAM_TOKEN': '123:abc', 'BEAT_TELEGRAM_CHAT_ID': '456'}, clear=True), \
-             patch('core.beat_worker.Telegram', return_value=alerts.append), \
+        with patch.dict('os.environ', {'BEAT_CHANNEL_ID': 'channel', 'BEAT_SLUG': 'ey-mat'}, clear=True), \
+             patch('core.beat_worker.write_summary', side_effect=lambda s, slug: alerts.append(dict(s, slug=slug))), \
              patch('core.beat_worker.DropboxTransport.from_env', side_effect=RuntimeError('SECRET')), \
              patch('sys.stdout', output):
             self.assertEqual(worker_main([]), 1)
-        self.assertEqual(alerts, [{'event': 'started'}, {'failed': 1, 'dry_run': False,
+        self.assertEqual(alerts, [{'failed': 1, 'dry_run': False, 'slug': 'ey-mat',
                                    'reasons': {'error_runtimeerror': 1}}])
         self.assertNotIn('SECRET', output.getvalue())
 

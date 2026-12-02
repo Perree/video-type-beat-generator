@@ -84,9 +84,18 @@ jobs:
         # apt/pip colgado (run 45752793067: 150 min) no debe comerse el job ni la matriz.
         timeout-minutes: 15
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg
-          python -m pip install --require-hashes -r requirements-worker.txt
+          # Cada comando: hasta 3 intentos de 4 min (un cuelgue pierde el canal entero).
+          retry() {
+            for attempt in 1 2 3; do
+              timeout 240 "$@" && return 0
+              echo "intento $attempt fallido: $1" >&2
+              sleep 5
+            done
+            return 1
+          }
+          retry sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 update -qq
+          retry sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 install -y -qq ffmpeg
+          retry python -m pip install --require-hashes -r requirements-worker.txt
       - name: Offline Type Beats smokes (worker environment)
         env:
           BEAT_REAL_FFMPEG_SMOKE: '1'
@@ -100,8 +109,6 @@ jobs:
           BEAT_DROPBOX_REFRESH_TOKEN: ${{ secrets.KIT_DROPBOX_REFRESH_TOKEN }}
           BEAT_NOTION_TOKEN: ${{ secrets.BEAT_NOTION_TOKEN }}
           BEAT_NOTION_PAGE_ID: ${{ secrets.BEAT_NOTION_PAGE_ID }}
-          BEAT_TELEGRAM_TOKEN: ${{ secrets.AUTOMATION_TELEGRAM_TOKEN || secrets.KIT_TELEGRAM_TOKEN }}
-          BEAT_TELEGRAM_CHAT_ID: ${{ secrets.AUTOMATION_TELEGRAM_CHAT_ID || secrets.KIT_TELEGRAM_CHAT_ID }}
           DRY_RUN: ${{ (inputs.dry_run || (vars.BEAT_LIVE_ENABLED != 'true' && !(github.event_name == 'workflow_dispatch' && inputs.private_pilot))) && 'true' || 'false' }}
           PRIVATE_PILOT: ${{ github.event_name == 'workflow_dispatch' && inputs.private_pilot && 'true' || 'false' }}
           INCLUDE_PAUSED: ${{ inputs.include_paused && 'true' || 'false' }}
@@ -131,3 +138,42 @@ jobs:
           path: exported_videos/type_beats/receipts/*.json
           if-no-files-found: ignore
           retention-days: 90
+      - name: Preserve channel summary for the single Telegram notice
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: type-beats-summary-${{ matrix.channel }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: exported_videos/type_beats/summary/*.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+  notify:
+    # Un solo Telegram por corrida: junta los resúmenes que dejó cada canal de `daily`.
+    needs: [plan, daily]
+    if: >-
+      always() && github.repository == 'Perree/video-type-beat-generator'
+      && github.ref == 'refs/heads/master' && needs.plan.result == 'success'
+      && !inputs.verify_metadata
+      && !(inputs.dry_run || (vars.BEAT_LIVE_ENABLED != 'true' && !(github.event_name == 'workflow_dispatch' && inputs.private_pilot)))
+    environment: kit-weekly
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: type-beats-summary-*-${{ github.run_id }}-${{ github.run_attempt }}
+          path: summaries
+          merge-multiple: true
+      - name: Send single Telegram summary
+        env:
+          BEAT_SUMMARY_DIR: summaries
+          BEAT_EXPECTED_MATRIX: ${{ needs.plan.outputs.matrix }}
+          BEAT_TELEGRAM_TOKEN: ${{ secrets.AUTOMATION_TELEGRAM_TOKEN || secrets.KIT_TELEGRAM_TOKEN }}
+          BEAT_TELEGRAM_CHAT_ID: ${{ secrets.AUTOMATION_TELEGRAM_CHAT_ID || secrets.KIT_TELEGRAM_CHAT_ID }}
+        run: python -m core.beat_run_summary
