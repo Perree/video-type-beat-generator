@@ -3,7 +3,7 @@ run-name: "melodic-saint-daily [${{ github.event_name != 'workflow_dispatch' && 
 on:
   # Schedule only becomes operational after the repo variable and profile gates are enabled.
   schedule:
-    - cron: '17 10 * * *' # 07:17 Argentina; worker only publishes on 3-day calendar slots.
+    - cron: '17 10 * * *' # 07:17 Argentina; one video per day, scheduled up to two days ahead.
   workflow_dispatch:
     inputs:
       mode:
