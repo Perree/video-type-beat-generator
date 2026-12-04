@@ -156,7 +156,9 @@ def test_payhip_metadata_mismatch_not_publishable(fake):
 def test_three_day_calendar_and_ten_am(fake):
     from datetime import timedelta
     days=[date(2026,12,5)+timedelta(days=i) for i in range(35)]
-    assert [d for d in days if run.scheduled_day(PROFILE,d)]==days[::3]
-    assert run.next_scheduled_day(PROFILE,datetime(2026,12,5,12,45,tzinfo=timezone.utc))==date(2026,12,8)
-    enabled=dict(PROFILE,public_enabled=True,commercial_rights_confirmed=True,metadata_approved=True)
+    assert [d for d in days if run.scheduled_day(PROFILE,d)]==days  # production: daily
+    spaced=dict(PROFILE,publish_every_days=3)
+    assert [d for d in days if run.scheduled_day(spaced,d)]==days[::3]
+    assert run.next_scheduled_day(spaced,datetime(2026,12,5,12,45,tzinfo=timezone.utc))==date(2026,12,8)
+    enabled=dict(spaced,public_enabled=True,commercial_rights_confirmed=True,metadata_approved=True)
     with pytest.raises(ValueError,match='outside'):run.run(fake,enabled,date(2026,12,6),mode='live',**opts())
