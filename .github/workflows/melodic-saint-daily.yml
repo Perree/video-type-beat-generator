@@ -1,4 +1,5 @@
 name: melodic-saint-daily
+run-name: "melodic-saint-daily [${{ github.event_name != 'workflow_dispatch' && github.event_name || inputs.mode == 'dry-run' && 'dry-run' || inputs.mode == 'private-pilot' && 'pilot' || inputs.date != '' && 'partial' || 'live' }}]"
 on:
   # Schedule only becomes operational after the repo variable and profile gates are enabled.
   schedule:

@@ -7,7 +7,7 @@ import pytest
 from core import watchdog, watchdog_run
 
 NOW = datetime(2026, 12, 2, 12, 0, tzinfo=timezone.utc)
-BEATS, KITS, SCAPES = watchdog.WATCHES
+BEATS, KITS, SCAPES, SAINT = watchdog.WATCHES
 
 
 def run(hours, event='schedule', conclusion='success', title='x', status='completed'):
@@ -59,6 +59,14 @@ def test_workflow_run_counts_only_for_wyrescapes_and_never_when_skipped():
     assert not watchdog.judge(SCAPES, [run(1, 'workflow_run')], NOW).stale
     assert watchdog.judge(SCAPES, [run(1, 'workflow_run', 'skipped')], NOW).stale
     assert watchdog.judge(BEATS, [run(1, 'workflow_run')], NOW).stale
+
+
+def test_melodic_saint_counts_schedule_and_manual_live_only():
+    assert not watchdog.judge(SAINT, [run(1)], NOW).stale
+    live = run(1, 'workflow_dispatch', title='melodic-saint-daily [live]')
+    assert not watchdog.judge(SAINT, [live], NOW).stale
+    pilot = run(1, 'workflow_dispatch', title='melodic-saint-daily [pilot]')
+    assert watchdog.judge(SAINT, [pilot], NOW).stale
 
 
 def test_failed_run_is_stale_but_not_missing_nor_redispatched():
