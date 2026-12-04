@@ -1,0 +1,57 @@
+name: melodic-saint-daily
+on:
+  # Schedule only becomes operational after the repo variable and profile gates are enabled.
+  schedule:
+    - cron: '17 10 * * *' # 07:17 Argentina; worker only publishes on 3-day calendar slots.
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [dry-run, private-pilot, live]
+        default: dry-run
+      date:
+        description: 'First date (YYYY-MM-DD), optional'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+concurrency:
+  group: melodic-saint-daily
+  cancel-in-progress: false
+jobs:
+  run:
+    if: github.repository == 'Perree/video-type-beat-generator' && github.ref == 'refs/heads/master' && (github.event_name == 'workflow_dispatch' || vars.MELODIC_SAINT_ENABLED == 'true')
+    environment: kit-weekly # Existing Dropbox worker secrets, same as type-beats-daily.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python -m pip install --require-hashes -r requirements-worker.txt
+      - name: Melodic Saint
+        env:
+          MELODIC_SAINT_YT_TOKEN_JSON: ${{ secrets.MELODIC_SAINT_YT_TOKEN_JSON }}
+          MELODIC_SAINT_CHANNEL_ID: ${{ vars.MELODIC_SAINT_CHANNEL_ID }}
+          BEAT_DROPBOX_APP_KEY: ${{ secrets.KIT_DROPBOX_APP_KEY }}
+          BEAT_DROPBOX_REFRESH_TOKEN: ${{ secrets.KIT_DROPBOX_REFRESH_TOKEN }}
+          RUN_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'live' }}
+          RUN_DATE: ${{ github.event_name == 'workflow_dispatch' && inputs.date || '' }}
+        run: |
+          args=()
+          case "$RUN_MODE" in
+            live) args+=(--live --ahead 2);;
+            private-pilot) args+=(--private-pilot);;
+            dry-run) ;;
+            *) exit 1;;
+          esac
+          if [ -n "$RUN_DATE" ]; then args+=(--date "$RUN_DATE"); fi
+          python scripts/melodic_saint_run.py "${args[@]}"

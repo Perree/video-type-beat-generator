@@ -1,0 +1,153 @@
+"""Melodic Saint: dynamic Dropbox catalog, filename metadata and independent rotations."""
+import hashlib
+import re
+from pathlib import PurePosixPath
+from urllib.parse import urlsplit
+
+from core import dropbox_layout
+
+BEATS_DIR = '/Music Production Stuff/AI Beats - Testing'
+BACKGROUNDS_DIR = dropbox_layout.CHANNELS_DIR + '/melodic-saint/fondos'
+STATE_PATH = dropbox_layout.DATA + '/melodic-saint.json'
+PAYHIP_LINKS_PATH = BEATS_DIR + '/payhip_links.json'
+TOKEN_NAME = 'melodic-saint'
+SOUNDS = ('Unanswered Call', 'Last Attempt', 'No Reply', 'Busy Line',
+          'Lost Connection', 'Last Voicemail', 'Midnight Call', 'Hung Up',
+          'Old Telephone', 'Unsent Message')
+PHRASES = (
+    "i still wait for your message.", "you promised you'd stay.", "maybe in another life.",
+    "i wish we could rewind.", "we became strangers again.", "even together, we felt alone.",
+    "i'm starting to forget your voice.", "i knew you wouldn't come back.", "nobody felt like you.",
+    "you said forever.", "i still check my phone for you.", "i wasn't ready to let you go.",
+    "we were so close to forever.", "i miss who we used to be.", "some nights still feel like you.",
+    "your silence said everything.", "we left too much unsaid.", "i kept the memories anyway.",
+    "you felt like home once.", "i wish i could call you.", "the hardest part was letting go.",
+    "i still remember that night.", "we almost got it right.", "you never knew how much i cared.",
+    "i miss the way we laughed.", "i loved you in silence.", "some goodbyes never end.",
+    "we ran out of time.", "i thought you'd be different.", "i hope you remember me.")
+_FILENAME = re.compile(r'^(.+)_(\d{2,3})bpm_([A-G][#b]?)(Major|Minor)_prod_melodicsaint\.mp3$', re.I)
+
+
+def parse_filename(name):
+    match = _FILENAME.fullmatch(name)
+    if not match:
+        raise ValueError('invalid Melodic Saint filename')
+    title, bpm, note, mode = match.groups()
+    if not title.strip() or not 30 <= int(bpm) <= 300 or any(ord(c) < 32 for c in title):
+        raise ValueError('invalid beat metadata')
+    return {'name': title.strip(), 'bpm': int(bpm),
+            'key': note[0].upper() + note[1:] + ' ' + mode.capitalize()}
+
+
+def list_catalog(dbx, folder, *, beats=False):
+    """Nonrecursive, paginated; keep display names and revision for download."""
+    page = dbx.files_list_folder(folder, recursive=False, limit=1000)
+    result = []
+    for _ in range(20):
+        for item in page.entries:
+            name, path = getattr(item, 'name', ''), getattr(item, 'path_lower', '')
+            size = getattr(item, 'size', 0)
+            if not path or not name or type(size) is not int or not 0 < size <= (80 if beats else 20)*1024**2:
+                continue
+            if PurePosixPath(path).parent != PurePosixPath(folder.lower()):
+                continue
+            try:
+                meta = parse_filename(name) if beats else {}
+            except ValueError:
+                continue
+            if not beats and PurePosixPath(name).suffix.lower() not in {'.jpg', '.jpeg', '.jfif', '.png', '.webp'}:
+                continue
+            # Identical bytes under another name remain the same rotation resource.
+            identity = getattr(item, 'content_hash', None) or getattr(item, 'id', None) or path
+            result.append(dict(meta, id=identity, path=path, name_file=name, rev=item.rev, size=size))
+        if not page.has_more:
+            unique = {}
+            for row in sorted(result, key=lambda x: x['path']):
+                unique.setdefault(row['id'], row)
+            return list(unique.values())
+        page = dbx.files_list_folder_continue(page.cursor)
+    raise RuntimeError('catalog pagination limit')
+
+
+def empty_state():
+    return {'version': 1, 'published': [], 'pending': None}
+
+
+def select(resources, history, key, *, salt=''):
+    """Never-used resources first, then fresh shuffled cycles; include additions dynamically."""
+    if not resources:
+        raise ValueError(f'empty catalog: {key}')
+    active = {row['id'] for row in resources}
+    ever, cycle = set(), set()
+    for entry in history:
+        value = entry[key]
+        if value not in active: continue
+        ever.add(value)
+        cycle.add(value)
+        if cycle == active: cycle.clear()
+    pool = [row for row in resources if row['id'] not in ever]
+    if not pool: pool = [row for row in resources if row['id'] not in cycle]
+    last = history[-1][key] if history else None
+    if len(pool) > 1: pool = [row for row in pool if row['id'] != last]
+    return min(pool, key=lambda row: hashlib.sha256(
+        f'{salt}:{len(history)}:{row["id"]}'.encode()).hexdigest())
+
+
+def plan(beats, backgrounds, history, day):
+    return {'day': day, 'beat': select(beats, history, 'beat_id', salt='beats'),
+            'background': select(backgrounds, history, 'background_id', salt='backgrounds'),
+            'phrase': select([{'id': str(i), 'text': p} for i,p in enumerate(PHRASES)],
+                             history, 'phrase_id', salt='phrases'),
+            'sound': select([{'id': str(i), 'name': s} for i,s in enumerate(SOUNDS)],
+                            history, 'sound_id', salt='sounds')}
+
+
+def record(job):
+    return {'day': job['day'], 'beat_id': job['beat']['id'], 'background_id': job['background']['id'],
+            'phrase_id': job['phrase']['id'], 'sound_id': job['sound']['id'],
+            'beat_name': job['beat']['name'], 'bpm': job['beat']['bpm'], 'key': job['beat']['key']}
+
+
+def script_name(name):
+    """Mathematical bold script letters, as in the provided title examples."""
+    return ''.join(chr(0x1D4D0 + ord(c)-ord('A')) if 'A' <= c <= 'Z' else
+                   chr(0x1D4EA + ord(c)-ord('a')) if 'a' <= c <= 'z' else c for c in name)
+
+
+def payhip_links(data):
+    """Validate a versioned exact-filename map; reject links reused for different beats."""
+    if data is None: return {}
+    if not isinstance(data, dict) or data.get('version') != 1 or not isinstance(data.get('links'), dict):
+        raise ValueError('invalid payhip_links.json')
+    result = {}; urls = set()
+    for filename, url in data['links'].items():
+        parse_filename(filename)
+        if not isinstance(url, str) or any(c.isspace() for c in url): raise ValueError('invalid Payhip URL')
+        parsed = urlsplit(url)
+        if (parsed.scheme != 'https' or parsed.netloc.lower() not in ('payhip.com','www.payhip.com')
+                or not re.fullmatch(r'/b/[A-Za-z0-9_-]+/?',parsed.path) or parsed.fragment):
+            raise ValueError('invalid Payhip product URL')
+        identity = parsed.path.rstrip('/')
+        key = filename.casefold()
+        if key in result or identity in urls: raise ValueError('duplicate Payhip product mapping')
+        urls.add(identity); result[key] = url
+    return result
+
+
+def metadata(beat, profile, purchase_url=None):
+    name = beat['name'].replace('<', '').replace('>', '')
+    prefix = '[FREE] Juice WRLD x Guitar Type Beat - '
+    styled = script_name(name)
+    suffixes = (' | Love Melodic Trap Beat | Chill Rap Type Beat',
+                ' | Love Melodic Trap Beat | Chill Rap Beat',
+                ' | Love Melodic Trap | Chill Rap Beat',
+                ' | Love Melodic Trap Beat', ' | Emotional Guitar Beat', '')
+    title = next((prefix+styled+s for s in suffixes if len(prefix+styled+s)<=100), None)
+    if title is None: raise ValueError('beat title exceeds YouTube limit')
+    buy = f'💰 Purchase This Beat: {purchase_url}' if purchase_url else 'Purchase link: pending (private preview only)'
+    description = profile['description_template'].format(name=name, bpm=beat['bpm'], key=beat['key'], purchase_line=buy)
+    return {'title': title, 'description': description,
+            'tags': ['juice wrld type beat', 'free juice wrld type beat', 'juice wrld guitar type beat',
+                     'juice wrld melodic type beat', 'guitar type beat', 'love melodic trap beat',
+                     'sad guitar type beat', 'emotional guitar type beat', 'chill rap type beat',
+                     'melodic trap type beat', 'sad type beat', 'nostalgic type beat', 'melodic saint']}

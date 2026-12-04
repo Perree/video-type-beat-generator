@@ -2585,3 +2585,14 @@ Pendiente del usuario antes de las fases marcadas:
 
 Ver `docs/WATCHDOG.md`. Redisparo automático implementado pero apagado (`WATCHDOG_DISPATCH`).
 Además, `timeout-minutes: 15` en el paso "Dependencies" de `type-beats-daily`.
+
+## Melodic Saint — Fase 1: pipeline independiente (2026-12-04)
+
+- [x] Implementación y simulación local: perfil `config/melodic_saint.json`, módulos `core/melodic_saint*.py`, CLI y smoke. Dropbox de origen confirmado: seis MP3 con nombres válidos y 30 fondos; catálogo dinámico, 30 frases, 10 efectos telefónicos originales de 9 s, imagen cuadrada centrada con 420 px negros por lado. Rotación de 60 días simulada, CAS de reserva de subida y piloto sin fecha ni estado. 73 pruebas aprobadas, 1 omitida (suite acotada de Melodic Saint/WyreScapes).
+- [ ] Fase de verificación real: credencial Dropbox worker no disponible en el ejecutor, FFmpeg instalado pero inaccesible, cliente OAuth Google ausente y gh sin sesión válida. Falta render real y piloto privado, conexión del canal, metadata definitiva y autorización de derechos comerciales de beats/fondos. Workflow `melodic-saint-daily` preparado pero bloqueado por variable y gates del perfil. No publicar ni activar hasta completar. Guía: `docs/MELODIC_SAINT.md`.
+
+- [x] Plantilla SEO Melodic Saint (2026-12-04): títulos con nombre en Unicode cursivo, descripción en inglés sin IG/email, compra Payhip, timestamps reales 0:00/0:09, BPM/key de nombre y tags. Contrato dinámico `payhip_links.json` junto a los MP3; no se publica sin enlace exacto válido y no se comparten productos entre archivos. 14 pruebas smoke aprobadas. Pendiente recibir enlaces reales y confirmar permisos/metadata. Sin cambios remotos.
+
+- [x] Ajustes aprobados del piloto Melodic Saint (2026-12-04): transición visual de negro a fondo durante 3 s a partir de 0:09; audio intacto. Calendario anclado al 05/12/2026 cada 3 días a las 10:00 AR (13:00 UTC), revisión a las 07:17 AR con buffer de 2 días; las corridas en días no elegibles no publican. Perfil local autorizado. Las fichas Payhip con metadata explícitamente discordante se excluyen. 80 pruebas aprobadas, 1 omitida. Pendiente conexión OAuth al canal, despliegue GitHub y prueba real FFmpeg/workflow antes de activar el cron remoto.
+
+- [x] Conexión y despliegue (2026-12-04): OAuth del canal Melodic Saint verificado; token y channel ID en el environment `kit-weekly`; workflow corregido para usar `KIT_DROPBOX_*`; render real con FFmpeg y fade verificado. Pendiente: prueba remota, piloto privado y activar `MELODIC_SAINT_ENABLED`.

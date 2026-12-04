@@ -1,0 +1,52 @@
+# Melodic Saint — Dropbox → YouTube
+
+Independent channel. No BeatStars credentials, catalog or worker changes. All media belongs to the existing Dropbox folders:
+
+- Beats: `/Music Production Stuff/AI Beats - Testing`
+- Backgrounds: `/Soft Projects/Type Beat Generator/contenido/canales/melodic-saint/fondos`
+- State: `/Soft Projects/Type Beat Generator/datos/melodic-saint.json` (created only when a live upload is reserved).
+
+MP3 filename: `Name_132bpm_F#Major_prod_melodicsaint.mp3`; the metadata is read rather than inferred from audio. The catalog reloads every run and ignores malformed filenames, other formats and exact duplicate content hashes. Every resource completes a cycle; new files receive priority; repeats across a cycle boundary are avoided when possible. Separate deterministic reshuffles reduce duplicate combinations. A catalog of one beat can still run every day.
+
+Intro: 9 seconds of original synthetic dial tones/ringing/disconnection (10 variants), black frame with a rotating phrase (30), followed by the complete unmodified beat audio apart from normal video AAC encoding. All backgrounds are center-cropped without stretching into 1080×1080, padded by exactly 420 black pixels on each side to 1920×1080. Thumbnail uses the same frame.
+
+## Test locally
+
+```powershell
+python -m pytest scripts/smoke_melodic_saint.py -q
+python scripts/melodic_saint_run.py --output exported_videos/melodic_saint_pilot.mp4
+```
+
+The default mode downloads and renders without upload or state writes. Requires accessible FFmpeg/ffprobe and Dropbox worker credentials (`BEAT_DROPBOX_APP_KEY` and `BEAT_DROPBOX_REFRESH_TOKEN` or the existing desktop keyring). The second command uses real files; do not mistake the fake-media smoke tests for a successful complete video render.
+
+## Connect and pilot
+
+Import the Google desktop OAuth client configuration into the application's Conexiones if absent, then run:
+
+```powershell
+python scripts/melodic_saint_run.py --connect
+python scripts/melodic_saint_run.py --check
+python scripts/melodic_saint_run.py --private-pilot
+```
+
+Choose the Melodic Saint channel in Google's consent screen. Only an OAuth result labeled exactly Melodic Saint with a channel ID is saved, and every upload then verifies both. `tokens/melodic-saint.json` and `tokens/melodic-saint.identity.json` are ignored by git. A pilot is private with no publication date and no rotation-state write.
+
+## Cloud deployment (disabled until validated)
+
+`.github/workflows/melodic-saint-daily.yml` has a dry-run default for manual invocation, an optional private pilot, and a daily 07:17 Argentina check gated by repository variable `MELODIC_SAINT_ENABLED=true`. Publication is every three calendar days at 10:00 Argentina, anchored to 2026-12-05, with a two-day scheduling buffer. Live mode requires all profile gates and the verified OAuth channel. The user approved the pilot/metadata and local publication flag on 2026-12-04; the workflow remains undeployed until Git and credentials are available.
+
+## Metadata and Payhip handoff
+
+The title retains `[FREE] Juice WRLD x Guitar Type Beat -` followed by the beat name in Unicode bold script and the Love/Chill SEO suffix, shortened as needed to fit 100 characters. The description includes the product URL, intended non-profit terms, actual intro/beat timestamps (0:00 and 0:09), filename BPM/key, original descriptive copy, tags and hashtags. No Instagram or email. Do not publish until licensing is confirmed; no outro timestamp is invented.
+
+BeatOps writes `/Music Production Stuff/AI Beats - Testing/payhip_links.json` with the schema `{"version":2,"store":"https://payhip.com/MelodicSaint","products":{"<Dropbox content_hash>":{"content_hash":"<same hash>","product_url":"<verified https://payhip.com/b/... URL>","commercial_rights_confirmed":true,"status":"ready","visibility":"publicly_accessible","sale_link_verified":true,"verification_method":"manual_seller"}}}`. The worker reloads it each run, checks the correct store, and uses the hash of the actual file (stable if renamed), never a guessed link. Only verified, distinct, purchasable product URLs with individual commercial rights and an explicit verification method (`manual_seller` or `automated_public`) are eligible in live mode. Beats without one remain available for private previews with a pending marker. On 2026-12-04 the catalog was created in Dropbox with the two existing seller-dashboard links (Fading Memories and Never Coming Back) in status observed only; neither is ready or eligible for public rotation. Five other MP3s have no registered product. See BeatOps `docs/PAYHIP_MELODIC_SAINT.md` for its separate Chrome profile, calibration and manual link workflow while Payhip blocks automation.
+
+Set the repository secret `MELODIC_SAINT_YT_TOKEN_JSON` from the authorized token file and variable `MELODIC_SAINT_CHANNEL_ID` from the verified identity; never paste secret contents into chat or commit them. The secret and variable live in the `kit-weekly` environment, which also provides the Dropbox worker secrets (`KIT_DROPBOX_*`). Consider total YouTube quota shared with other channels before activation. The background fades in from black for 3 seconds at 0:09; audio and intro duration are unchanged. A product with explicit `public_metadata_matches_local=false` is withheld from public rotation until corrected.
+
+A live run reserves its date in Dropbox using CAS *before* uploading. A confirmed upload records the ID and clears the reservation. If the response or state write is lost, `pending` intentionally blocks subsequent live uploads until YouTube Studio and the state are reconciled. Do not clear it blindly or rerun an uncertain upload.
+
+## Status (2026-12-04)
+
+Catalog checked through authenticated Dropbox connector: six named MP3s, 30 JPG backgrounds. Local SDK credential unavailable; Google OAuth client absent in the current executor; GitHub CLI login invalid; FFmpeg installation not accessible from this executor. No live upload, schedule, token or remote state has been created. Local source and smoke tests only.
+
+Update 2026-12-04: The seller confirmed commercial rights for the current seven MP3s and correct public purchase availability of the two existing products at USD 29.99. Their catalog entries are now ready with manual_seller verification. Public YouTube publication and metadata gate remain disabled; no video was uploaded.
