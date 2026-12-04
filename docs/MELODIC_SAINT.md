@@ -31,7 +31,7 @@ python scripts/melodic_saint_run.py --private-pilot
 
 Choose the Melodic Saint channel in Google's consent screen. Only an OAuth result labeled exactly Melodic Saint with a channel ID is saved, and every upload then verifies both. `tokens/melodic-saint.json` and `tokens/melodic-saint.identity.json` are ignored by git. A pilot is private with no publication date and no rotation-state write.
 
-## Cloud deployment (disabled until validated)
+## Cloud deployment
 
 `.github/workflows/melodic-saint-daily.yml` has a dry-run default for manual invocation, an optional private pilot, and a daily 07:17 Argentina check gated by repository variable `MELODIC_SAINT_ENABLED=true`. Publication is every three calendar days at 10:00 Argentina, anchored to 2026-12-05, with a two-day scheduling buffer. Live mode requires all profile gates and the verified OAuth channel. The user approved the pilot/metadata and local publication flag on 2026-12-04; the workflow remains undeployed until Git and credentials are available.
 
@@ -50,3 +50,5 @@ A live run reserves its date in Dropbox using CAS *before* uploading. A confirme
 Catalog checked through authenticated Dropbox connector: six named MP3s, 30 JPG backgrounds. Local SDK credential unavailable; Google OAuth client absent in the current executor; GitHub CLI login invalid; FFmpeg installation not accessible from this executor. No live upload, schedule, token or remote state has been created. Local source and smoke tests only.
 
 Update 2026-12-04: The seller confirmed commercial rights for the current seven MP3s and correct public purchase availability of the two existing products at USD 29.99. Their catalog entries are now ready with manual_seller verification. Public YouTube publication and metadata gate remain disabled; no video was uploaded.
+
+Activated 2026-12-04: channel connected and verified, private pilot passed, `MELODIC_SAINT_ENABLED=true` (repository-level variable, since job conditions cannot read environment variables). First video scheduled for 2026-12-05 10:00 Argentina. Earlier status paragraphs above are historical.
