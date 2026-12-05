@@ -56,3 +56,9 @@ Catalog checked through authenticated Dropbox connector: six named MP3s, 30 JPG 
 Update 2026-12-04: The seller confirmed commercial rights for the current seven MP3s and correct public purchase availability of the two existing products at USD 29.99. Their catalog entries are now ready with manual_seller verification. Public YouTube publication and metadata gate remain disabled; no video was uploaded.
 
 Activated 2026-12-04: channel connected and verified, private pilot passed, `MELODIC_SAINT_ENABLED=true` (repository-level variable, since job conditions cannot read environment variables). First video scheduled for 2026-12-05 10:00 Argentina. Earlier status paragraphs above are historical.
+
+## PAUSED (2026-12-04)
+
+The user is remaking the beats (the current seven are wrong). `MELODIC_SAINT_ENABLED=false` and the workflow is disabled manually (the watchdog ignores it). The video uploaded for 2026-12-05 (67kmSszG8-g) must be unscheduled by hand in YouTube Studio: the app token cannot edit videos.
+
+To resume, only when the user asks: replace the old MP3s in the Dropbox beats folder with the new ones, with their `payhip_links.json` entries; confirm commercial rights for the new files; run a dry-run; then `gh workflow enable melodic-saint-daily.yml` and `gh variable set MELODIC_SAINT_ENABLED --body true`.

@@ -2600,3 +2600,4 @@ Además, `timeout-minutes: 15` en el paso "Dependencies" de `type-beats-daily`.
 - [x] Never Coming Back: la ficha pública de Payhip ya muestra 130 BPM / G Major; se actualizó su entrada en `payhip_links.json`. Los 7 beats quedan en rotación (2026-12-04).
 - [x] Etiquetas y hashtags rotativos por fecha (`core/melodic_saint_tags.py`), a pedido del usuario (2026-12-04).
 - [x] Título: rota solo la palabra «Love» (Love, Sad, Lost, Pain, Dark, Emo); el resto igual. Aprobado por el usuario (2026-12-04).
+- [ ] PAUSADO (2026-12-04): el usuario rehace los beats. Variable en `false` y workflow desactivado. Reactivar solo cuando lo pida (pasos en `docs/MELODIC_SAINT.md`).
