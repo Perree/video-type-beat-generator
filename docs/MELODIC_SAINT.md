@@ -2,7 +2,7 @@
 
 Independent channel. No BeatStars credentials, catalog or worker changes. All media belongs to the existing Dropbox folders:
 
-- Beats: `/Music Production Stuff/AI Beats - Testing`
+- Beats: `/Music Production Stuff/AI Beats - Pro` (since 2026-12-04; one subfolder per beat is allowed, stems are ignored). `payhip_links.json` stays in `/Music Production Stuff/AI Beats - Testing`.
 - Backgrounds: `/Soft Projects/Type Beat Generator/contenido/canales/melodic-saint/fondos`
 - State: `/Soft Projects/Type Beat Generator/datos/melodic-saint.json` (created only when a live upload is reserved).
 

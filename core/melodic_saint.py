@@ -6,10 +6,10 @@ from urllib.parse import urlsplit
 
 from core import dropbox_layout, melodic_saint_tags
 
-BEATS_DIR = '/Music Production Stuff/AI Beats - Testing'
+BEATS_DIR = '/Music Production Stuff/AI Beats - Pro'
 BACKGROUNDS_DIR = dropbox_layout.CHANNELS_DIR + '/melodic-saint/fondos'
 STATE_PATH = dropbox_layout.DATA + '/melodic-saint.json'
-PAYHIP_LINKS_PATH = BEATS_DIR + '/payhip_links.json'
+PAYHIP_LINKS_PATH = '/Music Production Stuff/AI Beats - Testing/payhip_links.json'  # lo escribe BeatOps
 TOKEN_NAME = 'melodic-saint'
 SOUNDS = ('Unanswered Call', 'Last Attempt', 'No Reply', 'Busy Line',
           'Lost Connection', 'Last Voicemail', 'Midnight Call', 'Hung Up',
@@ -35,13 +35,16 @@ def parse_filename(name):
     title, bpm, note, mode = match.groups()
     if not title.strip() or not 30 <= int(bpm) <= 300 or any(ord(c) < 32 for c in title):
         raise ValueError('invalid beat metadata')
-    return {'name': title.strip(), 'bpm': int(bpm),
+    name = title.strip()
+    if ' ' not in name:  # «FallingApart» → «Falling Apart»
+        name = re.sub(r'(?<=[a-z])(?=[A-Z])', ' ', name)
+    return {'name': name, 'bpm': int(bpm),
             'key': note[0].upper() + note[1:] + ' ' + mode.capitalize()}
 
 
 def list_catalog(dbx, folder, *, beats=False):
-    """Nonrecursive, paginated; keep display names and revision for download."""
-    page = dbx.files_list_folder(folder, recursive=False, limit=1000)
+    """Paginated; beats may also sit in one subfolder each. Keep names and revision."""
+    page = dbx.files_list_folder(folder, recursive=beats, limit=1000)
     result = []
     for _ in range(20):
         for item in page.entries:
@@ -49,7 +52,8 @@ def list_catalog(dbx, folder, *, beats=False):
             size = getattr(item, 'size', 0)
             if not path or not name or type(size) is not int or not 0 < size <= (80 if beats else 20)*1024**2:
                 continue
-            if PurePosixPath(path).parent != PurePosixPath(folder.lower()):
+            root, parent = PurePosixPath(folder.lower()), PurePosixPath(path).parent
+            if parent != root and not (beats and parent.parent == root):
                 continue
             try:
                 meta = parse_filename(name) if beats else {}
