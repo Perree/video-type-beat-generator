@@ -201,3 +201,17 @@ def test_beats_in_one_subfolder_each_and_joined_names():
           item('/b/Song/Stems/C_100bpm_CMajor_prod_melodicsaint.mp3','3')]
     dbx=N(files_list_folder=lambda *a,**k:N(entries=rows,has_more=False))
     assert [r['id'] for r in ms.list_catalog(dbx,'/b',beats=True)]==['2','1']
+
+
+def test_failed_thumbnail_is_retried_without_uploading_again(fake,monkeypatch):
+    from core import melodic_saint_thumb as thumbs
+    enabled=dict(PROFILE,public_enabled=True,commercial_rights_confirmed=True,metadata_approved=True)
+    uploads=[]
+    def uploader(*a,**k):
+        uploads.append(1)
+        return {'youtube_id':'id1','url':'https://youtu.be/id1','thumbnail_error':'rejected'}
+    first=run.run(fake,enabled,date(2026,12,5),mode='live',uploader=uploader,**opts())
+    assert first['thumbnail_ok'] is False and fake.state['published'][0]['thumbnail_ok'] is False
+    monkeypatch.setattr(thumbs,'repair',lambda *a,**k:True)
+    again=run.run(fake,enabled,date(2026,12,5),mode='live',uploader=uploader,**opts())
+    assert again['status']=='already' and fake.state['published'][0]['thumbnail_ok'] is True and len(uploads)==1

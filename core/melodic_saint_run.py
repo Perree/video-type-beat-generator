@@ -5,7 +5,7 @@ import tempfile
 
 from core import kit_cloud, youtube
 from core.beat_assets import DropboxAssets
-from core import melodic_saint as ms, melodic_saint_payhip as payhip
+from core import melodic_saint as ms, melodic_saint_payhip as payhip, melodic_saint_thumb as thumbs
 from core.melodic_saint_render import render
 
 ARGENTINA = timezone(timedelta(hours=-3))
@@ -71,7 +71,14 @@ def run(dbx, profile, day=None, *, mode='dry-run', output=None, tokens_dir=None,
     data, rev = kit_cloud.read_json_rev(ms.STATE_PATH, dbx=dbx)
     state = ms.empty_state() if data is None and rev is None else validate_state(data)
     old = next((r for r in state['published'] if r['day'] == day.isoformat()), None)
-    if old and mode == 'live': return {'status':'already',**old}
+    if old and mode == 'live':
+        if old.get('thumbnail_ok') is False:  # el video ya está: solo reintentar la miniatura
+            with tempfile.TemporaryDirectory(prefix='melodic-saint-') as tmp:
+                images = ms.list_catalog(dbx, profile['backgrounds_path'])
+                if thumbs.repair(old, images, assets_factory(dbx), tmp, tokens_dir):
+                    old['thumbnail_ok'] = True
+                    kit_cloud.write_json(ms.STATE_PATH, state, rev=rev, dbx=dbx)
+        return {'status':'already',**old}
     if state['pending'] and mode == 'live':
         raise RuntimeError('uncertain earlier upload: inspect YouTube Studio and reconcile state first')
     beats = ms.list_catalog(dbx, profile['beats_path'], beats=True)
@@ -94,10 +101,7 @@ def run(dbx, profile, day=None, *, mode='dry-run', output=None, tokens_dir=None,
         renderer(beat,image,job['phrase']['text'],job['sound']['id'],video)
         thumb = None
         if (root/'still.png').is_file():
-            from PIL import Image
-            thumb = root/'thumbnail.jpg'
-            with Image.open(root/'still.png') as frame:
-                frame.resize((1280,720),Image.Resampling.LANCZOS).convert('RGB').save(thumb,quality=90)
+            thumb = thumbs.save(root/'still.png', root/'thumbnail.jpg')
         if output:
             import shutil
             output = Path(output); output.parent.mkdir(parents=True,exist_ok=True)
@@ -115,6 +119,8 @@ def run(dbx, profile, day=None, *, mode='dry-run', output=None, tokens_dir=None,
                             tokens_dir=tokens_dir)
         if not uploaded.get('youtube_id'): raise RuntimeError('upload did not return an ID')
         if mode == 'live':
-            entry = dict(rec,youtube_id=uploaded['youtube_id'],url=uploaded['url'],publish_at=slot.isoformat())
+            entry = dict(rec,youtube_id=uploaded['youtube_id'],url=uploaded['url'],publish_at=slot.isoformat(),
+                         thumbnail_ok=not uploaded.get('thumbnail_error'))
             kit_cloud.write_json(ms.STATE_PATH,dict(state,published=state['published']+[entry],pending=None),rev=reservation_rev,dbx=dbx)
-    return dict(result,status='pilot' if mode=='private-pilot' else 'uploaded',url=uploaded['url'])
+    return dict(result,status='pilot' if mode=='private-pilot' else 'uploaded',url=uploaded['url'],
+                thumbnail_ok=not uploaded.get('thumbnail_error'))

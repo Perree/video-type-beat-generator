@@ -2603,3 +2603,4 @@ Además, `timeout-minutes: 15` en el paso "Dependencies" de `type-beats-daily`.
 - [ ] PAUSADO (2026-12-04): el usuario rehace los beats. Variable en `false` y workflow desactivado. Reactivar solo cuando lo pida (pasos en `docs/MELODIC_SAINT.md`).
 - [x] Beats nuevos: catálogo en `AI Beats - Pro` (una subcarpeta por beat). Sigue pausado hasta tener los links de Payhip.
 - [x] REACTIVADO (2026-12-05): 6 beats nuevos, videos del 05, 06 y 07/12 programados. Pendiente corregir en Payhip el BPM de Still Here (140 → 136).
+- [x] Miniaturas (2026-12-05): aplicadas a los 3 videos programados; reintento automático si YouTube rechaza una.
