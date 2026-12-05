@@ -4,7 +4,7 @@ import re
 from pathlib import PurePosixPath
 from urllib.parse import urlsplit
 
-from core import dropbox_layout
+from core import dropbox_layout, melodic_saint_tags
 
 BEATS_DIR = '/Music Production Stuff/AI Beats - Testing'
 BACKGROUNDS_DIR = dropbox_layout.CHANNELS_DIR + '/melodic-saint/fondos'
@@ -134,7 +134,7 @@ def payhip_links(data):
     return result
 
 
-def metadata(beat, profile, purchase_url=None):
+def metadata(beat, profile, purchase_url=None, day=None):
     name = beat['name'].replace('<', '').replace('>', '')
     prefix = '[FREE] Juice WRLD x Guitar Type Beat - '
     styled = script_name(name)
@@ -145,9 +145,8 @@ def metadata(beat, profile, purchase_url=None):
     title = next((prefix+styled+s for s in suffixes if len(prefix+styled+s)<=100), None)
     if title is None: raise ValueError('beat title exceeds YouTube limit')
     buy = f'💰 Purchase This Beat: {purchase_url}' if purchase_url else 'Purchase link: pending (private preview only)'
-    description = profile['description_template'].format(name=name, bpm=beat['bpm'], key=beat['key'], purchase_line=buy)
-    return {'title': title, 'description': description,
-            'tags': ['juice wrld type beat', 'free juice wrld type beat', 'juice wrld guitar type beat',
-                     'juice wrld melodic type beat', 'guitar type beat', 'love melodic trap beat',
-                     'sad guitar type beat', 'emotional guitar type beat', 'chill rap type beat',
-                     'melodic trap type beat', 'sad type beat', 'nostalgic type beat', 'melodic saint']}
+    tags, hashtags = melodic_saint_tags.pick(day, profile.get('schedule_anchor', '1970-01-01'))
+    description = profile['description_template'].format(
+        name=name, bpm=beat['bpm'], key=beat['key'], purchase_line=buy,
+        tags_line=', '.join(tags), hashtags=' '.join(hashtags))
+    return {'title': title, 'description': description, 'tags': tags}

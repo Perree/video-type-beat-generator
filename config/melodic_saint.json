@@ -8,5 +8,5 @@
   "commercial_rights_confirmed": true,
   "metadata_approved": true,
   "payhip_links_path": "/Music Production Stuff/AI Beats - Testing/payhip_links.json",
-  "description_template": "{purchase_line}\n\n⚠️ Free for non-profit use only. Please credit 'Melodic Saint' in the title. A license is required for commercial use.\n\n0:00 Intro\n0:09 Beat\n\n{bpm} BPM | {key}\n\nWarm guitars, emotional melodies and trap drums for late-night thoughts, lost love and honest lyrics.\n\nTags (ignore): juice wrld type beat, free juice wrld type beat, juice wrld guitar type beat, melodic type beat, guitar type beat, sad guitar type beat, love trap type beat, chill rap type beat, emotional trap beat, nostalgic type beat\n\n#melodictypebeat #juicewrldtypebeat #guitartypebeat"
+  "description_template": "{purchase_line}\n\n⚠️ Free for non-profit use only. Please credit 'Melodic Saint' in the title. A license is required for commercial use.\n\n0:00 Intro\n0:09 Beat\n\n{bpm} BPM | {key}\n\nWarm guitars, emotional melodies and trap drums for late-night thoughts, lost love and honest lyrics.\n\nTags (ignore): {tags_line}\n\n{hashtags}"
 }

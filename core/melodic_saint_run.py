@@ -82,7 +82,7 @@ def run(dbx, profile, day=None, *, mode='dry-run', output=None, tokens_dir=None,
     images = ms.list_catalog(dbx, profile['backgrounds_path'])
     job = ms.plan(beats,images,state['published'],day.isoformat())
     purchase_url = job['beat']['payhip_url']
-    meta = ms.metadata(job['beat'],profile,purchase_url)
+    meta = ms.metadata(job['beat'],profile,purchase_url,day.isoformat())
     rec = ms.record(job)
     result = dict(rec, title=meta['title'], description=meta['description'], background=job['background']['name_file'],
                   phrase=job['phrase']['text'], sound=job['sound']['name'], beats_available=len(beats), backgrounds_available=len(images),purchase_url=purchase_url)

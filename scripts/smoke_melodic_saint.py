@@ -162,3 +162,18 @@ def test_three_day_calendar_and_ten_am(fake):
     assert run.next_scheduled_day(spaced,datetime(2026,12,5,12,45,tzinfo=timezone.utc))==date(2026,12,8)
     enabled=dict(spaced,public_enabled=True,commercial_rights_confirmed=True,metadata_approved=True)
     with pytest.raises(ValueError,match='outside'):run.run(fake,enabled,date(2026,12,6),mode='live',**opts())
+
+
+def test_tags_rotate_daily_and_keep_the_fixed_ones():
+    from datetime import timedelta
+    from core import melodic_saint_tags as tags
+    days=[(date(2026,12,5)+timedelta(days=i)).isoformat() for i in range(len(tags.POOL))]
+    picks=[tags.pick(d,'2026-12-05') for d in days]
+    assert len({tuple(t) for t,_ in picks})==len(days)
+    assert all(set(tags.FIXED)<=set(t) and len(set(t))==len(t) and len(', '.join(t))<=480 for t,_ in picks)
+    assert all(h[0]==tags.FIXED_HASHTAG and len(set(h))==3 for _,h in picks)
+    assert set(tags.POOL)<={x for t,_ in picks for x in t}
+    beat={'name':'Silent Goodbye','bpm':136,'key':'Eb Minor'}
+    a,b=(ms.metadata(beat,PROFILE,'https://payhip.com/b/abc',d) for d in days[:2])
+    assert a['title']==b['title'] and a['tags']!=b['tags'] and a['description']!=b['description']
+    assert ', '.join(a['tags']) in a['description'] and '{' not in a['description']
