@@ -13,11 +13,18 @@ FIXED_HASHTAG = '#juicewrldtypebeat'
 HASHTAGS = ('#melodictypebeat', '#guitartypebeat', '#sadtypebeat', '#emotrap',
             '#chillrapbeat', '#melodictrap', '#freetypebeat')
 PER_VIDEO = 10
+# Única palabra del título que cambia. Ninguna es más larga que «Love»: no recorta el título.
+MOODS = ('Love', 'Sad', 'Lost', 'Pain', 'Dark', 'Emo')
 
 
 def _window(pool, size, turn):
     """Ventana deslizante. Con tamaño y banco coprimos, cada día sale una combinación distinta."""
     return [pool[(turn * size + i) % len(pool)] for i in range(size)]
+
+
+def mood(day=None, anchor='1970-01-01'):
+    turn = (date.fromisoformat(day) - date.fromisoformat(anchor)).days if day else 0
+    return MOODS[turn % len(MOODS)]
 
 
 def pick(day=None, anchor='1970-01-01'):

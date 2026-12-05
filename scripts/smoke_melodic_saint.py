@@ -175,5 +175,17 @@ def test_tags_rotate_daily_and_keep_the_fixed_ones():
     assert set(tags.POOL)<={x for t,_ in picks for x in t}
     beat={'name':'Silent Goodbye','bpm':136,'key':'Eb Minor'}
     a,b=(ms.metadata(beat,PROFILE,'https://payhip.com/b/abc',d) for d in days[:2])
-    assert a['title']==b['title'] and a['tags']!=b['tags'] and a['description']!=b['description']
+    assert a['title']!=b['title'] and a['tags']!=b['tags'] and a['description']!=b['description']
     assert ', '.join(a['tags']) in a['description'] and '{' not in a['description']
+
+
+def test_only_one_title_word_rotates():
+    from datetime import timedelta
+    from core.melodic_saint_tags import MOODS
+    beat={'name':'After the Last Call','bpm':143,'key':'F# Minor'}
+    base=ms.metadata(beat,PROFILE)['title']
+    assert base.endswith('| Love Melodic Trap Beat | Chill Rap Beat') and len(base)<=100
+    for i in range(12):
+        day=(date(2026,12,5)+timedelta(days=i)).isoformat()
+        title=ms.metadata(beat,PROFILE,None,day)['title']
+        assert title==base.replace('| Love ','| '+MOODS[i%len(MOODS)]+' ') and len(title)<=100
