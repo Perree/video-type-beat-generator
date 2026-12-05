@@ -33,8 +33,6 @@ Choose the Melodic Saint channel in Google's consent screen. Only an OAuth resul
 
 Tags rotate by publication date (`core/melodic_saint_tags.py`): three fixed tags plus ten from a 23-tag bank, and one fixed hashtag plus two from seven. The same list fills the YouTube tags and the "Tags (ignore)" line.
 
-The two title descriptors after the beat name also rotate by date (11 x 7 banks, 77 combinations); the `[FREE] Juice WRLD x Guitar Type Beat -` prefix and the name stay.
-
 ## Cloud deployment
 
 `.github/workflows/melodic-saint-daily.yml` has a dry-run default for manual invocation, an optional private pilot, and a daily 07:17 Argentina check gated by repository variable `MELODIC_SAINT_ENABLED=true`. Publication is daily at 10:00 Argentina (changed from every three days on 2026-12-04), anchored to 2026-12-05, with a two-day scheduling buffer. Live mode requires all profile gates and the verified OAuth channel. The user approved the pilot/metadata and local publication flag on 2026-12-04; the workflow remains undeployed until Git and credentials are available.

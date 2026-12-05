@@ -175,13 +175,5 @@ def test_tags_rotate_daily_and_keep_the_fixed_ones():
     assert set(tags.POOL)<={x for t,_ in picks for x in t}
     beat={'name':'Silent Goodbye','bpm':136,'key':'Eb Minor'}
     a,b=(ms.metadata(beat,PROFILE,'https://payhip.com/b/abc',d) for d in days[:2])
-    assert a['title']!=b['title'] and a['tags']!=b['tags'] and a['description']!=b['description']
+    assert a['title']==b['title'] and a['tags']!=b['tags'] and a['description']!=b['description']
     assert ', '.join(a['tags']) in a['description'] and '{' not in a['description']
-
-
-def test_title_descriptors_rotate_and_fit():
-    from datetime import timedelta
-    beat={'name':'After the Last Call','bpm':143,'key':'F# Minor'}
-    titles=[ms.metadata(beat,PROFILE,None,(date(2026,12,5)+timedelta(days=i)).isoformat())['title'] for i in range(77)]
-    assert len(set(titles))==77
-    assert all(len(t)<=100 and t.startswith('[FREE] Juice WRLD x Guitar Type Beat - ') and t.count(' | ')==2 for t in titles)
