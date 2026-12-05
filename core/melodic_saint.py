@@ -138,10 +138,7 @@ def metadata(beat, profile, purchase_url=None, day=None):
     name = beat['name'].replace('<', '').replace('>', '')
     prefix = '[FREE] Juice WRLD x Guitar Type Beat - '
     styled = script_name(name)
-    suffixes = (' | Love Melodic Trap Beat | Chill Rap Type Beat',
-                ' | Love Melodic Trap Beat | Chill Rap Beat',
-                ' | Love Melodic Trap | Chill Rap Beat',
-                ' | Love Melodic Trap Beat', ' | Emotional Guitar Beat', '')
+    suffixes = melodic_saint_tags.title_suffixes(day, profile.get('schedule_anchor', '1970-01-01'))
     title = next((prefix+styled+s for s in suffixes if len(prefix+styled+s)<=100), None)
     if title is None: raise ValueError('beat title exceeds YouTube limit')
     buy = f'💰 Purchase This Beat: {purchase_url}' if purchase_url else 'Purchase link: pending (private preview only)'
