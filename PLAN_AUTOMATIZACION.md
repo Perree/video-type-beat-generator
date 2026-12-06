@@ -2621,5 +2621,4 @@ Además, `timeout-minutes: 15` en el paso "Dependencies" de `type-beats-daily`.
   de `A_ENVIOS_VIP/LOOPS-STARTERS/2026/MAY/...Week 2` (WAV -> `LOOPS/`, `MP3/`, `TERMS OF USE + TAG/`; originales intactos): 5 loops, sale en
   video corto. Cargado activo, `guitarras`, en default y wyreguitars (https://wyresounds.com/b/YKxO7) y en kiezsa-loops (https://rkns.link/293b2).
   Ahora se detectan 18 kits.
-- Dry-run de los 4 canales sin errores; no se renderizó ni subió nada. DOS EXTRAÑOS sumado a WyreAfro (2026-12-06, género `reggaeton house`, el único del canal). Pendiente:
-  el kit 999 de kiezsa sigue con link largo de Rekonise.
+- Dry-run de los 4 canales sin errores; no se renderizó ni subió nada. DOS EXTRAÑOS sumado a WyreAfro (2026-12-06, género `reggaeton house`, el único del canal). Kit 999 de kiezsa con link corto (https://rkns.link/nlkc8); sin pendientes.
