@@ -2615,7 +2615,11 @@ Además, `timeout-minutes: 15` en el paso "Dependencies" de `type-beats-daily`.
   (solo las que existen en la ruta nueva) para no perder ciclo ni descanso. Las 3 entradas de `free kits/` quedaron como estaban.
   Config y estado guardados con CAS y releídos; copia previa fuera del repo.
 - Kits nuevos cargados en los catálogos (nombre completo en default, corto en los demás; link de wyresounds.com salvo kiezsa):
-  SIGNALS LOST (default `guitarras`, wyreguitars, kiezsa-loops con link Rekonise https://rkns.link/51iyj),
+  SIGNALS LOST (default `guitarras`, wyreguitars, kiezsa-loops con link Rekonise https://rkns.link/z9ose),
   DOS EXTRAÑOS (default `guitarras afro rnb`), A LAS TRES y AFTER HOURS (default y wyreafro, `reggaeton house`).
-- Dry-run de los 4 canales sin errores; no se renderizó ni subió nada. Pendiente: en `01 - Loop Kits` hay 16 carpetas y se
-  detectan 15 (una no cuenta como kit, sin identificar); DOS EXTRAÑOS no está en WyreAfro (decisión pendiente del usuario).
+- Kit `rich, but no friends`: su carpeta en `01 - Loop Kits` solo tenía un PREVIEW (ignorado) y no se detectaba. Se copió el pack
+  de `A_ENVIOS_VIP/LOOPS-STARTERS/2026/MAY/...Week 2` (WAV -> `LOOPS/`, `MP3/`, `TERMS OF USE + TAG/`; originales intactos): 5 loops, sale en
+  video corto. Cargado activo, `guitarras`, en default y wyreguitars (https://wyresounds.com/b/YKxO7) y en kiezsa-loops (https://rkns.link/293b2).
+  Ahora se detectan 18 kits.
+- Dry-run de los 4 canales sin errores; no se renderizó ni subió nada. Pendiente: DOS EXTRAÑOS no está en WyreAfro (decisión del usuario);
+  el kit 999 de kiezsa sigue con link largo de Rekonise.
