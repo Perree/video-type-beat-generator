@@ -2604,3 +2604,18 @@ Además, `timeout-minutes: 15` en el paso "Dependencies" de `type-beats-daily`.
 - [x] Beats nuevos: catálogo en `AI Beats - Pro` (una subcarpeta por beat). Sigue pausado hasta tener los links de Payhip.
 - [x] REACTIVADO (2026-12-05): 6 beats nuevos, videos del 05, 06 y 07/12 programados. Pendiente corregir en Payhip el BPM de Still Here (140 → 136).
 - [x] Miniaturas (2026-12-05): aplicadas a los 3 videos programados; reintento automático si YouTube rechaza una.
+
+## Loop kits — Estructura nueva de la tienda y 4 kits nuevos ✅ COMPLETADA (2026-12-06)
+- La tienda (`B_PRODUCTOS_TIENDA (WYRESOUNDS)`) pasó a `00 - Pending Approval`, `01 - Loop Kits`, `02 - Production Kits`,
+  `03 - Free Kits`, `04 - Bundles`, `05 - Drum Kits`, `06 - Templates` y `99 - Archive`. Con los nombres viejos el robot
+  detectaba 0 kits en los 4 canales (una categoría que no existe se saltea sin error).
+- `kit_preview.scan_folders` de default, wyreafro, wyreguitars y kiezsa-loops: `["01 - Loop Kits", "02 - Production Kits"]`.
+  Pending Approval, Free, Bundles, Drum Kits, Templates y Archive no se leen. Detecta 17 kits (15 + 2 Production Suites).
+- Estado de cada canal: rutas `individual kits/` y `production suites/` migradas a `01 - loop kits/` y `02 - production kits/`
+  (solo las que existen en la ruta nueva) para no perder ciclo ni descanso. Las 3 entradas de `free kits/` quedaron como estaban.
+  Config y estado guardados con CAS y releídos; copia previa fuera del repo.
+- Kits nuevos cargados en los catálogos (nombre completo en default, corto en los demás; link de wyresounds.com salvo kiezsa):
+  SIGNALS LOST (default `guitarras`, wyreguitars, kiezsa-loops con link Rekonise https://rkns.link/51iyj),
+  DOS EXTRAÑOS (default `guitarras afro rnb`), A LAS TRES y AFTER HOURS (default y wyreafro, `reggaeton house`).
+- Dry-run de los 4 canales sin errores; no se renderizó ni subió nada. Pendiente: en `01 - Loop Kits` hay 16 carpetas y se
+  detectan 15 (una no cuenta como kit, sin identificar); DOS EXTRAÑOS no está en WyreAfro (decisión pendiente del usuario).
