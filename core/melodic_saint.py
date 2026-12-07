@@ -149,7 +149,8 @@ def metadata(beat, profile, purchase_url=None, day=None):
                 f' | {mood} Melodic Trap Beat', ' | Emotional Guitar Beat', '')
     title = next((prefix+styled+s for s in suffixes if len(prefix+styled+s)<=100), None)
     if title is None: raise ValueError('beat title exceeds YouTube limit')
-    buy = f'💰 Purchase This Beat: {purchase_url}' if purchase_url else 'Purchase link: pending (private preview only)'
+    buy = (f'💰 Purchase This Beat: {purchase_url}\n⬇️ Free Demo Download: {purchase_url}'
+           if purchase_url else 'Purchase link: pending (private preview only)')
     tags, hashtags = melodic_saint_tags.pick(day, profile.get('schedule_anchor', '1970-01-01'))
     description = profile['description_template'].format(
         name=name, bpm=beat['bpm'], key=beat['key'], purchase_line=buy,

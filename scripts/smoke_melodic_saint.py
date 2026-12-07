@@ -87,7 +87,8 @@ def test_titles_and_descriptions():
         meta=ms.metadata(ms.parse_filename(filename),PROFILE,'https://payhip.com/b/test')
         assert meta['title'].startswith('[FREE] Juice WRLD x Guitar Type Beat - ')
         assert len(meta['title'])<=100 and ms.script_name(ms.parse_filename(filename)['name']) in meta['title']
-        assert meta['description'].startswith('💰 Purchase This Beat: https://payhip.com/b/test')
+        assert meta['description'].startswith('💰 Purchase This Beat: https://payhip.com/b/test\n'
+                                              '⬇️ Free Demo Download: https://payhip.com/b/test\n')
         assert '0:09 Beat' in meta['description'] and '@' not in meta['description']
         assert 'free for profit' not in meta['description'].lower()
 
