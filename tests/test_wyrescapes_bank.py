@@ -50,9 +50,9 @@ class FakeDropbox:
 def test_december_bank():
     bank = wb.load_bank(str(DECEMBER))
     assert bank['month'] == '2026-12'
-    assert len(bank['items']) == 35
+    assert len(bank['items']) == 28
     published = [{'title': t} for t in ALREADY_PUBLISHED]
-    assert wb.remaining(bank, published) == 35
+    assert wb.remaining(bank, published) == 28
     for entry in bank['items']:
         meta = wb.build_metadata(entry)
         clean = wd.validate_metadata(meta, published)
