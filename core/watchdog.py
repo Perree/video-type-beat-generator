@@ -23,6 +23,9 @@ WATCHES = (
     # workflow_run: el respaldo de cada corrida programada de beats; las manuales se saltean.
     Watch('wyrescapes-daily', 30, ('schedule', 'workflow_run'),
           {'dry_run': 'false', 'private_pilot': 'false', 'date': '', 'ahead': '3'}),
+    # Publica cada 2 días pero corre a diario; los días ya subidos se saltean.
+    Watch('ambrnoir-daily', 30, ('schedule', 'workflow_run'),
+          {'dry_run': 'false', 'private_pilot': 'false', 'date': '', 'ahead': '3'}),
     # Revisa a diario aunque publique cada 3 días; repetir una corrida no duplica la subida.
     Watch('melodic-saint-daily', 34, ('schedule',), {'mode': 'live', 'date': ''}),
 )

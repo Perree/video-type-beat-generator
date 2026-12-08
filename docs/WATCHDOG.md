@@ -9,9 +9,10 @@
 | `type-beats-daily` | 34 h | sí |
 | `kit-weekly` | 34 h | no (una corrida manual hace un solo canal) |
 | `wyrescapes-daily` | 30 h | sí |
+| `ambrnoir-daily` | 30 h | sí |
 | `melodic-saint-daily` | 34 h | sí |
 
-Corrida real: por horario (en WyreScapes, también el respaldo `workflow_run`) o manual marcada `[live]`
+Corrida real: por horario (en WyreScapes y ambrnoir, también el respaldo `workflow_run`) o manual marcada `[live]`
 en su nombre. Simulaciones, pilotos, verificaciones y corridas de un solo canal no cuentan. Beats y Loops
 usan 34 h porque sus crons llegan hasta ~12 h tarde.
 

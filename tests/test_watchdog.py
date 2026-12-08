@@ -7,7 +7,7 @@ import pytest
 from core import watchdog, watchdog_run
 
 NOW = datetime(2026, 12, 2, 12, 0, tzinfo=timezone.utc)
-BEATS, KITS, SCAPES, SAINT = watchdog.WATCHES
+BEATS, KITS, SCAPES, AMBR, SAINT = watchdog.WATCHES
 
 
 def run(hours, event='schedule', conclusion='success', title='x', status='completed'):
@@ -59,6 +59,12 @@ def test_workflow_run_counts_only_for_wyrescapes_and_never_when_skipped():
     assert not watchdog.judge(SCAPES, [run(1, 'workflow_run')], NOW).stale
     assert watchdog.judge(SCAPES, [run(1, 'workflow_run', 'skipped')], NOW).stale
     assert watchdog.judge(BEATS, [run(1, 'workflow_run')], NOW).stale
+
+
+def test_ambrnoir_counts_its_backup_trigger():
+    assert AMBR.name == 'ambrnoir-daily'
+    assert not watchdog.judge(AMBR, [run(1, 'workflow_run')], NOW).stale
+    assert watchdog.judge(AMBR, [run(31)], NOW).stale
 
 
 def test_melodic_saint_counts_schedule_and_manual_live_only():

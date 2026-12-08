@@ -9,7 +9,7 @@ on:
     - cron: '23 13 * * *'
     - cron: '53 18 * * *'
   workflow_run:
-    workflows: [type-beats-daily, kit-weekly, wyrescapes-daily, melodic-saint-daily]
+    workflows: [type-beats-daily, kit-weekly, wyrescapes-daily, ambrnoir-daily, melodic-saint-daily]
     types: [completed]
     branches: [master]
   workflow_dispatch:
