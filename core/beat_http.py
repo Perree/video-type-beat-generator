@@ -1,11 +1,12 @@
 """Bounded, anonymous transport for the public BeatStars metadata endpoint."""
+import http.client
 import json
 import math
 import time
-import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from urllib.parse import urlsplit
+from core import beat_retry
 from core.beat_queries import PROFILE_QUERY, TRACKS_QUERY, PREVIEWS_QUERY, SHARE_QUERY
 
 ENDPOINT = "https://core.prod.beatstars.net/graphql"
@@ -70,7 +71,7 @@ class PublicTransport:
         self._opener = urllib.request.build_opener(
             urllib.request.ProxyHandler({}), _NoRedirect())
 
-    def query(self, query, variables, deadline, _retry=0):
+    def query(self, query, variables, deadline, _retry=0, _network=0):
         check_cancelled(self.cancelled)
         if query not in (PROFILE_QUERY, TRACKS_QUERY, PREVIEWS_QUERY, SHARE_QUERY):
             raise BeatError("query_rejected")
@@ -106,8 +107,18 @@ class PublicTransport:
             result = json.loads(data)
         except BeatError:
             raise
-        except (TimeoutError, OSError, ValueError, RecursionError, urllib.error.URLError):
-            raise BeatError("request_failed") from None
+        except (OSError, http.client.HTTPException, ValueError, RecursionError) as exc:
+            # Las consultas permitidas arriba son solo lectura: repetirlas es seguro.
+            delay = None
+            if beat_retry.transient(exc) and _network < len(beat_retry.DELAYS):
+                delay = beat_retry.DELAYS[_network]
+                if deadline - time.monotonic() <= delay:
+                    delay = None
+            beat_retry.report(exc, _network + 1, delay)
+            if delay is None:
+                raise BeatError("request_failed") from None
+            beat_retry.wait(delay, lambda: check_cancelled(self.cancelled))
+            return self.query(query, variables, deadline, _retry, _network + 1)
         if not isinstance(result, dict):
             raise BeatError("remote_schema_error")
         errors = result.get("errors")
@@ -126,7 +137,7 @@ class PublicTransport:
                 if _retry == 0 and deadline - time.monotonic() > 0.5:
                     time.sleep(0.25)
                     check_cancelled(self.cancelled)
-                    return self.query(query, variables, deadline, _retry=1)
+                    return self.query(query, variables, deadline, 1, _network)
                 raise BeatError("request_failed")
             raise BeatError("remote_schema_error")
         if not isinstance(result.get("data"), dict):
