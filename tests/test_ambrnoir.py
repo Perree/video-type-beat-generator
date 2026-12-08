@@ -84,9 +84,10 @@ def _published(dbx):
 def test_titles_file_is_valid():
     titles = ambrnoir.load_titles()
     assert len(titles) == 30
-    assert titles[0]['title'] == 'lock in. nobody is coming. (playlist)'
+    assert titles[0]['title'] == 'lock in. nobody is coming.'
     meta = ambrnoir.build_metadata(titles[0])
-    assert ambrnoir.AI_NOTE in meta['description'] and 'spotify' not in meta['description']
+    assert ambrnoir.AI_NOTE in meta['description']
+    assert meta['description'].splitlines()[0] == wu.SPOTIFY_URL
 
 
 def test_tracks_stay_under_cap_and_rotate():
