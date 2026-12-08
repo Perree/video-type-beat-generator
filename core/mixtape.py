@@ -6,6 +6,8 @@ Reglas (decisión del usuario):
   ignoran), así los tracks nuevos entran solos.
 - Cada track aparece UNA sola vez por video. Nunca se repite para alargar.
 - Orden al azar y distinto del orden del video anterior.
+- Las versiones ``*_slowed`` van en un segundo bloque, después de todos los originales,
+  y nunca pegadas a su original.
 - Duración = suma de los tracks. ``max_seconds`` (~2 h) es solo un tope: si la música
   lo supera, entra un subconjunto priorizando los tracks menos usados.
 
@@ -17,6 +19,7 @@ import os
 import random
 
 AUDIO_EXTS = ('.wav', '.mp3')
+SLOWED_SUFFIX = '_slowed'
 DEFAULT_MAX_SECONDS = 2 * 60 * 60
 DEFAULT_STATE_PATH = os.path.join('config', 'wyrescapes_state.json')
 _SHUFFLE_TRIES = 50
@@ -89,6 +92,27 @@ def _shuffle_unlike(names, previous, rng):
     return order
 
 
+def is_slowed(name):
+    return os.path.splitext(name)[0].lower().endswith(SLOWED_SUFFIX)
+
+
+def _song(name):
+    """Nombre del tema sin extensión ni ``_slowed``: une cada versión con su original."""
+    stem = os.path.splitext(name)[0].lower()
+    return stem[:-len(SLOWED_SUFFIX)] if is_slowed(name) else stem
+
+
+def _order_blocks(names, previous, rng):
+    """Originales y después slowed, cada bloque al azar y distinto del video anterior."""
+    first, second = (
+        _shuffle_unlike([n for n in names if is_slowed(n) == slowed],
+                        [n for n in previous if is_slowed(n) == slowed], rng)
+        for slowed in (False, True))
+    if first and len(second) > 1 and _song(first[-1]) == _song(second[0]):
+        second.append(second.pop(0))
+    return first + second
+
+
 def plan_mixtape(names, durations, state=None, rng=None, max_seconds=DEFAULT_MAX_SECONDS):
     """Orden de tracks (nombres de archivo) para el próximo video.
 
@@ -108,7 +132,7 @@ def plan_mixtape(names, durations, state=None, rng=None, max_seconds=DEFAULT_MAX
     if not valid:
         return []
     chosen = _select(valid, durations, state.get('counts') or {}, rng, max_seconds)
-    return _shuffle_unlike(chosen, list(state.get('last_order') or []), rng)
+    return _order_blocks(chosen, list(state.get('last_order') or []), rng)
 
 
 def record_use(state, order):

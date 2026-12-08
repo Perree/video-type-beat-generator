@@ -102,6 +102,19 @@ def test_unreadable_tracks_are_dropped():
     assert mixtape.plan_mixtape([], {}) == []
 
 
+def test_slowed_go_after_all_originals_and_never_next_to_their_own():
+    originals = [f'Track_0{i}.wav' for i in range(1, 9)]
+    slowed = [f'Track_0{i}_slowed.wav' for i in range(1, 9)]
+    durations = {n: 250.0 for n in originals + slowed}
+    state = mixtape.empty_state()
+    for seed in range(200):
+        order = mixtape.plan_mixtape(list(durations), durations, state, random.Random(seed))
+        assert sorted(order[:8]) == originals and sorted(order[8:]) == slowed
+        assert order[8] != order[7].replace('.wav', '_slowed.wav')
+        assert order != state['last_order']
+        state = mixtape.record_use(state, order)
+
+
 def test_state_round_trip_and_broken_file(tmp_path):
     path = tmp_path / 'state' / 's.json'
     assert mixtape.load_state(str(path)) == mixtape.empty_state()
