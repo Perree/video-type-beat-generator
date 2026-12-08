@@ -51,7 +51,7 @@ def load_titles(path=TITLES_PATH):
         title, line = item.get('title', ''), item.get('line', '')
         if not title or not line or len(title) > 100 or set('<>') & set(title + line):
             raise AmbrnoirError(f'título inválido: {title!r}')
-        if title != title.lower() or line != line.lower() or not title.endswith('. (playlist)'):
+        if title != title.lower() or line != line.lower() or not title.endswith('.'):
             raise AmbrnoirError(f'formato de título inválido: {title!r}')
         if title in seen:
             raise AmbrnoirError(f'título repetido: {title!r}')
