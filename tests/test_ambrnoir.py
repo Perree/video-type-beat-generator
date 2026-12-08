@@ -87,7 +87,8 @@ def test_titles_file_is_valid():
     assert titles[0]['title'] == 'lock in. nobody is coming.'
     meta = ambrnoir.build_metadata(titles[0])
     assert ambrnoir.AI_NOTE in meta['description']
-    assert meta['description'].splitlines()[0] == wu.SPOTIFY_URL
+    assert meta['description'].splitlines()[0] == titles[0]['line']
+    assert 'http' not in meta['description']
 
 
 def test_tracks_stay_under_cap_and_rotate():

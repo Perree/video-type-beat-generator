@@ -65,7 +65,7 @@ def unused_titles(titles, published):
 
 
 def build_metadata(entry):
-    description = '\n\n'.join((wu.SPOTIFY_URL, entry['line'], CALL, AI_NOTE, HASHTAGS))
+    description = '\n\n'.join((entry['line'], CALL, AI_NOTE, HASHTAGS))  # sin link por ahora
     return {'title': entry['title'], 'description': description, 'tags': list(TAGS)}
 
 
