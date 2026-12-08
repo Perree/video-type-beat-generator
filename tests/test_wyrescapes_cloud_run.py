@@ -127,6 +127,7 @@ def test_uploads_and_saves_the_three_states(dbx, tokens):
     (upload,) = world.uploads
     assert upload['privacy'] == 'private' and upload['publish_at'] == '2026-12-05T15:00:00Z'
     assert upload['title'] == _title(1)
+    assert upload['synthetic_media'] is True and wu.AI_NOTE in upload['description']
     assert upload['description'].startswith(wu.SPOTIFY_URL)
     log = _stored(dbx, 'published')
     assert log[-1]['video'] == 'wyrescapes_20261205.mp4' and log[-1]['youtube_id'] == 'new123'

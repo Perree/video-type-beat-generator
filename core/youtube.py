@@ -150,13 +150,14 @@ def _split_tags(tags):
 
 def upload(channel, video_path, title, description='', tags=None, thumbnail=None,
            privacy='private', publish_at=None, progress=None, tokens_dir=None,
-           category_id=None):
+           category_id=None, synthetic_media=False):
     """Sube un video y devuelve {'youtube_id', 'url', 'privacy', 'thumbnail_error'}.
 
     publish_at: ISO 8601 UTC (ej. '2026-10-05T18:00:00Z'); obliga privacy='private'.
     progress: callback opcional progress(porcentaje:int).
     category_id: categoría de YouTube. Si no se pasa, queda 10 (Música).
         Los Shorts usan 22 (People & Blogs); el default de beats no cambia.
+    synthetic_media: declara el video como contenido alterado o generado con IA.
     """
     from googleapiclient.errors import HttpError
     from googleapiclient.http import MediaFileUpload
@@ -169,6 +170,8 @@ def upload(channel, video_path, title, description='', tags=None, thumbnail=None
               'selfDeclaredMadeForKids': False}
     if publish_at:
         status['publishAt'] = publish_at
+    if synthetic_media:
+        status['containsSyntheticMedia'] = True
     body = {
         'snippet': {
             'title': (title or os.path.splitext(os.path.basename(video_path))[0])

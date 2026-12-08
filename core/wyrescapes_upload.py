@@ -4,7 +4,9 @@
 - Canal fijo ``UCrC-LCmo-lccKZaTOmGI4ig``: antes de subir se verifica que el token sea de
   ese canal (nunca subir a otro).
 - Programado a las 12:00 de Argentina (UTC−3, sin horario de verano), privado hasta esa hora.
-- Descripción: el link de Spotify siempre en la primera línea.
+- Descripción: el link de Spotify siempre en la primera línea y la aclaración de que las
+  imágenes son de IA y la música no.
+- Se sube declarado como contenido con IA (``containsSyntheticMedia``), por las imágenes.
 - Miniatura = la imagen del video, a 1280×720 (recorte central) y < 2 MB.
 - El comentario fijado no se puede por API: queda en un ``.txt`` al lado del video.
 - Registro local de lo subido: evita subir dos veces el mismo video y guarda los títulos
@@ -23,6 +25,8 @@ from core.ffmpeg_util import resolve_tool
 CHANNEL_ID = 'UCrC-LCmo-lccKZaTOmGI4ig'
 TOKEN_NAME = 'wyrescapes'
 SPOTIFY_URL = 'https://open.spotify.com/playlist/1GqQd4yh4r79yH0zrkib6p'
+MUSIC_LINE = 'all music is original, made by WyreScapes.'
+AI_NOTE = 'visuals created with AI. all music is original, made by WyreScapes without AI.'
 ARGENTINA = timezone(timedelta(hours=-3), 'ART')
 PUBLISH_HOUR = 12
 MIN_LEAD = timedelta(minutes=45)  # margen para subir y procesar antes de publicar
@@ -49,11 +53,17 @@ def publish_at_utc(slot):
 
 
 def build_description(text):
-    """El link de Spotify en la primera línea (sin duplicarlo si ya viene en el texto)."""
+    """Link de Spotify en la primera línea y aclaración de IA, sin duplicar ninguno.
+
+    La aclaración reemplaza a ``MUSIC_LINE`` si el texto la trae; si no, va al final.
+    """
     lines = [ln for ln in (text or '').strip().splitlines()]
     lines = [ln for ln in lines if ln.strip() != SPOTIFY_URL]
     body = '\n'.join(lines).strip()
-    return f'{SPOTIFY_URL}\n\n{body}' if body else SPOTIFY_URL
+    if AI_NOTE not in body:
+        body = (body.replace(MUSIC_LINE, AI_NOTE) if MUSIC_LINE in body
+                else f'{body}\n\n{AI_NOTE}'.strip())
+    return f'{SPOTIFY_URL}\n\n{body}'
 
 
 def validate_meta(meta):
@@ -176,7 +186,7 @@ def upload_scheduled(video_path, meta, image, slot, tokens_dir=None, log_path=DE
         result = uploader(TOKEN_NAME, video_path, meta['title'], meta['description'],
                           tags=meta['tags'], thumbnail=thumb, privacy='private',
                           publish_at=publish_at_utc(slot), progress=progress,
-                          tokens_dir=tokens_dir)
+                          tokens_dir=tokens_dir, synthetic_media=True)
     except youtube.YouTubeError as exc:
         raise UploadError(str(exc)) from exc
     entry = {'video': os.path.basename(video_path), 'title': meta['title'],

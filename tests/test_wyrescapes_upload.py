@@ -36,7 +36,7 @@ def test_description_starts_with_spotify_once():
     desc = wu.build_description('rest now.\n' + wu.SPOTIFY_URL + '\n#sleep')
     assert desc.splitlines()[0] == wu.SPOTIFY_URL
     assert desc.count(wu.SPOTIFY_URL) == 1 and 'rest now.' in desc
-    assert wu.build_description('') == wu.SPOTIFY_URL
+    assert wu.build_description('').splitlines() == [wu.SPOTIFY_URL, '', wu.AI_NOTE]
 
 
 def test_validate_meta():
