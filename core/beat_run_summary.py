@@ -35,6 +35,11 @@ def clean(summary, slug):
     notice = src.get(beat_stock.NOTICE)
     if isinstance(notice, str) and notice in beat_stock.NOTICES:
         out[beat_stock.NOTICE] = notice
+    images = src.get(beat_stock.IMAGES_KEY)
+    if (src.get(beat_stock.IMAGES_NOTICE) in beat_stock.IMAGES_NOTICES
+            and type(images) is int and 0 <= images <= 10 ** 6):
+        out[beat_stock.IMAGES_KEY] = images
+        out[beat_stock.IMAGES_NOTICE] = src[beat_stock.IMAGES_NOTICE]
     reasons = src.get('reasons')
     valid = codes(src)
     if valid:
@@ -101,6 +106,9 @@ def _stock(summaries):
     rows = [f"- {slug}: {beat_stock.NOTICES[summary[beat_stock.NOTICE]]} "
             f"(nuevos: {summary.get(beat_stock.KEY, 0)})"
             for slug, summary in summaries if beat_stock.NOTICE in summary]
+    rows += [f"- {slug}: {beat_stock.IMAGES_NOTICES[summary[beat_stock.IMAGES_NOTICE]]} "
+             f"(hay {summary[beat_stock.IMAGES_KEY]})"
+             for slug, summary in summaries if beat_stock.IMAGES_NOTICE in summary]
     return ['AVISO DE BEATS:', *rows] if rows else []
 
 

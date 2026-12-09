@@ -95,5 +95,23 @@ class StockTests(unittest.TestCase):
         assert quiet == {}
 
 
+    def test_few_images_warn_but_never_stop(self):
+        class Assets:
+            def __init__(self, n): self.n = n
+            def list_images(self, folder):
+                if self.n is None: raise RuntimeError('dropbox')
+                return [folder] * self.n
+        ch = channel(dropbox_images={'a': '/x', 'b': '/y'})
+        summary = {}
+        beat_stock.warn_images(summary, ch, Assets(31))
+        assert summary == {'images': 31, 'image_stock': 'images_running_low'}
+        text = build({'c': clean(summary, 'c')}, ['c'])
+        assert 'AVISO DE BEATS:' in text and '(hay 31)' in text
+        for assets, ch2 in ((Assets(50), ch), (Assets(None), ch), (Assets(3), channel())):
+            quiet = {}
+            beat_stock.warn_images(quiet, ch2, assets)
+            assert quiet == {}
+
+
 if __name__ == '__main__':
     unittest.main()

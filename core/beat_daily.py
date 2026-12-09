@@ -177,6 +177,7 @@ def run_daily(cloud, channel_id, assets, uploader, receipts, *, dry_run=False,
             state, _ = cloud.read('state')
         summary['planned'] = len(additions)
         beat_stock.warn(summary, channel, tracks, state)
+        beat_stock.warn_images(summary, channel, assets)
         attempted = {entry['job_id'] for entries in state['attempts'].values()
                      for entry in entries.values()}
         remaining = DAILY_UPLOAD_ATTEMPTS - len(state['attempts'].get(instant(clock()).date().isoformat(), {}))

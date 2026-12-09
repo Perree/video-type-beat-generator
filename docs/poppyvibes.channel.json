@@ -10,6 +10,7 @@
   "id": "poppyvibes",
   "images_folder": "",
   "priority": 10,
+  "repeat_rest_days": 14,
   "selection_tags": [
     "indie",
     "indie pop",
