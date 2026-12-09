@@ -1,7 +1,6 @@
 """Descanso propio por canal (rueda continua) y aviso de beats por terminarse."""
+import unittest
 from datetime import datetime, timedelta
-
-import pytest
 
 from core import beat_stock
 from core.beat_rotation import check_repeat, repeat_ready, rest_days
@@ -32,61 +31,66 @@ def used_state(count=16):
 TRACKS = [{'id': f't{i:02}', 'tags': []} for i in range(16)]
 
 
-def test_without_override_the_channel_stops():
-    assert plan({'channels': [channel()]}, used_state(), TRACKS, NOW) == []
+class StockTests(unittest.TestCase):
+    def test_without_override_the_channel_stops(self):
+        assert plan({'channels': [channel()]}, used_state(), TRACKS, NOW) == []
 
 
-def test_override_keeps_the_wheel_every_three_days():
-    state = used_state()
-    config = {'channels': [channel(repeat_rest_days=14)]}
-    seen = []
-    for run in range(60):
-        added = plan(config, state, TRACKS, NOW + timedelta(days=run))
-        apply_plan(state, added)
-        for job in state['jobs'].values():
-            if job['status'] == 'planned':
-                job['status'] = 'uploaded'
-        seen += added
-    days = sorted(datetime.fromisoformat(job['slot']).date() for job in seen)
-    assert days[0].isoformat() == '2026-12-10'
-    assert {(b - a).days for a, b in zip(days, days[1:])} == {3}
-    assert all(job['repeat_rest_days'] == 14 and job['cycle'] >= 2 for job in seen)
+    def test_override_keeps_the_wheel_every_three_days(self):
+        state = used_state()
+        config = {'channels': [channel(repeat_rest_days=14)]}
+        seen = []
+        for run in range(60):
+            added = plan(config, state, TRACKS, NOW + timedelta(days=run))
+            apply_plan(state, added)
+            for job in state['jobs'].values():
+                if job['status'] == 'planned':
+                    job['status'] = 'uploaded'
+            seen += added
+        days = sorted(datetime.fromisoformat(job['slot']).date() for job in seen)
+        assert days[0].isoformat() == '2026-12-10'
+        assert {(b - a).days for a, b in zip(days, days[1:])} == {3}
+        assert all(job['repeat_rest_days'] == 14 and job['cycle'] >= 2 for job in seen)
 
 
-def test_upload_check_uses_the_publication_slot():
-    history = [dict(id='a', channel='c', track_id='t', status='uploaded',
-                    slot='2026-11-26T10:00:00-03:00')]
-    slot = '2026-12-10T10:00:00-03:00'
-    assert repeat_ready(history, 't', slot, rest=timedelta(days=14))
-    assert not repeat_ready(history, 't', slot)
-    job = dict(id='b', channel='c', track_id='t', status='planned', slot=slot)
-    state = {'jobs': {'a': history[0], 'b': job}, 'attempts': {}}
-    with pytest.raises(ValueError, match='repeat_not_ready'):
-        check_repeat(state, job, NOW)
-    job['repeat_rest_days'] = 14
-    # Pasa el descanso y llega al siguiente control (imagen distinta).
-    with pytest.raises(ValueError, match='previous_image_unknown'):
-        check_repeat(state, job, NOW)
+    def test_upload_check_uses_the_publication_slot(self):
+        history = [dict(id='a', channel='c', track_id='t', status='uploaded',
+                        slot='2026-11-26T10:00:00-03:00')]
+        slot = '2026-12-10T10:00:00-03:00'
+        assert repeat_ready(history, 't', slot, rest=timedelta(days=14))
+        assert not repeat_ready(history, 't', slot)
+        job = dict(id='b', channel='c', track_id='t', status='planned', slot=slot)
+        state = {'jobs': {'a': history[0], 'b': job}, 'attempts': {}}
+        with self.assertRaisesRegex(ValueError, 'repeat_not_ready'):
+            check_repeat(state, job, NOW)
+        job['repeat_rest_days'] = 14
+        # Pasa el descanso y llega al siguiente control (imagen distinta).
+        with self.assertRaisesRegex(ValueError, 'previous_image_unknown'):
+            check_repeat(state, job, NOW)
 
 
-@pytest.mark.parametrize('value', [0, 181, '14', True, None])
-def test_invalid_rest_is_rejected(value):
-    with pytest.raises(ValueError, match='invalid_repeat_rest_days'):
-        rest_days({'repeat_rest_days': value})
+    def test_invalid_rest_is_rejected(self):
+        for value in (0, 181, '14', True, None):
+            with self.assertRaisesRegex(ValueError, 'invalid_repeat_rest_days'):
+                rest_days({'repeat_rest_days': value})
 
 
-def test_warnings():
-    state = used_state(10)
-    ids = [t['id'] for t in TRACKS]
-    cases = [(channel(), ids[:12], 'beats_running_low', 2),
-             (channel(), ids[:10], 'beats_exhausted', 0),
-             (channel(repeat_rest_days=14), ids[:10], 'beats_repeating', 0)]
-    for ch, tracks, code, fresh in cases:
-        summary = {}
-        beat_stock.warn(summary, ch, tracks, state)
-        assert summary['stock'] == code and summary['fresh_beats'] == fresh
-        text = build({'c': clean(summary, 'c')}, ['c'])
-        assert text.startswith('AVISO DE BEATS:\n- c: ') and f'(nuevos: {fresh})' in text
-    quiet = {}
-    beat_stock.warn(quiet, channel(), ids, state)
-    assert quiet == {}
+    def test_warnings(self):
+        state = used_state(10)
+        ids = [t['id'] for t in TRACKS]
+        cases = [(channel(), ids[:12], 'beats_running_low', 2),
+                 (channel(), ids[:10], 'beats_exhausted', 0),
+                 (channel(repeat_rest_days=14), ids[:10], 'beats_repeating', 0)]
+        for ch, tracks, code, fresh in cases:
+            summary = {}
+            beat_stock.warn(summary, ch, tracks, state)
+            assert summary['stock'] == code and summary['fresh_beats'] == fresh
+            text = build({'c': clean(summary, 'c')}, ['c'])
+            assert text.startswith('AVISO DE BEATS:\n- c: ') and f'(nuevos: {fresh})' in text
+        quiet = {}
+        beat_stock.warn(quiet, channel(), ids, state)
+        assert quiet == {}
+
+
+if __name__ == '__main__':
+    unittest.main()
