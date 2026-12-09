@@ -79,5 +79,6 @@
     "video_source": "dropbox",
     "videos_folder": "/Soft Projects/Type Beat Generator/contenido/canales/guitar-trap/fondos"
   },
-  "youtube_channel_id": "UCwo47db3RCos_jTzzr1nsdg"
+  "youtube_channel_id": "UCwo47db3RCos_jTzzr1nsdg",
+  "repeat_rest_days": 14
 }

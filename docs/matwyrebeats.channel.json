@@ -362,5 +362,6 @@
       "matwyrebeats"
     ],
     "description": "Compra la licencia de \"{name}\": {url}\n\n{context}\n{music_info}\n\n{credits}\n\nLa versión gratuita es solo para uso no comercial, con crédito a MatWyre y a los coproductores indicados en la ficha original.\nPara monetizar o distribuir en Spotify, Apple Music y otras plataformas, adquirí la licencia correspondiente. Consultá las condiciones de este beat en el enlace de compra.\nNo registres esta instrumental ni un tema que la use en Content ID.\n\nMás beats: https://www.beatstars.com/matwyre\nContacto: https://instagram.com/matwyreoff\n¿Querés grabar tu próximo tema o EP en CABA? Escribime por Instagram con la palabra \"EP\".\n\n{hashtags}"
-  }
+  },
+  "repeat_rest_days": 14
 }

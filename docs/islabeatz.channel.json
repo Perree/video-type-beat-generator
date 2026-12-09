@@ -73,5 +73,6 @@
     "custom_thumbnail": false,
     "thumbnail_source": "auto"
   },
-  "youtube_channel_id": "UCPDszmzMcBNuR2h1ReIRupg"
+  "youtube_channel_id": "UCPDszmzMcBNuR2h1ReIRupg",
+  "repeat_rest_days": 14
 }

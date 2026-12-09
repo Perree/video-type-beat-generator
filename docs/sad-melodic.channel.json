@@ -74,5 +74,6 @@
       "instrumental"
     ],
     "description": "{title}\n\nPurchase / Free Demo Download: {url}\n\nFREE FOR NON-PROFIT USE ONLY.\nPurchase a license for commercial releases and distribution on streaming platforms.\nCredit all producers listed on the original beat page.\nSee the individual beat page for full license terms and producer credits.\n\n{music_info}\n\n{sad_hashtags}"
-  }
+  },
+  "repeat_rest_days": 14
 }

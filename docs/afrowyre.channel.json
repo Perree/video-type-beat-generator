@@ -42,5 +42,6 @@
     "plain_image": true,
     "thumbnail_source": "auto"
   },
-  "youtube_channel_id": "UCakkqBMHo6tRnihgqpJg_Sg"
+  "youtube_channel_id": "UCakkqBMHo6tRnihgqpJg_Sg",
+  "repeat_rest_days": 14
 }

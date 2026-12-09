@@ -79,5 +79,6 @@
     "video_source": "dropbox",
     "videos_folder": "/Soft Projects/Type Beat Generator/contenido/canales/ravewavebeatz/fondos"
   },
-  "youtube_channel_id": "UC9_V3H6Mv2BXbgVIT9O7yDw"
+  "youtube_channel_id": "UC9_V3H6Mv2BXbgVIT9O7yDw",
+  "repeat_rest_days": 14
 }
