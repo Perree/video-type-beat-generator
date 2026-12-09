@@ -121,7 +121,7 @@ Smoke: `py -3 scripts/smoke_kit_weekly.py`.
 
 ## Promoción por fechas (`config/kit_promo.json`)
 
-`core/kit_promo.py` antepone a la descripción un bloque de oferta (código, porcentaje, link del producto, `free_url` opcional y bundle) solo si el día de publicación del video cae entre `start` y `end` (inclusive). Aplica a los kits y canales listados en la campaña. Fuera de la ventana el bloque no sale, pero los kits de la campaña conservan la aclaración «not royalty-free» y las reglas del canal (`replace`, `line_rules`). Tests: `tests/test_kit_promo.py`.
+`core/kit_promo.py` antepone a la descripción un bloque de oferta (código, porcentaje, link del producto, `free_url` opcional y bundle) solo si el día de publicación del video cae entre `start` y `end` (inclusive). Aplica a los kits y canales listados en la campaña. Fuera de la ventana el bloque no sale, pero los kits de la campaña conservan la aclaración «not royalty-free» y las reglas del canal (`replace`, `line_rules`). Los kits de la campaña salen primero en la cola mientras esté vigente (`prioritize`). `scripts/kit_promo_sync.py` (workflow `kit-promo-sync`, diario) agrega o quita el bloque en videos ya subidos. Tests: `tests/test_kit_promo.py`.
 
 ## Panel de la app
 

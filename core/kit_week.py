@@ -113,8 +113,9 @@ def open_week(app_config, state, history, now, rng, *, dbx=None, exclude=(), lis
     picked = kit_cycle.pick_week(
         pool, state, history, now, rng, kit_cycle.settings(kit_cfg), exclude=exclude,
         require_images=require_images, limit=len(pool), keep_order=True)
-    return {'queue': picked['selections'], 'entries': entries, 'warnings': warnings,
-            'added': added}
+    # Campaña vigente (config/kit_promo.json): sus kits salen primero, rotando entre ellos.
+    queue = kit_promo.prioritize(picked['selections'], kit_cfg.get('channel'), now.date())
+    return {'queue': queue, 'entries': entries, 'warnings': warnings, 'added': added}
 
 
 def _image_local(image, dest_dir, dbx):

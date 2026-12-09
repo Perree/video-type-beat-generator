@@ -8,22 +8,99 @@
       "end": "2026-12-31",
       "bundle_url": "https://payhip.com/b/aEmvJ",
       "kits": {
-        "NO SIGNAL - Sad & Emotional Guitars": {"free_url": ""},
-        "LOVE DAMAGE - Emo Trap Guitars": {"free_url": ""},
-        "NEVER SOBER - Melodic Trap & Emo Guitars": {"free_url": ""},
-        "STILL HURTS - Emotional Guitar Melodies": {"free_url": ""},
-        "UNSENT LETTERS - Emotional Piano & R&B Guitars": {"free_url": ""},
-        "TEENAGE GHOST - Pop Punk & Emo Rock": {"free_url": ""}
+        "NO SIGNAL - Sad & Emotional Guitars": {
+          "free_url": ""
+        },
+        "LOVE DAMAGE - Emo Trap Guitars": {
+          "free_url": ""
+        },
+        "NEVER SOBER - Melodic Trap & Emo Guitars": {
+          "free_url": ""
+        },
+        "STILL HURTS - Emotional Guitar Melodies": {
+          "free_url": ""
+        },
+        "UNSENT LETTERS - Emotional Piano & R&B Guitars": {
+          "free_url": ""
+        },
+        "TEENAGE GHOST - Pop Punk & Emo Rock": {
+          "free_url": ""
+        }
       },
       "channels": {
         "WyreSounds": {
-          "replace": [["Royalty-Free, ", ""]]
+          "replace": [
+            [
+              "Royalty-Free, ",
+              ""
+            ]
+          ]
         },
-        "WyreGuitars": {},
-        "kiezsa loops": {
+        "WyreGuitars": {
           "line_rules": [
-            {"contains": "Download for free:", "line": "🎸 Get the Full Loop Kit: {link}"},
-            {"contains": "Get the Full Loop Kit: {link}", "line": null, "only_active": true}
+            {
+              "contains": "FREE / DEMO LOOPS:",
+              "line": null
+            },
+            {
+              "contains": "If you use the free version",
+              "line": null
+            },
+            {
+              "contains": "COLLABORATION: You MUST",
+              "line": null
+            },
+            {
+              "contains": "BeatStars Username:",
+              "line": null
+            },
+            {
+              "contains": "PUBLISHING: 50/50",
+              "line": null
+            },
+            {
+              "contains": "CREDIT: Must credit",
+              "line": null
+            },
+            {
+              "contains": "PAID LICENSE:",
+              "line": "📜 LICENSE:"
+            }
+          ]
+        },
+        "kiezsa loops": {
+          "title_replace": [
+            [
+              "(FREE) ",
+              ""
+            ]
+          ],
+          "line_rules": [
+            {
+              "contains": "Download for free:",
+              "line": "🎸 Get the Full Loop Kit: {link}"
+            },
+            {
+              "contains": "Get the Full Loop Kit: {link}",
+              "line": null,
+              "only_active": true
+            },
+            {
+              "contains": "If you use this loops",
+              "line": null
+            },
+            {
+              "contains": "-You have to add me as a collaborator",
+              "line": null
+            },
+            {
+              "contains": "-The terms are 50/50",
+              "line": null
+            },
+            {
+              "contains": "Label or not, this still applies",
+              "line": null
+            }
           ]
         }
       }

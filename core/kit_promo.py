@@ -85,8 +85,11 @@ def block(campaign, kit, product_link):
     return '\n'.join(lines)
 
 
-def _rewrite(template, rules, active):
-    """Reglas de plantilla del canal: reemplazos de texto y líneas completas."""
+def _rewrite(template, rules, active, link=None):
+    """Reglas de plantilla del canal: reemplazos de texto y líneas completas.
+
+    Con ``link`` (texto ya armado, no una plantilla) el ``{link}`` de una línea nueva se completa.
+    """
     for old, new in rules.get('replace') or []:
         template = template.replace(old, new)
     lines = template.split('\n')
@@ -99,6 +102,8 @@ def _rewrite(template, rules, active):
                 line = rule.get('line')
                 if line is None:
                     break
+        if line is not None and link is not None:
+            line = line.replace('{link}', link)
         if line is None:
             # Línea descartada: también el hueco en blanco que dejaba.
             if out and not out[-1].strip():
@@ -133,9 +138,62 @@ def apply(templates, channel, folder, product_link, publish_day, campaigns=None)
         head.insert(0, block(campaign, kit, product_link))
     # La descripción pasa por str.format: las llaves del texto agregado se escapan.
     text = '\n\n'.join(head).replace('{', '{{').replace('}', '}}')
-    return {**templates, 'description_template': text + '\n\n' + template}
+    out = {**templates, 'description_template': text + '\n\n' + template}
+    title = _retitle(templates.get('title_template'), rules)
+    if title is not None:
+        out['title_template'] = title
+    return out
+
+
+def _retitle(title, rules):
+    """Título con las reglas ``title_replace`` del canal (p. ej. sin «(FREE)» en un kit pago)."""
+    for old, new in rules.get('title_replace') or []:
+        title = (title or '').replace(old, new) if title else title
+    return title
 
 
 def strip_block(description):
     """Descripción sin el bloque de oferta (para videos ya publicados). Idempotente."""
     return _SALE_RE.sub('', description or '', count=1)
+
+
+def sync_text(campaigns, channel, folder, title, description, publish_day, today, link):
+    """Título y descripción que debería tener un video ya subido de un kit de la campaña.
+
+    Quita el bloque de oferta cuando ya no corresponde (hoy pasó ``end``) y lo agrega, con la
+    aclaración de licencia y las reglas del canal, cuando el video sale dentro de la ventana y
+    todavía no lo tiene.
+
+    Returns:
+        ``(título, descripción)`` nuevos, o None si el kit no participa o no hay nada que cambiar.
+    """
+    found = _find(campaigns, channel, folder)
+    if not found:
+        return None
+    campaign, rules, kit = found
+    end = _day(campaign.get('end'))
+    want = is_active(campaign, publish_day) and bool(end) and today <= end
+    has = bool(_SALE_RE.search(description or ''))
+    if has and not want:
+        return title, strip_block(description)
+    if want and not has:
+        body = _rewrite(description, rules, True, link=link)
+        if LICENSE_LINE not in body:
+            body = LICENSE_LINE + '\n\n' + body
+        return _retitle(title, rules), block(campaign, kit, link) + '\n\n' + body
+    return None
+
+
+def prioritize(selections, channel, day, campaigns=None):
+    """Cola con los kits de la campaña vigente primero; el resto del orden no cambia.
+
+    Es un orden estable: entre los kits de la campaña sigue mandando el que hace más que no sale,
+    así rotan en lugar de repetirse. Fuera de la ventana (o sin campaña) devuelve la cola igual.
+    """
+    campaigns = load() if campaigns is None else campaigns
+    live = [c for c in campaigns if is_active(c, day)]
+
+    def rank(selection):
+        found = _find(live, channel, selection['pack']['name'])
+        return 0 if found else 1
+    return sorted(selections, key=rank)
