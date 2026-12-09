@@ -215,3 +215,20 @@ def test_titles_recycle_oldest_when_all_used():
     assert (entry['title'], left) == ('c.', 1)
     entry, left = ambrnoir.next_title(titles, published)
     assert (entry['title'], left) == ('b.', 0)
+
+
+def test_few_images_warn_but_still_upload(dbx, monkeypatch):
+    monkeypatch.setattr('core.image_stock.LOW', 50)
+    world = World()
+    messages = []
+    result = runner.run(dbx, None, clock=_clock(), notify=messages.append, **world.options())
+    assert result['status'] == 'uploaded'
+    assert any('pocas imágenes de fondo' in m and 'ambrnoir' in m for m in messages)
+
+
+def test_enough_images_do_not_warn(dbx, monkeypatch):
+    monkeypatch.setattr('core.image_stock.LOW', 0)
+    world = World()
+    messages = []
+    runner.run(dbx, None, clock=_clock(), notify=messages.append, **world.options())
+    assert messages == []

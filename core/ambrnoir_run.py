@@ -11,7 +11,7 @@ import tempfile
 import time
 from datetime import datetime, timedelta, timezone
 
-from core import ambrnoir, image_rotation
+from core import ambrnoir, image_rotation, image_stock
 from core import ambrnoir_cloud as cloud
 from core import wyrescapes_daily as wd
 from core import wyrescapes_upload as wu
@@ -32,7 +32,7 @@ def argentina_today(now):
 def run(dbx, day=None, *, dry_run=False, private_pilot=False, channel_id=None, tokens_dir=None,
         titles=None, keep_dir=None, clock=_utc_now, renderer=render, probe=get_media_duration,
         can_open=image_rotation.ffmpeg_can_open, thumb_maker=wu.make_thumbnail,
-        upload_options=None, rng=None, log=print, sleep=time.sleep):
+        upload_options=None, rng=None, log=print, sleep=time.sleep, notify=None):
     """Una corrida. ``status``: skip, already, dry-run, pilot o uploaded.
 
     Ante un fallo levanta la excepción con ``step`` puesto. Los estados remotos solo se
@@ -73,6 +73,14 @@ def run(dbx, day=None, *, dry_run=False, private_pilot=False, channel_id=None, t
                     log(f'Aviso: {warning}')
                 if not image:
                     raise ambrnoir.AmbrnoirError('no hay imágenes utilizables')
+                few = image_stock.low_text('ambrnoir', len(images))
+                if few:
+                    log(f'Aviso: {few}')
+                    if notify is not None:
+                        try:
+                            notify(few)
+                        except Exception as exc:
+                            log(f'Aviso: no se pudo mandar el Telegram ({type(exc).__name__}).')
                 seconds = sum(durations[n] for n in order)
 
                 step = 'render'

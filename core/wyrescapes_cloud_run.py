@@ -12,7 +12,7 @@ import tempfile
 import time
 from datetime import datetime, timezone
 
-from core import image_rotation, kit_notify, mixtape, youtube
+from core import image_rotation, image_stock, kit_notify, mixtape, youtube
 from core import wyrescapes_bank as bank_mod
 from core import wyrescapes_bank_alert as alert
 from core import wyrescapes_cloud as cloud
@@ -175,6 +175,10 @@ def run(dbx, day=None, *, dry_run=False, private_pilot=False, tokens_dir=None, n
                     log(f'Aviso: {warning}')
                 if not image:
                     raise RunError('no hay imágenes utilizables')
+                few = image_stock.low_text('WyreScapes', len(images))
+                if few:
+                    log(f'Aviso: {few}')
+                    _safe_notify(notify, few, log)
                 seconds = sum(durations[n] for n in order)
 
                 step = 'render'

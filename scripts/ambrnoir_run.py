@@ -102,7 +102,7 @@ def main(argv=None, env=None, client_factory=dropbox_client, send=kit_notify.sen
             runner.run_ahead(client_factory(env=secrets), args.date, args.ahead,
                              dry_run=args.dry_run, private_pilot=args.private_pilot,
                              channel_id=channel_id, tokens_dir=folder, keep_dir=args.keep,
-                             on_result=show, **options)
+                             on_result=show, notify=notify, **options)
     except Exception as exc:
         # En Actions solo el tipo del error: el mensaje de una librería puede traer datos.
         own = isinstance(exc, (ambrnoir.AmbrnoirError, wd.DailyError))

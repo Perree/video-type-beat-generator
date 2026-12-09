@@ -114,6 +114,20 @@ def tokens(tmp_path):
     return str(folder)
 
 
+@pytest.fixture(autouse=True)
+def _enough_images(monkeypatch):
+    """Los mundos de prueba tienen pocas imágenes: el aviso se prueba aparte."""
+    monkeypatch.setattr('core.image_stock.LOW', 0)
+
+
+def test_few_images_warn_by_telegram_and_log(dbx, tokens, monkeypatch):
+    monkeypatch.setattr('core.image_stock.LOW', 50)
+    world = World()
+    result = _run(dbx, world, tokens)
+    assert result['status'] == 'uploaded'  # solo avisa: no frena
+    assert any('pocas imágenes de fondo' in m and 'WyreScapes' in m for m in world.messages)
+
+
 def _run(dbx, world, tokens, day=None, clock=None, **kwargs):
     return runner.run(dbx, day, tokens_dir=tokens, clock=clock or _clock(),
                       notify=world.messages.append, sleep=lambda s: None,

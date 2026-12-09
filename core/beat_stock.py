@@ -35,7 +35,7 @@ def warn(summary, channel, track_ids, state):
 
 # Imágenes de fondo: con menos de ``IMAGES_LOW`` se nota la repetición. Es solo un aviso:
 # las imágenes rotan sin fin (la menos usada primero) aunque se acaben.
-IMAGES_LOW = 50
+from core.image_stock import LOW as IMAGES_LOW  # noqa: E402
 IMAGES_KEY = 'images'
 IMAGES_NOTICE = 'image_stock'
 IMAGES_CODE = 'images_running_low'
