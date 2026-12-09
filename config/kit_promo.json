@@ -1,0 +1,32 @@
+{
+  "campaigns": [
+    {
+      "id": "juice-wrld-end-of-year-2026",
+      "code": "NEW20",
+      "percent": 20,
+      "start": "2026-12-09",
+      "end": "2026-12-31",
+      "bundle_url": "https://payhip.com/b/aEmvJ",
+      "kits": {
+        "NO SIGNAL - Sad & Emotional Guitars": {"free_url": ""},
+        "LOVE DAMAGE - Emo Trap Guitars": {"free_url": ""},
+        "NEVER SOBER - Melodic Trap & Emo Guitars": {"free_url": ""},
+        "STILL HURTS - Emotional Guitar Melodies": {"free_url": ""},
+        "UNSENT LETTERS - Emotional Piano & R&B Guitars": {"free_url": ""},
+        "TEENAGE GHOST - Pop Punk & Emo Rock": {"free_url": ""}
+      },
+      "channels": {
+        "WyreSounds": {
+          "replace": [["Royalty-Free, ", ""]]
+        },
+        "WyreGuitars": {},
+        "kiezsa loops": {
+          "line_rules": [
+            {"contains": "Download for free:", "line": "🎸 Get the Full Loop Kit: {link}"},
+            {"contains": "Get the Full Loop Kit: {link}", "line": null, "only_active": true}
+          ]
+        }
+      }
+    }
+  ]
+}

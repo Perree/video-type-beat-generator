@@ -2622,3 +2622,10 @@ Además, `timeout-minutes: 15` en el paso "Dependencies" de `type-beats-daily`.
   video corto. Cargado activo, `guitarras`, en default y wyreguitars (https://wyresounds.com/b/YKxO7) y en kiezsa-loops (https://rkns.link/293b2).
   Ahora se detectan 18 kits.
 - Dry-run de los 4 canales sin errores; no se renderizó ni subió nada. DOS EXTRAÑOS sumado a WyreAfro (2026-12-06, género `reggaeton house`, el único del canal). Kit 999 de kiezsa con link corto (https://rkns.link/nlkc8); sin pendientes.
+
+## Loop kits — 6 kits Juice WRLD + promo NEW20 ✅ COMPLETADA (2026-12-09)
+- Kits nuevos en `01 - Loop Kits`: NO SIGNAL, LOVE DAMAGE, NEVER SOBER, STILL HURTS, UNSENT LETTERS y TEENAGE GHOST. Cargados activos, género `guitarras`, con su link de Payhip, en WyreSounds (nombre completo), WyreGuitars y kiezsa loops (nombre corto). Las carpetas `NO SIGNAL - Extended` y `LOVE DAMAGE - Extended` quedaron como entradas inactivas (comparten melodías; evita que la autoalta las sume). No se hizo contenido del Extended NEVER SOBER + STILL HURTS.
+- Prioridad: no hizo falta código; un kit nunca usado sale primero y cada kit descansa entre usos, así los 6 rotan antes que el resto.
+- Promo (`core/kit_promo.py`, `config/kit_promo.json`): 20% con NEW20, del 09/12 al 31/12/2026 inclusive, solo estos 6 kits. Se evalúa con el día de **publicación** del video: dentro de la ventana la descripción empieza con 🔥 END OF YEAR SALE, 🎸 producto, 📦 Complete Collection (`payhip.com/b/aEmvJ`) y «Offer ends December 31, 2026.»; desde el 01/01/2027 el bloque desaparece solo. La línea 🎁 Free Demo se omite hasta cargar `free_url` por kit. Estos kits siempre llevan la aclaración «NOT royalty-free» (y en WyreSounds se quita «Royalty-Free» de la plantilla). En kiezsa «Download for free» pasa a «Get the Full Loop Kit» solo en estos kits pagos.
+- `kit_promo.strip_block()` quita el bloque de una descripción ya publicada; **no** hay script que edite videos viejos en YouTube (pendiente, opcional).
+- No se tocaron frecuencias ni Payhip.

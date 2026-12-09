@@ -12,7 +12,8 @@ import tempfile
 from datetime import timedelta
 
 from core import (kit_art, kit_audio, kit_autoadd, kit_catalog, kit_cloud, kit_cover, kit_cycle,
-                  kit_format, kit_frame, kit_names, kit_seo, kit_settings, kit_source, kit_spend)
+                  kit_format, kit_frame, kit_names, kit_promo, kit_seo, kit_settings, kit_source,
+                  kit_spend)
 from core import kit_publish
 from core.kit_publish import publish_preview
 from core.kit_render import render as kit_render
@@ -285,6 +286,11 @@ def make_video(selection, entry, *, kit_cfg, channel, channel_templates, slots_c
             if '{loop_count}' in str(templates.get('title_template') or ''):
                 templates = {**templates, 'title_template': templates['title_template'].replace(
                     '{loop_count}', str(len(plan['segments'])))}
+
+            # Campaña con fechas (config/kit_promo.json): según el día en que sale el video.
+            templates = kit_promo.apply(
+                templates, channel, (entry or {}).get('folder') or pack['name'],
+                templates.get('link') or '', slot.date())
 
             art_cfg = kit_cfg
             if genre:

@@ -119,6 +119,10 @@ aunque exista `config/app_config.json` (así corre **Probar sin subir** del pane
 
 Smoke: `py -3 scripts/smoke_kit_weekly.py`.
 
+## Promoción por fechas (`config/kit_promo.json`)
+
+`core/kit_promo.py` antepone a la descripción un bloque de oferta (código, porcentaje, link del producto, `free_url` opcional y bundle) solo si el día de publicación del video cae entre `start` y `end` (inclusive). Aplica a los kits y canales listados en la campaña. Fuera de la ventana el bloque no sale, pero los kits de la campaña conservan la aclaración «not royalty-free» y las reglas del canal (`replace`, `line_rules`). Tests: `tests/test_kit_promo.py`.
+
 ## Panel de la app
 
 El diálogo *Loop kits > Configuración de automatización* usa las mismas pestañas que Beats:
