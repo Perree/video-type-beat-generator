@@ -2,9 +2,11 @@
 
 One fixed title like the channel's competitors, `(FREE) plugg x suei type beat {year} - "{name}"`,
 with the beat name in lower case and the newest year valid on the publication day (Buenos Aires).
+A repeated beat (``job['repeat']``) takes one of ``REPEAT_TITLES`` instead, rotating by publication day.
 The description credits seen3am plus the collaborators listed on the BeatStars page.
 """
 import re
+from datetime import date
 
 from core.beat_names import clean_name
 from core.beat_schema import instant
@@ -19,6 +21,17 @@ PRODUCER = 'seen3am'
 YEAR_TAGS = ('plugg x suei type beat {year}', 'plugg type beat {year}', 'type beat {year}')
 TAG_BUDGET = 450
 TITLE_LIMIT = 100
+REPEAT_TITLES = (
+    '(FREE) suei type beat - "{name}"',
+    '[FREE] pluggnb type beat x suei - "{name}" {year}',
+    '"{name}" - suei x underaiki type beat (free)',
+    '(FREE) nvscvr x suei plugg type beat - "{name}"',
+    '(FREE) mnzr type beat x plugg - "{name}" {year}',
+    '[FREE] new jazz x plugg type beat - "{name}"',
+)
+# First publication day of the 3-day wheel: it gets the first format, the next one the second.
+REPEAT_START = date(2026, 12, 10)
+REPEAT_STEP = 3
 _YEAR = re.compile(r'\b20\d{2}\b')
 
 
@@ -31,8 +44,8 @@ def plan(profile, slot):
     return {'year': str(max(years_for(day))), 'publication_day': day.isoformat()}
 
 
-def _title(track, profile, year):
-    template = profile['title_template'].replace('{year}', year)
+def _title(track, template, year):
+    template = template.replace('{year}', year)
     budget = TITLE_LIMIT - len(template.replace('{name}', ''))
     if budget < 1:
         raise ValueError('seo_title_too_long')
@@ -53,11 +66,16 @@ def _tags(profile, year):
     return bounded
 
 
-def variants(track, profile, slot):
-    """Fixed title for the slot; repeats only rotate the tag order."""
+def variants(track, profile, slot, repeat=False):
+    """Fixed title for the slot; a repeated beat gets the other formats, this slot's one first."""
     year = plan(profile, slot)['year']
-    title = _title(track, profile, year)
     tags = _tags(profile, year)
+    if repeat:
+        start = (instant(slot).date() - REPEAT_START).days // REPEAT_STEP % len(REPEAT_TITLES)
+        formats = REPEAT_TITLES[start:] + REPEAT_TITLES[:start]
+        return [{'title': _title(track, template, year), 'tags': tags[1:] + tags[:1]}
+                for template in formats]
+    title = _title(track, profile['title_template'], year)
     return [{'title': title, 'tags': tags[i:] + tags[:i]} for i in range(max(1, len(tags)))]
 
 

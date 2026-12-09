@@ -51,6 +51,9 @@ class StockTests(unittest.TestCase):
         assert days[0].isoformat() == '2026-12-10'
         assert {(b - a).days for a, b in zip(days, days[1:])} == {3}
         assert all(job['repeat_rest_days'] == 14 and job['cycle'] >= 2 for job in seen)
+        assert all(job['repeat'] for job in seen)
+        new = plan(config, used_state(), TRACKS + [{'id': 't99', 'tags': []}], NOW)
+        assert 'repeat' not in next(job for job in new if job['track_id'] == 't99')
 
 
     def test_upload_check_uses_the_publication_slot(self):
