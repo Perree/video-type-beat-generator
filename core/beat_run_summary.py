@@ -7,6 +7,7 @@ import json
 import os
 import re
 from pathlib import Path
+from core import beat_stock
 from core.beat_notify import COUNTERS, Telegram
 from core.beat_reasons import action_lines, codes
 
@@ -24,13 +25,16 @@ def clean(summary, slug):
     """Copia mínima y segura del resumen de un canal."""
     src = summary if isinstance(summary, dict) else {}
     out = {'slug': slug}
-    for key in COUNTERS:
+    for key in (*COUNTERS, beat_stock.KEY):
         value = src.get(key, 0)
         if type(value) is int and 0 <= value <= 10 ** 6:
             out[key] = value
     for key in ('dry_run', 'private_pilot'):
         if src.get(key) is True:
             out[key] = True
+    notice = src.get(beat_stock.NOTICE)
+    if isinstance(notice, str) and notice in beat_stock.NOTICES:
+        out[beat_stock.NOTICE] = notice
     reasons = src.get('reasons')
     valid = codes(src)
     if valid:
@@ -93,6 +97,13 @@ def _actions(summaries):
     return ['ACCIÓN NECESARIA:', *titles, *steps] if titles else []
 
 
+def _stock(summaries):
+    rows = [f"- {slug}: {beat_stock.NOTICES[summary[beat_stock.NOTICE]]} "
+            f"(nuevos: {summary.get(beat_stock.KEY, 0)})"
+            for slug, summary in summaries if beat_stock.NOTICE in summary]
+    return ['AVISO DE BEATS:', *rows] if rows else []
+
+
 def build(summaries, expected):
     """Mensaje único. ``summaries``: {slug: resumen limpio}; ``expected``: slugs esperados."""
     slugs = list(expected) + [s for s in sorted(summaries) if s not in expected]
@@ -107,6 +118,8 @@ def build(summaries, expected):
         head += f', {missing} sin resumen'
     rows = [_channel_line(slug, summaries.get(slug)) for slug in slugs]
     top = _actions(present)
+    stock = _stock(present)
+    top += ([''] if top and stock else []) + stock
     fixed = '\n'.join(top + [''] if top else []) + ('\n' if top else '') + head
     text = fixed + '\n' + '\n'.join(rows)
     dropped = 0

@@ -4,7 +4,7 @@ from datetime import timedelta
 import hashlib
 from core import human_schedule, beat_interval
 from core.beat_schema import identity, instant, migrate
-from core.beat_rotation import repeat_ready, publication_time
+from core.beat_rotation import repeat_ready, publication_time, rest_days, REST
 from core.beat_performance import performance, choose
 from core.beat_selection import eligible_tracks
 from core.beat_swap import unusable_tracks
@@ -98,7 +98,9 @@ def plan(config, state, tracks, now, *, seed=None, reports=None, occupied_days=(
                 cycle += 1
                 available = ids
             slot = queues[cid].pop(0).isoformat()
-            available = [tid for tid in available if repeat_ready(history, tid, slot, attempted_ids)
+            days = rest_days(ch)
+            rest = REST if days is None else timedelta(days=days)
+            available = [tid for tid in available if repeat_ready(history, tid, slot, attempted_ids, rest)
                          # Nunca el mismo id que una subida perdida en ese horario.
                          and identity(tid, cid, cycle, slot) not in existing_ids]
             if not available:
@@ -117,6 +119,8 @@ def plan(config, state, tracks, now, *, seed=None, reports=None, occupied_days=(
             if cycle > 1:
                 tid, bucket = choose(available, ids, scores, history, cid, seed, lru)
             job = dict(track_id=tid, channel=cid, cycle=cycle, slot=slot, status="planned")
+            if days is not None:
+                job['repeat_rest_days'] = days
             if cycle > 1:
                 job['selection'] = {'bucket': bucket, 'score': scores.get(tid),
                                     'report_hash': report_hash}

@@ -24,11 +24,12 @@ class Seen3amTests(unittest.TestCase):
     def job(self, slot, cycle=1):
         return dict(id='job', channel='seen3am', track_id=self.track['id'], cycle=cycle, slot=slot)
 
-    def test_profile_is_valid_and_daily_at_ten(self):
+    def test_profile_is_valid_and_every_three_days_at_ten(self):
         migrate(dict(channels=[self.channel]), 'config')
         beat_seo.manual_profile(self.channel)
-        self.assertEqual([(s['weekday'], s['hour'], s['minute']) for s in self.channel['slots']],
-                         [(d, 10, 0) for d in range(7)])
+        self.assertEqual(self.channel['interval_schedule'],
+                         {'days': 3, 'anchor': '2026-12-10T10:00:00-03:00'})
+        self.assertEqual(self.channel['repeat_rest_days'], 14)
         options(self.channel['visual'])
         visual = self.channel['visual']
         self.assertEqual((visual['mode'], visual['image_fit'], visual['custom_thumbnail']),
@@ -82,7 +83,7 @@ class Seen3amTests(unittest.TestCase):
 
     def test_paused_has_no_jobs_and_active_schedules_ten_am(self):
         tracks = [dict(id='TK5', title='Waska', tags=['new jazz'])]
-        now = '2026-11-20T15:00:00-03:00'
+        now = '2026-12-09T15:00:00-03:00'
         self.assertEqual(simulate(dict(channels=[dict(self.channel, active=False)]), tracks, now=now)['jobs'], [])
         active = dict(channels=[dict(self.channel, active=True)])
         jobs = simulate(active, tracks, now=now)['jobs']

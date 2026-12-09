@@ -81,6 +81,8 @@ def migrate(document, kind):
             if type(ch["active"]) is not bool or type(ch["priority"]) is not int:
                 raise ValueError("invalid_channel_options")
             selection_tags(ch)
+            from core.beat_rotation import rest_days
+            rest_days(ch)
             interval = beat_interval.settings(ch)
             slots = ch.get("slots")
             if not isinstance(slots, list) or (not slots and interval is None) or len(slots) > 168:

@@ -25,7 +25,7 @@ from core.beat_selection import (eligible_tracks, selection_tags, ensure_selecti
 from core.publish_calendar import occupied_days
 from core import upload_spread
 from core.upload_budget import UploadDeferred
-from core import beat_swap
+from core import beat_swap, beat_stock
 
 
 def calendar_days(calendar, channel_id, clock):
@@ -176,6 +176,7 @@ def run_daily(cloud, channel_id, assets, uploader, receipts, *, dry_run=False,
                 store.release(owner)
             state, _ = cloud.read('state')
         summary['planned'] = len(additions)
+        beat_stock.warn(summary, channel, tracks, state)
         attempted = {entry['job_id'] for entries in state['attempts'].values()
                      for entry in entries.values()}
         remaining = DAILY_UPLOAD_ATTEMPTS - len(state['attempts'].get(instant(clock()).date().isoformat(), {}))
