@@ -205,3 +205,13 @@ def test_connect_expect_requires_same_name(tmp_path):
     assert secrets == [] and not path.exists()
     auth = lambda: ('{}', 'AmbrNoir', CHANNEL)
     assert setup.connect(auth, save_secret=secrets.append, config_path=path, expect='ambrnoir')
+
+
+def test_titles_recycle_oldest_when_all_used():
+    titles = [{'title': 'a.', 'line': 'a'}, {'title': 'b.', 'line': 'b'}, {'title': 'c.', 'line': 'c'}]
+    published = [{'title': 'b.', 'day': '2026-12-01'}, {'title': 'a.', 'day': '2026-12-03'},
+                 {'title': 'c.', 'day': '2026-12-05'}]
+    entry, left = ambrnoir.next_title(titles, published[:2])
+    assert (entry['title'], left) == ('c.', 1)
+    entry, left = ambrnoir.next_title(titles, published)
+    assert (entry['title'], left) == ('b.', 0)

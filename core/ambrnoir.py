@@ -64,6 +64,21 @@ def unused_titles(titles, published):
     return [t for t in titles if t['title'] not in used]
 
 
+def next_title(titles, published):
+    """Título que toca: el primero sin usar; si se acabaron, el que salió hace más tiempo.
+
+    La rueda no se frena: repetir un título es válido en YouTube. Sin cola devuelve
+    ``left == 0`` para que el aviso de «quedan pocos títulos» siga saltando.
+    """
+    pending = unused_titles(titles, published)
+    if pending:
+        return pending[0], len(pending)
+    last = {}
+    for index, item in enumerate(published):
+        last[str(item.get('title') or '').lower()] = (str(item.get('day') or ''), index)
+    return min(titles, key=lambda t: last.get(t['title'], ('', -1))), 0
+
+
 def build_metadata(entry):
     description = '\n\n'.join((entry['line'], CALL, AI_NOTE, HASHTAGS))  # sin link por ahora
     return {'title': entry['title'], 'description': description, 'tags': list(TAGS)}

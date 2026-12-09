@@ -136,10 +136,16 @@ def run(dbx, day=None, *, dry_run=False, private_pilot=False, tokens_dir=None, n
         if bank.get('month') != month:
             log(f'Aviso: falta el banco de {month}; se usa el de {bank.get("month")}.')
         entry = bank_mod.next_entry(bank, published)
+        recycled = False
         if entry is None:
+            # Aviso de «sin títulos» igual, pero el canal sigue: repite el más viejo.
             _report_bank(bank_report, 0, bank.get('month'), log)
-            raise NoTitlesError(f'no quedan títulos en el banco de {bank.get("month")}.')
-        meta = wd.validate_metadata(bank_mod.build_metadata(entry), published)
+            entry = bank_mod.recycled_entry(bank, published)
+            if entry is None:
+                raise NoTitlesError(f'no quedan títulos en el banco de {bank.get("month")}.')
+            recycled = True
+            log(f'Aviso: banco de {bank.get("month")} agotado; se repite «{entry["title"]}».')
+        meta = wd.validate_metadata(bank_mod.build_metadata(entry), [] if recycled else published)
 
         with tempfile.TemporaryDirectory(prefix='wyrescapes_run_') as work:
             # El registro local es una copia: ahí anotan los días perdidos y la subida.

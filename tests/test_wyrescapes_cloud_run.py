@@ -184,18 +184,15 @@ def test_past_day_fails_before_downloading(dbx, tokens):
     assert not world.renders and not dbx.writes
 
 
-def test_no_titles_left_fails_without_uploading(dbx, tokens):
+def test_no_titles_left_repeats_the_oldest_and_keeps_uploading(dbx, tokens):
     log = [_published()] + [_published('20261101', title, 'x') for title in
                             (_title(1), _title(2))]
     _put(dbx, wc.state_path('published'), log)
     _put(dbx, wc.bank_mod.dropbox_path('2026-12'), _bank(count=2))
-    dbx.writes.clear()
     world = World()
-    with pytest.raises(runner.NoTitlesError) as caught:
-        _run(dbx, world, tokens)
-    assert not world.renders and not world.uploads and not dbx.writes
-    text = runner.failure_text(caught.value)
-    assert 'no quedan títulos' in text and 'wyrescapes_bank.py upload' in text
+    _run(dbx, world, tokens)
+    assert world.renders and world.uploads
+    assert any('agotado' in line and _title(1) in line for line in world.logs)
 
 
 def test_missing_bank_falls_back_to_previous_month(dbx, tokens):
@@ -227,9 +224,8 @@ def test_bank_report_gets_the_count_and_zero_before_failing(dbx, tokens):
     _put(dbx, wc.state_path('published'), log)
     _put(dbx, wc.bank_mod.dropbox_path('2026-12'), _bank(count=2))
     reports.clear()
-    with pytest.raises(runner.NoTitlesError):
-        _run(dbx, World(), tokens, bank_report=lambda left, month: reports.append((left, month)))
-    assert reports == [(0, '2026-12')]
+    _run(dbx, World(), tokens, bank_report=lambda left, month: reports.append((left, month)))
+    assert reports[0] == (0, '2026-12') and reports[-1] == (0, '2026-12')
 
 
 def test_bank_report_failure_does_not_fail_the_run(dbx, tokens):

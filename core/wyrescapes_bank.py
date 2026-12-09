@@ -112,6 +112,18 @@ def next_entry(bank, published):
     return next(iter(_unused(bank, published)), None)
 
 
+def recycled_entry(bank, published):
+    """Con el banco agotado: la entrada que salió hace más tiempo (la rueda no se frena).
+
+    Solo entradas que están en el registro de subidas; ``None`` si no hay ninguna.
+    """
+    last = {}
+    for index, item in enumerate(published):
+        last[str(item.get('title') or '').strip().lower()] = (str(item.get('day') or ''), index)
+    known = [e for e in bank['items'] if e['title'].strip().lower() in last]
+    return min(known, key=lambda e: last[e['title'].strip().lower()], default=None)
+
+
 def remaining(bank, published):
     """Cuántas entradas quedan sin usar."""
     return len(_unused(bank, published))

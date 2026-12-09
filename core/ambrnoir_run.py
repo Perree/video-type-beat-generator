@@ -53,11 +53,11 @@ def run(dbx, day=None, *, dry_run=False, private_pilot=False, channel_id=None, t
         wd.slot_for(day, clock())  # un día pasado falla antes de gastar tiempo
 
         step = 'título'
-        pending = ambrnoir.unused_titles(titles or ambrnoir.load_titles(), published)
-        if not pending:
-            raise ambrnoir.AmbrnoirError(
-                'no quedan títulos: agregar más en config/ambrnoir_titles.json')
-        meta = ambrnoir.build_metadata(pending[0])
+        all_titles = titles or ambrnoir.load_titles()
+        if not all_titles:
+            raise ambrnoir.AmbrnoirError('no hay títulos en config/ambrnoir_titles.json')
+        entry, titles_left = ambrnoir.next_title(all_titles, published)
+        meta = ambrnoir.build_metadata(entry)
 
         with tempfile.TemporaryDirectory(prefix='ambrnoir_run_') as work:
             step = 'descarga'
@@ -88,7 +88,7 @@ def run(dbx, day=None, *, dry_run=False, private_pilot=False, channel_id=None, t
 
                 result = {'day': day.isoformat(), 'title': meta['title'], 'tracks': order,
                           'video_seconds': round(final, 3), 'image': os.path.basename(image),
-                          'titles_left': len(pending)}
+                          'titles_left': titles_left}
                 if dry_run:
                     if keep_dir:
                         os.makedirs(keep_dir, exist_ok=True)
@@ -120,7 +120,7 @@ def run(dbx, day=None, *, dry_run=False, private_pilot=False, channel_id=None, t
                 cloud.save_upload(dbx, entry, states['state'], order, states['images'],
                                   image_new, sleep=sleep)
 
-        left = len(pending) - 1
+        left = max(titles_left - 1, 0)
         if left <= ambrnoir.LOW_TITLES:
             log(f'Aviso: quedan {left} título(s) en config/ambrnoir_titles.json.')
         return dict(result, status='uploaded', url=entry['url'], publish_at=entry['publish_at'],
