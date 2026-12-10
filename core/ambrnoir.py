@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""ambrnoir: reglas del canal (videos cortos, cada 2 días, títulos, metadata, canal correcto).
+"""ambrnoir: reglas del canal (cada 2 días, títulos, metadata, canal correcto).
 
-El canal no se verifica por teléfono, así que cada video dura menos de 15 minutos. La música es la
-misma carpeta de WyreScapes; entran 3 o 4 temas por video, priorizando los menos usados.
+La música es la misma carpeta de WyreScapes y se arma igual (``mixtape.plan_mixtape``): cada tema
+una vez por video, orden al azar, los ``_slowed`` después de los originales, tope ~2 h.
 Config en el repo: ``config/ambrnoir.json`` (id del canal) y ``config/ambrnoir_titles.json``.
 """
 import json
@@ -17,8 +17,7 @@ CONFIG_PATH = ROOT / 'config' / 'ambrnoir.json'
 TITLES_PATH = ROOT / 'config' / 'ambrnoir_titles.json'
 TOKEN_NAME = 'ambrnoir'
 
-MAX_SECONDS = 885  # tope del video final
-PLAN_SECONDS = 880  # margen: a 1 fps el contenedor puede redondear un poco hacia arriba
+MAX_SECONDS = mixtape.DEFAULT_MAX_SECONDS + 60  # control del video final (margen de contenedor)
 EVERY_DAYS = 2
 LOW_TITLES = 5
 
@@ -106,10 +105,8 @@ def published_entry(day, published):
 # --- música ----------------------------------------------------------------
 
 def plan_tracks(durations, state, rng=None):
-    """Orden de temas que entra en ``PLAN_SECONDS``."""
-    fitting = {n: s for n, s in durations.items() if s <= PLAN_SECONDS}
-    order = mixtape.plan_mixtape(list(fitting), fitting, state, rng=rng,
-                                 max_seconds=PLAN_SECONDS)
+    """Orden de temas del video, con la misma regla que WyreScapes."""
+    order = mixtape.plan_mixtape(list(durations), durations, state, rng=rng)
     if not order:
         raise AmbrnoirError('no hay temas utilizables')
     return order

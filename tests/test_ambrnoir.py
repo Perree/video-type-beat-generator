@@ -1,4 +1,4 @@
-"""ambrnoir: tope de duración, variación de temas, cada 2 días, canal correcto y no duplicar."""
+"""ambrnoir: tope de duración, orden de temas, cada 2 días, canal correcto y no duplicar."""
 import json
 import os
 import random
@@ -91,16 +91,14 @@ def test_titles_file_is_valid():
     assert 'http' not in meta['description']
 
 
-def test_tracks_stay_under_cap_and_rotate():
-    state, rng, used, orders = mixtape.empty_state(), random.Random(3), set(), []
+def test_all_tracks_once_random_with_slowed_last():
+    state, rng, orders = mixtape.empty_state(), random.Random(3), []
     for _ in range(12):
         order = ambrnoir.plan_tracks(DURATIONS, state, rng=rng)
-        assert 3 <= len(order) <= 4
-        assert sum(DURATIONS[n] for n in order) <= ambrnoir.PLAN_SECONDS
+        assert sorted(order) == sorted(DURATIONS)
+        assert [mixtape.is_slowed(n) for n in order] == [False] * 8 + [True] * 8
         state = mixtape.record_use(state, order)
-        used |= set(order)
         orders.append(tuple(order))
-    assert used == set(DURATIONS)
     assert all(a != b for a, b in zip(orders, orders[1:]))
 
 
@@ -138,7 +136,7 @@ def test_late_run_publishes_soon(dbx):
     assert timedelta(minutes=15) <= slot - _clock(14)() <= timedelta(minutes=17)
 
 
-@pytest.mark.parametrize('world', [World(channel=wu.CHANNEL_ID), World(seconds=886)])
+@pytest.mark.parametrize('world', [World(channel=wu.CHANNEL_ID), World(seconds=ambrnoir.MAX_SECONDS + 1)])
 def test_wrong_channel_or_long_video_uploads_nothing(dbx, world):
     with pytest.raises(ambrnoir.AmbrnoirError):
         runner.run(dbx, clock=_clock(), **world.options())
