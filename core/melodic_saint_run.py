@@ -116,7 +116,7 @@ def run(dbx, profile, day=None, *, mode='dry-run', output=None, tokens_dir=None,
         uploaded = uploader(ms.TOKEN_NAME,str(video),meta['title'],meta['description'],tags=meta['tags'],
                             thumbnail=str(thumb) if thumb else None,
                             privacy='private',publish_at=slot.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ') if mode == 'live' else None,
-                            tokens_dir=tokens_dir)
+                            tokens_dir=tokens_dir,synthetic_media=True)
         if not uploaded.get('youtube_id'): raise RuntimeError('upload did not return an ID')
         if mode == 'live':
             entry = dict(rec,youtube_id=uploaded['youtube_id'],url=uploaded['url'],publish_at=slot.isoformat(),

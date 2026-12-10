@@ -68,3 +68,5 @@ To resume, only when the user asks: replace the old MP3s in the Dropbox beats fo
 The pause above is over. Six new beats from `AI Beats - Pro` are live, daily at 10:00 Argentina: 2026-12-05 (Still Here), 06 and 07 already scheduled. The old 2026-12-05 upload (67kmSszG8-g) was removed from the rotation state. Still Here's Payhip page says 140 BPM but the audio measures 136 (as the filename); included at the seller's request, page to be corrected.
 
 Thumbnails (channel verified 2026-12-05): every upload sets the still frame, never the black intro (`core/melodic_saint_thumb.py`). If YouTube rejects it, the state entry keeps `thumbnail_ok: false` and later live runs retry without re-uploading.
+
+AI disclosure (2026-12-10): every upload from now on is sent with `containsSyntheticMedia` and the description says the content was generated with AI. Videos uploaded before were not changed.
