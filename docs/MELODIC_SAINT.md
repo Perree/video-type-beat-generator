@@ -69,4 +69,4 @@ The pause above is over. Six new beats from `AI Beats - Pro` are live, daily at 
 
 Thumbnails (channel verified 2026-12-05): every upload sets the still frame, never the black intro (`core/melodic_saint_thumb.py`). If YouTube rejects it, the state entry keeps `thumbnail_ok: false` and later live runs retry without re-uploading.
 
-AI disclosure (2026-12-10): every upload from now on is sent with `containsSyntheticMedia` and the description says the content was generated with AI. Videos uploaded before were not changed.
+AI disclosure (2026-12-10): every upload from now on is sent with `containsSyntheticMedia` (YouTube declaration only; the description does not mention it). Videos uploaded before were not changed.
