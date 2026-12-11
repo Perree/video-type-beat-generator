@@ -43,7 +43,7 @@ def parse_filename(name):
 
 
 def list_catalog(dbx, folder, *, beats=False):
-    """Paginated; beats may also sit in one subfolder each. Keep names and revision."""
+    """Paginated; beats may sit in nested folders (stems skipped). Keep names and revision."""
     page = dbx.files_list_folder(folder, recursive=beats, limit=1000)
     result = []
     for _ in range(20):
@@ -53,7 +53,8 @@ def list_catalog(dbx, folder, *, beats=False):
             if not path or not name or type(size) is not int or not 0 < size <= (80 if beats else 20)*1024**2:
                 continue
             root, parent = PurePosixPath(folder.lower()), PurePosixPath(path).parent
-            if parent != root and not (beats and parent.parent == root):
+            if parent != root and (not beats or root not in parent.parents
+                                   or any('stems' in part for part in parent.relative_to(root).parts)):
                 continue
             try:
                 meta = parse_filename(name) if beats else {}

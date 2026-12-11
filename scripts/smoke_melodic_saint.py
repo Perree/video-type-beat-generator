@@ -192,16 +192,17 @@ def test_only_one_title_word_rotates():
         assert title==base.replace('| Love ','| '+MOODS[i%len(MOODS)]+' ') and len(title)<=100
 
 
-def test_beats_in_one_subfolder_each_and_joined_names():
+def test_beats_in_nested_folders_and_joined_names():
     assert ms.parse_filename('LostInYou_140bpm_BMajor_prod_melodicsaint.mp3')['name']=='Lost In You'
     assert ms.parse_filename('Still Here_136bpm_BMajor_prod_melodicsaint.mp3')['name']=='Still Here'
     from types import SimpleNamespace as N
     def item(path,h): return N(name=path.rsplit('/',1)[1],path_lower=path.lower(),size=10,content_hash=h,rev='r')
     name='A_100bpm_CMajor_prod_melodicsaint.mp3'
     rows=[item('/b/Song/'+name,'1'),item('/b/B_100bpm_CMajor_prod_melodicsaint.mp3','2'),
-          item('/b/Song/Stems/C_100bpm_CMajor_prod_melodicsaint.mp3','3')]
+          item('/b/Song/Stems/C_100bpm_CMajor_prod_melodicsaint.mp3','3'),
+          item('/b/Channel/Sold/Song/D_100bpm_CMajor_prod_melodicsaint.mp3','4')]
     dbx=N(files_list_folder=lambda *a,**k:N(entries=rows,has_more=False))
-    assert [r['id'] for r in ms.list_catalog(dbx,'/b',beats=True)]==['2','1']
+    assert [r['id'] for r in ms.list_catalog(dbx,'/b',beats=True)]==['2','4','1']
 
 
 def test_failed_thumbnail_is_retried_without_uploading_again(fake,monkeypatch):
