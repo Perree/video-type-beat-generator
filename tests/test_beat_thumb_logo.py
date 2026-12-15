@@ -152,7 +152,7 @@ class CycleTests(unittest.TestCase):
     def test_channel_profile_of_phase_d(self):
         profile = json.loads(Path('docs/prodbyssjbeatzz.channel.json').read_text(encoding='utf-8'))
         spec = options(profile)
-        self.assertEqual(spec['thumbnail_logo']['cycle'], [7, 7])
+        self.assertEqual(spec['thumbnail_logo']['cycle'], [7, 0])
         self.assertEqual(spec['thumbnail_logo']['logo'], spec['intro']['logo'])
         self.assertEqual(spec['image_fit'], 'fixed_bars')
         self.assertEqual(spec['thumbnail_source'], 'auto')

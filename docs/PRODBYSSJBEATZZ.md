@@ -48,6 +48,7 @@ vuelta para comparar byte por byte.
 ## Decisiones de la Fase D
 
 - Miniatura = foto rotada de `miniaturas/` con el encuadre `fixed_bars` del video (1280×720).
+- Test frenado el 14/12/2026: `cycle = [7, 0]`, todas las miniaturas nuevas llevan el logo.
 - Test de logo 7/7 por número de subida del canal, congelado en `job.thumbnail_snapshot`
   (`variant` `logo`/`sin_logo`, `upload_index`, `image`) para comparar rendimiento después.
 - Logo arriba a la izquierda, ~24 % del ancho, con sombra difusa y mezcla `screen`; probado
