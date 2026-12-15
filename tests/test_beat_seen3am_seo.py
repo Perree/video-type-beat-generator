@@ -2,6 +2,7 @@ import json
 import unittest
 from copy import deepcopy
 from pathlib import Path
+from unittest.mock import patch
 
 from core import beat_seen3am_seo, beat_seo
 from core.beat_schema import migrate
@@ -68,27 +69,24 @@ class Seen3amTests(unittest.TestCase):
         self.assertEqual(repeat['selected']['title'], snapshot['selected']['title'])
         self.assertNotEqual(repeat['selected']['tags'], snapshot['selected']['tags'])
 
-    def test_repeated_beat_rotates_the_six_formats(self):
+    def test_repeated_beat_keeps_the_same_title(self):
         original = beat_seen3am_seo.variants(self.track, self.channel['seo'], NOV)[0]
-        titles = []
-        for day in (10, 13, 16, 19, 22, 25, 28):
-            job = dict(self.job(f'2026-12-{day}T10:00:00-03:00', 2), repeat=True)
-            snapshot, _ = beat_seo.build_snapshot(job, self.track, self.channel,
-                '2026-12-08T18:00:00+00:00', previous_selected=original)
-            beat_seo.validate_snapshot(snapshot, job)
-            titles.append(snapshot['selected']['title'])
-        self.assertEqual(titles[:6], [
-            '(FREE) suei type beat - "hall of fame"',
-            '[FREE] pluggnb type beat x suei - "hall of fame" 2027',
-            '"hall of fame" - suei x underaiki type beat (free)',
-            '(FREE) nvscvr x suei plugg type beat - "hall of fame"',
-            '(FREE) mnzr type beat x plugg - "hall of fame" 2027',
-            '[FREE] new jazz x plugg type beat - "hall of fame"'])
-        self.assertEqual(titles[6], titles[0])
+        job = dict(self.job('2026-12-23T10:00:00-03:00', 2), repeat=True)
+        snapshot, _ = beat_seo.build_snapshot(job, self.track, self.channel,
+            '2026-12-14T18:00:00+00:00', previous_selected=original)
+        beat_seo.validate_snapshot(snapshot, job)
+        self.assertEqual(snapshot['selected']['title'], '(FREE) plugg x suei type beat 2027 - "hall of fame"')
 
-    def test_long_names_fit_every_format(self):
+    def test_old_repeat_uploads_still_validate(self):
+        job = dict(self.job('2026-12-13T10:00:00-03:00', 2), repeat=True)
+        with patch.object(beat_seen3am_seo, 'variants', beat_seen3am_seo.old_repeat_variants):
+            snapshot, _ = beat_seo.build_snapshot(job, self.track, self.channel, '2026-12-09T18:00:00+00:00')
+        self.assertEqual(snapshot['selected']['title'], '[FREE] pluggnb type beat x suei - "hall of fame" 2027')
+        beat_seo.validate_snapshot(snapshot, job)
+
+    def test_long_names_fit(self):
         track = dict(self.track, title='a' * 200)
-        for option in beat_seen3am_seo.variants(track, self.channel['seo'], NOV, True):
+        for option in beat_seen3am_seo.variants(track, self.channel['seo'], NOV):
             self.assertLessEqual(len(option['title']), 100)
 
     def test_without_bpm_key_or_collaborators(self):

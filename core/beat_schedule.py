@@ -121,7 +121,7 @@ def plan(config, state, tracks, now, *, seed=None, reports=None, occupied_days=(
             job = dict(track_id=tid, channel=cid, cycle=cycle, slot=slot, status="planned")
             if days is not None:
                 job['repeat_rest_days'] = days
-                # Ya salió en este canal: los títulos pueden cambiar de formato (seen3am).
+                # Ya salió en este canal.
                 if any(j['track_id'] == tid and j['status'] == 'uploaded' for j in history):
                     job['repeat'] = True
             if cycle > 1:

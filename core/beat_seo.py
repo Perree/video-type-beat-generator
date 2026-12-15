@@ -148,8 +148,6 @@ def track_input(track):
 
 def candidates(track, profile, scores, job):
     mode = _mode(profile)
-    if mode is beat_seen3am_seo:
-        return mode.variants(track, profile, job['slot'], job.get('repeat', False))
     if mode in SLOT_MODES:
         return mode.variants(track, profile, job['slot'])
     if mode and mode is not beat_murray_seo:
@@ -323,6 +321,9 @@ def validate_snapshot(snapshot, job):
 
     mode = _mode(profile)
     legacy = not _matches_options(snapshot, job, track, profile, candidates(track, profile, scores, job))
+    if legacy and mode is beat_seen3am_seo and job.get('repeat'):
+        legacy = not _matches_options(snapshot, job, track, profile,
+                                      mode.old_repeat_variants(track, profile, job['slot']))
     # These modes changed before receiving distinct identifiers. Replay both known outputs.
     if legacy and (mode not in (beat_indie_seo, beat_matwyre_seo) or len(snapshot['track']) != 3
                    or not _matches_options(snapshot, job, track, profile,
