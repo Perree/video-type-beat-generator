@@ -24,11 +24,11 @@ class Seen3amTests(unittest.TestCase):
     def job(self, slot, cycle=1):
         return dict(id='job', channel='seen3am', track_id=self.track['id'], cycle=cycle, slot=slot)
 
-    def test_profile_is_valid_and_every_three_days_at_ten(self):
+    def test_profile_is_valid_and_weekly_at_ten(self):
         migrate(dict(channels=[self.channel]), 'config')
         beat_seo.manual_profile(self.channel)
         self.assertEqual(self.channel['interval_schedule'],
-                         {'days': 3, 'anchor': '2026-12-10T10:00:00-03:00'})
+                         {'days': 7, 'anchor': '2026-12-16T10:00:00-03:00'})
         self.assertEqual(self.channel['repeat_rest_days'], 14)
         options(self.channel['visual'])
         visual = self.channel['visual']
