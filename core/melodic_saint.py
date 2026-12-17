@@ -35,7 +35,7 @@ def parse_filename(name):
     title, bpm, note, mode = match.groups()
     if not title.strip() or not 30 <= int(bpm) <= 300 or any(ord(c) < 32 for c in title):
         raise ValueError('invalid beat metadata')
-    name = title.strip()
+    name = title.strip().replace('-', ' ')  # «Halfway-Home» → «Halfway Home»
     if ' ' not in name:  # «FallingApart» → «Falling Apart»
         name = re.sub(r'(?<=[a-z])(?=[A-Z])', ' ', name)
     return {'name': name, 'bpm': int(bpm),
