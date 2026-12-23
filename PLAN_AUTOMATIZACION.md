@@ -2652,7 +2652,7 @@ nuevo de `docs/blackwire.nombres.txt` (sin repetir nombre), imagen nueva y el li
 
 ## luvflight (young nudy x lucki), aprobado 2026-12-23
 Análisis y propuesta: `docs/luvflight.investigacion.md`; banco: `docs/luvflight.nombres.txt`. Una fase por chat, de a una.
-- [ ] Fase 1: ~90 fotos de Pinterest (mujeres adultas con autos de lujo, noche y flash), hoja aprobada y en Dropbox.
+- [x] Fase 1 (2026-12-23): 60 fotos en Dropbox (`contenido/canales/luvflight/fondos`), aprobadas por el usuario: 30 suyas y 30 parecidas. Estética: cuerpo entero con el auto visible, estacionamientos y estaciones de servicio de noche.
 - [ ] Fase 2: `core/beat_luvflight_seo.py`, banco de nombres compartido con Blackwire y encuadre cuadrado, con tests (esperar a que cierre la fase 4 de Blackwire).
 - [ ] Fase 3: ficha en pausa, historial de los 30 subidos, OAuth y dry-run.
 - [ ] Fase 4: piloto y activación (diario, 20:00 AR).
