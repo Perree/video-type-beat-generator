@@ -108,9 +108,9 @@ def _cut(source, demuxer, start, frames, spec, root, clip, tools):
 
 
 def _sources(rows, spec, root, dropbox, tools, checkpoint):
-    """Download + probe up to 12 resources inside the byte budget; yields usable ones."""
+    """Download + probe up to 12 resources (40 with spread_clips) inside the byte budget; yields usable ones."""
     total_bytes = 0
-    for index, row in enumerate(rows[:12]):
+    for index, row in enumerate(rows[:40 if spec.get('spread_clips') else 12]):
         checkpoint()
         if total_bytes + row['size'] > 512 * 1024 * 1024:
             continue
@@ -214,9 +214,9 @@ def render_montage(audio, output, seconds, rows, spec, root, dropbox, tools, job
     rows = list({row['path']: row for row in rows}.values())
     rng.shuffle(rows)
     lead = intro['seconds'] if intro else 0
-    if sections:
+    if sections or spec.get('spread_clips'):
         clips, skipped = _section_clips(rows, spec, root, dropbox, tools, rng, checkpoint,
-                                        [row['start'] - lead for row in sections], seconds - lead)
+                                        [row['start'] - lead for row in sections or []], seconds - lead)
     else:
         clips, skipped = _random_clips(rows, spec, root, dropbox, tools, rng, checkpoint)
     if not clips:

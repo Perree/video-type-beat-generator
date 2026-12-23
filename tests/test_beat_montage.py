@@ -14,7 +14,7 @@ from PIL import Image
 from core.beat_assets import DropboxAssets
 from core.beat_http import BeatError
 from core.beat_montage import render_montage, loop_plan, section_plan, video_info, verify_output
-from core.beat_render import MediaTools
+from core.beat_render import MediaTools, compose
 from core.beat_video import render_reserved
 from core.beat_visual import options, video_catalog
 from core.beat_title_overlay import create_title, title_options
@@ -159,6 +159,36 @@ class MontageTests(unittest.TestCase):
                     sections=[{'start': 0, 'label': 'Intro'}, {'start': 2, 'label': 'Chorus'}])
             starts, body = planner.call_args[0][:2]
             self.assertEqual((starts, body), ([-1, 1], 2))
+
+    def test_spread_clips_cuts_the_whole_beat_without_looping(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            resources = root / 'resources'
+            resources.mkdir()
+            spec = dict(self.setup_resources(resources), spread_clips=True)
+            audio = root / 'audio.bin'
+            audio.write_bytes(TS)
+            process = MontageProcesses(output_seconds=3)
+            result = render_montage(audio, root / 'video.mp4', 3, video_catalog(spec, None), spec, root, None,
+                                    MediaTools('fakeffmpeg', 'fakeprobe', process), 'job')
+            self.assertEqual(len([cmd for cmd in process.calls if '-xerror' in cmd]), 6)
+            self.assertEqual(len((root / 'clips.txt').read_text().splitlines()), 6)
+            self.assertEqual(len(result['clips']), 6)
+
+    def test_image_focus_keeps_the_top_of_a_tall_photo(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            photo = Image.new('RGB', (1232, 2160), 'black')
+            photo.paste('white', (0, 0, 1232, 200))
+            photo.save(root / 'tall.png')
+            frame, thumb = root / 'frame.png', root / 'thumb.jpg'
+            for focus, top in ((.5, 0), (0, 255)):
+                compose(root / 'tall.png', 'Beat', frame, thumb, plain=True, fit='fixed_bars', focus_y=focus)
+                with Image.open(frame) as image:
+                    self.assertEqual(image.getpixel((960, 10))[0], top)
+        for bad in ({'image_focus_y': 2}, {'image_focus_y': 'top'}, {'spread_clips': 1}):
+            with self.assertRaises(ValueError):
+                options({'visual': bad})
 
     def test_section_cuts_option_is_boolean(self):
         self.assertFalse(options({'visual': {}}).get('section_cuts', False))

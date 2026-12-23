@@ -41,8 +41,10 @@
     "thumbnail_source": "auto",
     "video_source": "dropbox",
     "videos_folder": "/Soft Projects/Type Beat Generator/contenido/canales/blackwire/clips",
-    "clip_min_seconds": 3,
-    "clip_max_seconds": 6
+    "clip_min_seconds": 1.5,
+    "clip_max_seconds": 2,
+    "spread_clips": true,
+    "image_focus_y": 0.1
   },
   "seo": {
     "title_mode": "blackwire_v1",

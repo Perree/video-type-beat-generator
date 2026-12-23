@@ -50,6 +50,13 @@ def options(channel):
         raise ValueError('invalid_section_cuts')
     if type(result.get('plain_image', False)) is not bool:
         raise ValueError('invalid_plain_image')
+    # spread_clips: cortes cortos repartidos entre todos los clips, sin bucle (BLACKWIRE).
+    if type(result.get('spread_clips', False)) is not bool:
+        raise ValueError('invalid_spread_clips')
+    # image_focus_y: qué altura de la foto conserva fixed_bars (0 arriba, .5 centro).
+    focus = result.get('image_focus_y', .5)
+    if type(focus) not in (int, float) or not 0 <= focus <= 1:
+        raise ValueError('invalid_image_focus')
     # custom_thumbnail: False → no se sube miniatura; YouTube usa un cuadro del video
     # (canales sin verificación por teléfono, donde thumbnails.set falla siempre).
     if type(result.get('custom_thumbnail', True)) is not bool:

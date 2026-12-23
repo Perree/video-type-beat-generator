@@ -93,7 +93,8 @@ def render_reserved(cloud, job_id, track, channel, genre, profile_url, dropbox,
                 try:
                     compose(source_image, track.get('title'), frame, thumbnail,
                             plain=spec['mode'] == 'video' or spec.get('plain_image', False),
-                            fit=spec.get('image_fit', 'cover'))
+                            fit=spec.get('image_fit', 'cover'),
+                            focus_y=spec.get('image_focus_y', .5))
                     break
                 except BeatError as error:
                     if str(error) not in BAD_IMAGE_CODES:
