@@ -26,6 +26,7 @@ from core import beat_wyrelatin_seo
 from core import beat_ssj_seo
 from core import beat_ey_mat_seo
 from core import beat_seen3am_seo
+from core import beat_blackwire_seo
 from core.beat_seo_report import fields, text, texts, moment, parse_report, validate_report
 
 
@@ -61,6 +62,7 @@ MODES = {beat_latin_seo.MODE: (beat_latin_seo, ('{artists}', '{style}')),
          beat_ssj_seo.MODE: (beat_ssj_seo, beat_ssj_seo.REQUIRED),
          beat_ey_mat_seo.MODE: (beat_ey_mat_seo, beat_ey_mat_seo.REQUIRED),
          beat_seen3am_seo.MODE: (beat_seen3am_seo, beat_seen3am_seo.REQUIRED),
+         beat_blackwire_seo.MODE: (beat_blackwire_seo, beat_blackwire_seo.REQUIRED),
          beat_rnb_seo.MODE: (beat_rnb_seo, ('{style}',)),
          beat_rnb_seo_v2.MODE: (beat_rnb_seo_v2, ('{style}',)),
          beat_matwyre_seo.MODE: (beat_matwyre_seo, ('{style}',))}
