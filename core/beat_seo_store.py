@@ -4,6 +4,7 @@ from core.beat_seo import build_snapshot, validate_snapshot
 from core.beat_video import reserved_job
 from core.beat_seo_report import validate_report, moment, fields
 from core.beat_rotation import previous_publication
+from core import beat_blackwire_names, beat_blackwire_seo
 
 
 def _cache_date(row, channel, now):
@@ -15,19 +16,27 @@ def _cache_date(row, channel, now):
         return float('-inf')
 
 
-def prepare_seo(cloud, job_id, track, channel, now, *, report_loader=None, dry_run=False):
+def prepare_seo(cloud, job_id, track, channel, now, *, report_loader=None, dry_run=False, on_warning=None):
     state, _ = cloud.read('state')
     _, job = reserved_job(state, job_id, track, channel)
     publication = previous_publication(state, job)
-    if publication is not None and not publication.get('seo_snapshot'):
+    renames = channel.get('seo', {}).get('title_mode') == beat_blackwire_seo.MODE
+    # Hand uploads have no snapshot; a new name from the bank already makes the title differ.
+    if publication is not None and not publication.get('seo_snapshot') and not renames:
         raise ValueError('previous_seo_unknown')
-    previous_selected = publication['seo_snapshot']['selected'] if publication else None
+    previous_selected = (publication.get('seo_snapshot') or {}).get('selected') if publication else None
     if 'seo_snapshot' in job:
         snapshot = validate_snapshot(job['seo_snapshot'], job)
         if previous_selected and (snapshot['selected']['title'], snapshot['selected']['tags']) == (
                 previous_selected['title'], previous_selected['tags']):
             raise ValueError('repeat_seo_unchanged')
         return snapshot
+    name = exhausted = None
+    if renames and not job.get('beat_name'):
+        name, exhausted = beat_blackwire_names.choose(state, job, track)
+    named = dict(job, beat_name=name) if name else job
+    if exhausted and on_warning is not None:
+        on_warning(beat_blackwire_names.EXHAUSTED)
     payload = None
     if report_loader is not None:
         try:
@@ -36,7 +45,7 @@ def prepare_seo(cloud, job_id, track, channel, now, *, report_loader=None, dry_r
             pass
     caches = state.get('seo_last_good', {})
     cached = caches.get(channel['id']) if type(caches) is dict and len(caches) <= 100 else None
-    snapshot, cache = build_snapshot(job, track, channel, now, payload, cached,
+    snapshot, cache = build_snapshot(named, track, channel, now, payload, cached,
                                      previous_selected=previous_selected)
     if dry_run:
         return snapshot
@@ -53,6 +62,11 @@ def prepare_seo(cloud, job_id, track, channel, now, *, report_loader=None, dry_r
             return result
         if current != job:
             raise ValueError('seo_reservation_changed')
+        if name:
+            # Another job may have taken the name since it was read.
+            if beat_blackwire_names.choose(document, current, track)[0] != name:
+                raise ValueError('seo_history_changed')
+            document['jobs'][job_id]['beat_name'] = name
         document['jobs'][job_id]['seo_snapshot'] = deepcopy(snapshot)
         if cache is not None:
             caches = document.get('seo_last_good')

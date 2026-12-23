@@ -2637,7 +2637,8 @@ Además, `timeout-minutes: 15` en el paso "Dependencies" de `type-beats-daily`.
 Análisis, propuesta y criterios del test: `docs/blackwire.investigacion.md`. Una fase por chat.
 - [x] Fase 1: 60-80 imágenes de Pinterest, hoja aprobada y en Dropbox (2026-12-23: 77, estilo VOID / Room X).
 - [x] Fase 2: ~30 clips de Pinterest (recorte 1232x1080), aprobados y en Dropbox (2026-12-23: 30 en B/N con grano, mezcla planos de película + rayos, fuego y mar; fuentes en `docs/blackwire.clips.md`).
-- [ ] Fase 3: `core/beat_blackwire_seo.py` + acento rojo con cable, con tests `unittest`.
+- [x] Fase 3 (2026-12-23): `core/beat_blackwire_seo.py` (modo `blackwire_v1`, `channel_seo()` para la ficha) y `core/beat_blackwire_names.py` (banco de nombres congelado en `job['beat_name']`), con tests `unittest`. Sin acento rojo ni cable (decisión del usuario).
+  Para la Fase 4: cada beat ya subido a mano va al historial como job `uploaded` con `beat_name` (su nombre original en mayúsculas) y `visual_snapshot` (ruta de imagen de Dropbox; sin eso la repetición falla con `previous_image_unknown`), y la ficha define `repeat_rest_days` (por defecto son 180).
 - [ ] Fase 4: ficha en pausa (`alternate`, cada 3 días, 08:00 AR), historial de los 26 publicados, OAuth, dry-run (necesita 1-3).
 - [ ] Fase 5: piloto, frenar lo que sube hoy y activar.
 - [ ] Fase 6: medir imagen vs. video a día 7 y 28.

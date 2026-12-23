@@ -241,7 +241,8 @@ def run_daily(cloud, channel_id, assets, uploader, receipts, *, dry_run=False,
                 ensure_selection(selection_cloud, channel)
                 genre = visual_genre(channel, track)
                 seo = prepare_seo(cloud, job['id'], track, channel, clock().isoformat(),
-                                  report_loader=lambda: payload, dry_run=dry_run)
+                                  report_loader=lambda: payload, dry_run=dry_run,
+                                  on_warning=lambda code: note(summary, code))
                 ensure_selection(selection_cloud, channel)
                 with renderer(cloud, job['id'], track, channel, genre,
                               config.get('beatstars_profile_url'), assets, dry_run=dry_run) as media:

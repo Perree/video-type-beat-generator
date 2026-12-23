@@ -92,6 +92,9 @@ def check_repeat(state, job, at):
         if (visual.get('sha256') and
                 current['visual_snapshot'].get('sha256') == visual['sha256']):
             raise ValueError('repeat_image_unchanged')
+        # BLACKWIRE repeats hand uploads (no snapshot) under a name from its bank.
+        if not previous.get('seo_snapshot') and current.get('beat_name') and current.get('seo_snapshot'):
+            return
         if (not previous.get('seo_snapshot') or not current.get('seo_snapshot')
                 or (current['seo_snapshot']['selected']['title'], current['seo_snapshot']['selected']['tags'])
                 == (previous['seo_snapshot']['selected']['title'], previous['seo_snapshot']['selected']['tags'])):

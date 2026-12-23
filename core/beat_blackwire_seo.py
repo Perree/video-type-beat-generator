@@ -62,18 +62,18 @@ def bounded_tags(tags):
     return result
 
 
-def title(track, template=TITLE):
+def title(track, template=TITLE, name=None):
     budget = TITLE_LIMIT - len(template.replace('{name}', ''))
     if budget < 1:
         raise ValueError('seo_title_too_long')
-    return template.replace('{name}', clean_name(track['title']).upper()[:budget].rstrip())
+    return template.replace('{name}', (name or clean_name(track['title']).upper())[:budget].rstrip())
 
 
-def variants(track, profile):
+def variants(track, profile, name=None):
     """Same title every time; only the tag order changes (repeats of the rotation)."""
     tags = bounded_tags(profile['tags'])
-    name = title(track, profile.get('title_template', TITLE))
-    return [{'title': name, 'tags': tags[i:] + tags[:i]} for i in range(max(1, len(tags)))]
+    heading = title(track, profile.get('title_template', TITLE), name)
+    return [{'title': heading, 'tags': tags[i:] + tags[:i]} for i in range(max(1, len(tags)))]
 
 
 def music(track):

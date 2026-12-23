@@ -152,6 +152,8 @@ def candidates(track, profile, scores, job):
     mode = _mode(profile)
     if mode in SLOT_MODES:
         return mode.variants(track, profile, job['slot'])
+    if mode is beat_blackwire_seo:
+        return mode.variants(track, profile, job.get('beat_name'))
     if mode and mode is not beat_murray_seo:
         return mode.variants(track, profile)
     template = profile.get('title_template')

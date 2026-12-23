@@ -1,0 +1,53 @@
+"""BLACKWIRE name bank: a repeated beat goes out under a new name.
+
+A beat the channel never uploaded keeps its BeatStars name. A repeat takes the first name of
+``docs/blackwire.nombres.txt`` that no job of the channel used; once the bank is spent, the least
+recently used one. The chosen name lives in ``job['beat_name']``, so retries keep it.
+"""
+import re
+from pathlib import Path
+
+from core.beat_names import clean_name
+from core.beat_rotation import previous_publication, publication_time
+
+BANK = Path(__file__).resolve().parent.parent / 'docs' / 'blackwire.nombres.txt'
+EXHAUSTED = 'name_bank_exhausted'
+_QUOTED = re.compile(r'“(.+)”')
+
+
+def load_bank(path=BANK):
+    lines = Path(path).read_text(encoding='utf-8-sig').splitlines()
+    names = list(dict.fromkeys(line.strip().upper() for line in lines if line.strip()))
+    if not names:
+        raise ValueError('name_bank_missing')
+    return names
+
+
+def _name_of(job):
+    """Name a job carries: the frozen one, or the one quoted in its saved title."""
+    if job.get('beat_name'):
+        return job['beat_name']
+    title = ((job.get('seo_snapshot') or {}).get('selected') or {}).get('title', '')
+    found = _QUOTED.search(title)
+    return found.group(1) if found else None
+
+
+def choose(state, job, track, bank=None):
+    """``(name, bank_exhausted)`` for a job that has no name yet."""
+    original = clean_name(track['title']).upper()
+    if previous_publication(state, job) is None:
+        return original, False
+    bank = load_bank() if bank is None else bank
+    last_use = {}
+    for row in state['jobs'].values():
+        # A cancelled job never published its name (lost uploads are cancelled too).
+        if row['id'] == job['id'] or row['channel'] != job['channel'] or row['status'] == 'cancelled':
+            continue
+        name = _name_of(row)
+        if name:
+            key = name.upper()
+            last_use[key] = max(publication_time(row), last_use.get(key, publication_time(row)))
+    free = [name for name in bank if name not in last_use and name != original]
+    if free:
+        return free[0], False
+    return min(bank, key=last_use.__getitem__), True
