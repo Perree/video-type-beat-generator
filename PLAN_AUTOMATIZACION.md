@@ -2632,3 +2632,12 @@ Además, `timeout-minutes: 15` en el paso "Dependencies" de `type-beats-daily`.
 - Prioridad: `kit_promo.prioritize` pone los 6 kits primero en la cola mientras la campaña esté vigente (rotan por el que hace más que no sale); sin cambiar horarios ni cancelar nada.
 - Prueba real local sin subir (ffmpeg + copia local de Dropbox): los 3 canales armaron el video (1080p, 110 s) y la descripción correcta; 7 links de Payhip verificados en el navegador. Free Demo es una variante de la misma página del producto (sin link aparte).
 - No se tocaron frecuencias ni Payhip.
+
+## BLACKWIRE (Travis Scott x Don Toliver), aprobado 2026-12-23
+Análisis, propuesta y criterios del test: `docs/blackwire.investigacion.md`. Una fase por chat.
+- [ ] Fase 1: 60-80 imágenes de Pinterest, hoja aprobada y en Dropbox.
+- [ ] Fase 2: ~30 clips de Pinterest (recorte 1232x1080), aprobados y en Dropbox.
+- [ ] Fase 3: `core/beat_blackwire_seo.py` + acento rojo con cable, con tests `unittest`.
+- [ ] Fase 4: ficha en pausa (`alternate`, cada 3 días, 08:00 AR), historial de los 26 publicados, OAuth, dry-run (necesita 1-3).
+- [ ] Fase 5: piloto, frenar lo que sube hoy y activar.
+- [ ] Fase 6: medir imagen vs. video a día 7 y 28.
