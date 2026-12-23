@@ -78,7 +78,7 @@ def empty_state():
     return {'version': 1, 'published': [], 'pending': None}
 
 
-def select(resources, history, key, *, salt=''):
+def select(resources, history, key, *, salt='', rest=0):
     """Never-used resources first, then fresh shuffled cycles; include additions dynamically."""
     if not resources:
         raise ValueError(f'empty catalog: {key}')
@@ -92,6 +92,8 @@ def select(resources, history, key, *, salt=''):
         if cycle == active: cycle.clear()
     pool = [row for row in resources if row['id'] not in ever]
     if not pool: pool = [row for row in resources if row['id'] not in cycle]
+    recent = {entry[key] for entry in history[-rest:]} if rest else set()
+    pool = [row for row in pool if row['id'] not in recent] or pool
     last = history[-1][key] if history else None
     if len(pool) > 1: pool = [row for row in pool if row['id'] != last]
     return min(pool, key=lambda row: hashlib.sha256(
@@ -99,7 +101,8 @@ def select(resources, history, key, *, salt=''):
 
 
 def plan(beats, backgrounds, history, day):
-    return {'day': day, 'beat': select(beats, history, 'beat_id', salt='beats'),
+    # Un beat descansa medio catálogo, también al empezar una vuelta nueva.
+    return {'day': day, 'beat': select(beats, history, 'beat_id', salt='beats', rest=len(beats)//2),
             'background': select(backgrounds, history, 'background_id', salt='backgrounds'),
             'phrase': select([{'id': str(i), 'text': p} for i,p in enumerate(PHRASES)],
                              history, 'phrase_id', salt='phrases'),

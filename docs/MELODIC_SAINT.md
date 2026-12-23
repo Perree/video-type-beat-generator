@@ -35,6 +35,10 @@ Tags rotate by publication date (`core/melodic_saint_tags.py`): three fixed tags
 
 In the title only one word changes by date: "Love" rotates through Love, Sad, Lost, Pain, Dark, Emo. Everything else keeps the approved format (user request, 2026-12-04).
 
+## Spacing between repeats (2026-12-23)
+
+A beat does not come back until half of the sellable catalog has gone out (12 publications with 24 beats), including across the end of a cycle. New beats still go first and every beat still appears once per cycle. Videos already scheduled were not changed.
+
 ## Titles when a beat repeats (2026-12-23)
 
 The first publication of a beat keeps its own name. When the same beat (same content hash or same name) is published again, the title takes a name from `core/melodic_saint_names.py` (335 original names) that the channel has never used and that is not the name of any current beat. The state entry keeps it in `title_name`; entries without that field are read as before. The description adds `🎧 Original beat name: <name>` under the purchase links so the buyer finds the Payhip product. Title format, mood word and tags are unchanged.

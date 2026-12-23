@@ -230,3 +230,16 @@ def test_live_repeat_stores_bank_name(fake):
     assert repeat['title_name'] in names.BANK and ms.script_name(repeat['title_name']) in result['title']
     assert f"Original beat name: {repeat['beat_name']}" in result['description']
     assert result['names_left']<len(names.BANK)
+
+
+def test_beat_rests_half_the_catalog_between_repeats():
+    beats=[{'id':f'b{i}','name':f'Beat {i}','bpm':100,'key':'C Major'} for i in range(24)]
+    other=[{'id':'bg'}];history=[]
+    for i in range(240):
+        history.append(ms.record(ms.plan(beats,other,history,str(i))))
+    used=[r['beat_id'] for r in history]
+    for start in range(0,240,24):assert len(set(used[start:start+24]))==24
+    last={}
+    for i,beat in enumerate(used):
+        assert beat not in last or i-last[beat]>12
+        last[beat]=i

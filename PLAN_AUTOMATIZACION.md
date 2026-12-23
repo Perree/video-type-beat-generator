@@ -2661,3 +2661,4 @@ Análisis y propuesta: `docs/luvflight.investigacion.md`; banco: `docs/luvflight
 ## Melodic Saint — catálogo completo y banco de nombres ✅ COMPLETADA (2026-12-23)
 - [x] Cargados en `payhip_links.json` September Ache, Nobody Calls Anymore, Last Call Again y Moonlit Voicemail (fichas públicas verificadas): 24 de 24 MP3 vendibles.
 - [x] Banco de 335 nombres (`core/melodic_saint_names.py`): la primera publicación usa el nombre del beat; las repeticiones, un nombre sin usar (`title_name` en el estado) y la descripción conserva el nombre original. Tests y dry-run del 27/12 verdes. No se tocó ningún video ya programado.
+- [x] Descanso entre repeticiones: un beat no vuelve hasta que salga medio catálogo (2026-12-23).
