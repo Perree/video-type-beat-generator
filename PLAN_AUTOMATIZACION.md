@@ -2658,7 +2658,7 @@ Análisis y propuesta: `docs/luvflight.investigacion.md`; banco: `docs/luvflight
 - [x] Fase 3 (2026-12-23): ficha `docs/luvflight.channel.json` en pausa (diario 20:00 AR, `image_focus_y: 0.35`) en la config y el
   registro; 30 subidos como `manual_upload`; OAuth verificado (secretos y `BEAT_CHANNELS`); dry-run `51414017458` verde. Ver `docs/LUVFLIGHT.md`.
   Para la Fase 4: sumar al historial lo subido a mano después del 22/12.
-- [ ] Fase 4: piloto y activación (diario, 20:00 AR).
+- [x] Fase 4 (2026-12-23): piloto aprobado y canal activo (diario, 20:00 AR); primer programado «really paid» 24/12 (`uV4DiI27Aew`), corrida `51416320482` y verificación `51417784476` en verde.
 
 ## Melodic Saint — catálogo completo y banco de nombres ✅ COMPLETADA (2026-12-23)
 - [x] Cargados en `payhip_links.json` September Ache, Nobody Calls Anymore, Last Call Again y Moonlit Voicemail (fichas públicas verificadas): 24 de 24 MP3 vendibles.

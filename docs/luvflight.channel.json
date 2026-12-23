@@ -1,7 +1,7 @@
 {
   "id": "luvflight",
   "actions_slug": "luvflight",
-  "active": false,
+  "active": true,
   "priority": 10,
   "youtube_channel_id": "UCd5m4tpxl9r0mfMz9LoQZeQ",
   "genres": [
