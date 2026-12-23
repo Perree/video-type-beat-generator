@@ -82,3 +82,11 @@ The pause above is over. Six new beats from `AI Beats - Pro` are live, daily at 
 Thumbnails (channel verified 2026-12-05): every upload sets the still frame, never the black intro (`core/melodic_saint_thumb.py`). If YouTube rejects it, the state entry keeps `thumbnail_ok: false` and later live runs retry without re-uploading.
 
 AI disclosure (2026-12-10): every upload from now on is sent with `containsSyntheticMedia` (YouTube declaration only; the description does not mention it). Videos uploaded before were not changed.
+
+## Promos rotativas
+
+`promos` en `config/melodic_saint.json`: desde `start`, cada publicación toma el siguiente paso de
+`cycle` (2x1 → nada → 50 % → nada → `WELCOME20` → nada) y lo pone debajo del link de compra.
+Los textos solo anuncian: la venta cruzada del 50 % y el cupón se manejan en Payhip (Marketing) y
+siguen activos todos los días; si se cambian o borran allá, hay que cambiar el texto acá.
+El 2x1 se entrega a mano. Nunca configurar un 100 % en Payhip: la descarga gratis también lo activa.

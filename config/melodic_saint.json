@@ -8,5 +8,14 @@
   "commercial_rights_confirmed": true,
   "metadata_approved": true,
   "payhip_links_path": "/Music Production Stuff/AI Beats - Testing/payhip_links.json",
+  "promos": {
+    "start": "2026-12-27",
+    "cycle": ["bogo", null, "half", null, "coupon", null],
+    "texts": {
+      "bogo": "🔥 BUY 1 GET 1 FREE: buy any lease (Basic, Standard or Unlimited), then send me your receipt details (order number or purchase email) + the 2nd beat you want (same license). Can't be combined with other offers.\n📩 Send it here: https://payhip.com/MelodicSaint/contact",
+      "half": "🔥 GET A 2ND BEAT 50% OFF: add this beat to your cart, then pick one of the discount offers that show up.",
+      "coupon": "🔥 20% OFF with code WELCOME20 at checkout."
+    }
+  },
   "description_template": "{purchase_line}\n\n⚠️ Free for non-profit use only. Please credit 'Melodic Saint' in the title. A license is required for commercial use.\n\n0:00 Intro\n0:09 Beat\n\n{bpm} BPM | {key}\n\nWarm guitars, emotional melodies and trap drums for late-night thoughts, lost love and honest lyrics.\n\nTags (ignore): {tags_line}\n\n{hashtags}"
 }
