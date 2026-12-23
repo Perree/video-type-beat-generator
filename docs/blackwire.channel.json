@@ -1,7 +1,7 @@
 {
   "id": "BLACKWIRE",
   "actions_slug": "blackwire",
-  "active": false,
+  "active": true,
   "priority": 10,
   "youtube_channel_id": "UCAplrp1Vak4kD1ta442KhVQ",
   "genres": [

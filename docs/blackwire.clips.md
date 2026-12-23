@@ -35,3 +35,12 @@ Número = posición en la hoja aprobada. Videos procesados a B/N con grano; orig
 | 28 | bw_ec109ff9dfa4.mp4 | https://v1.pinimg.com/videos/mc/hls/ec/10/9f/ec109ff9dfa4840fb24c5400b2cf43fa.m3u8 |
 | 29 | bw_fb27e39f9581.mp4 | https://v1.pinimg.com/videos/iht/hls/fb/27/e3/fb27e39f9581e6c5a6106989327fc965.m3u8 |
 | 30 | bw_fc5eb01cc0a0.mp4 | https://v1.pinimg.com/videos/iht/hls/fc/5e/b0/fc5eb01cc0a02083de9affd35dd9a459.m3u8 |
+
+## Cambios del 23/12/2026
+
+Lo que se usa es lo que está en `clips/` de Dropbox, no esta tabla: se descartaron 4 con texto
+(`clips_descartados/`) y el usuario borró otros.
+
+Clips sumados a partir de videos que pasó el usuario: `bw_7c20f82dc5c5.mp4` (figura con sombrero),
+`bw_ed22c811c8ab.mp4` (siluetas), `bw_9d5e0f2154a8.mp4` (autos) y `bw_e548303d35c0.mp4`
+(criaturas, recortado para sacar las palabras escritas).

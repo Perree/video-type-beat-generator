@@ -2644,7 +2644,7 @@ Análisis, propuesta y criterios del test: `docs/blackwire.investigacion.md`. Un
   previa: no se inventa ruta). AFTERMATH, OBLIVION, BLACKOUT y NIGHTMARE no están en el canal: salen primero, con su nombre.
   Código: `manual_upload` permite repetir sin imagen previa; `alternate` funciona con calendario cada N días. Tests `test_beat*` 644 OK
   (4 salteadas); dry-run `51393184445` verde (5 planificados, 1 elegible). Para la Fase 5: el usuario deja de subir a mano.
-- [ ] Fase 5: piloto, frenar lo que sube hoy y activar.
+- [x] Fase 5 (2026-12-23): pilotos aprobados, canal activo y subida manual cortada. Cortes de 1,5-2 s (`spread_clips`) y foto con `image_focus_y`. Primer video 24/12 08:00 AR; ver `docs/BLACKWIRE.md`.
 - [ ] Fase 6: medir imagen vs. video a día 7 y 28.
 
 BLACKWIRE, cambio del 2026-12-23: los 30 beats ya se subieron a mano. El canal los repite con un nombre
