@@ -2667,6 +2667,6 @@ Análisis y propuesta: `docs/luvflight.investigacion.md`; banco: `docs/luvflight
 
 ## Alabama (@DIRTBOY-i6x) — canal automático de los 12 beats (aprobado 2026-12-23; en pausa)
 Investigación: `docs/research/alabama-competencia.md`. Pipeline aparte, sobre la base de Melodic Saint; una fase por chat.
-- [x] Fase 1 (2026-12-23): `core/alabama*.py`, `config/alabama.json`, workflow diario + watchdog, tests `unittest`, OAuth del canal y dry-run
+- [x] Fase 1 (2026-12-23): `core/alabama*.py`, `config/alabama.json`, workflow diario, tests `unittest`, OAuth del canal y dry-run
   verificado. Canal en pausa: no se publica nada sin OK del usuario. Audio copiado tal cual; imagen vertical centrada sobre negro, sin texto.
 - [ ] Fase 2: activar con el OK del usuario (pasos en `docs/ALABAMA.md`, incluye watchdog).
