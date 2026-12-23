@@ -2636,7 +2636,7 @@ Además, `timeout-minutes: 15` en el paso "Dependencies" de `type-beats-daily`.
 ## BLACKWIRE (Travis Scott x Don Toliver), aprobado 2026-12-23
 Análisis, propuesta y criterios del test: `docs/blackwire.investigacion.md`. Una fase por chat.
 - [x] Fase 1: 60-80 imágenes de Pinterest, hoja aprobada y en Dropbox (2026-12-23: 77, estilo VOID / Room X).
-- [ ] Fase 2: ~30 clips de Pinterest (recorte 1232x1080), aprobados y en Dropbox.
+- [x] Fase 2: ~30 clips de Pinterest (recorte 1232x1080), aprobados y en Dropbox (2026-12-23: 30 en B/N con grano, mezcla planos de película + rayos, fuego y mar; fuentes en `docs/blackwire.clips.md`).
 - [ ] Fase 3: `core/beat_blackwire_seo.py` + acento rojo con cable, con tests `unittest`.
 - [ ] Fase 4: ficha en pausa (`alternate`, cada 3 días, 08:00 AR), historial de los 26 publicados, OAuth, dry-run (necesita 1-3).
 - [ ] Fase 5: piloto, frenar lo que sube hoy y activar.
