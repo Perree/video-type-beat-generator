@@ -28,6 +28,7 @@ WATCHES = (
           {'dry_run': 'false', 'private_pilot': 'false', 'date': '', 'ahead': '3'}),
     # Revisa a diario aunque publique cada 3 días; repetir una corrida no duplica la subida.
     Watch('melodic-saint-daily', 34, ('schedule',), {'mode': 'live', 'date': ''}),
+    Watch('alabama-daily', 34, ('schedule',), {'mode': 'live', 'date': ''}),
 )
 
 REMIND_HOURS = 12      # no repetir el mismo aviso antes de esto

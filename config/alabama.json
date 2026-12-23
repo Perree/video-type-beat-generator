@@ -4,7 +4,7 @@
   "publish_hour_ar": 18,
   "publish_every_days": 2,
   "schedule_anchor": "2026-12-24",
-  "public_enabled": false,
+  "public_enabled": true,
   "commercial_rights_confirmed": true,
   "metadata_approved": true,
   "products": {

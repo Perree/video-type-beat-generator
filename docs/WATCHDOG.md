@@ -11,6 +11,7 @@
 | `wyrescapes-daily` | 30 h | sí |
 | `ambrnoir-daily` | 30 h | sí |
 | `melodic-saint-daily` | 34 h | sí |
+| `alabama-daily` | 34 h | sí |
 
 Corrida real: por horario (en WyreScapes y ambrnoir, también el respaldo `workflow_run`) o manual marcada `[live]`
 en su nombre. Simulaciones, pilotos, verificaciones y corridas de un solo canal no cuentan. Beats y Loops
