@@ -37,6 +37,14 @@ Canal: `UCAplrp1Vak4kD1ta442KhVQ`. Referencias: `@prodbyRoomX`, `@voidxstation`.
 - **Test 2**: tapa con mirada vs. sin mirada.
 - **Metadata**: mismo título; completar el campo de tags; sumar `#TravisScott #DonToliver #TypeBeat`.
 
+## Cambios del 23/12/2026 (mandan sobre lo de arriba)
+
+- **Imágenes como las de Room X y VOID**: personajes de cine y cómic (Batman, Joker, John Wick y
+  similares), criaturas y ojos en primer plano; B/N, grano y fondo oscuro. Se descarta la estética de
+  figuras anónimas. El acento rojo con cable se vuelve a consultar en la fase 3.
+- **Una fase por vez.** No se corren en paralelo.
+- Pinterest se usa desde el Chrome del usuario.
+
 ## Riesgos
 
 - Pinterest no otorga licencia; los clips de películas o videoclips pueden traer reclamos.
