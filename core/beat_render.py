@@ -75,7 +75,8 @@ def compose(image, title, frame, thumbnail, plain=False, fit='cover', focus_y=.5
 
     fit='cover' recorta la imagen para llenar 16:9; 'contain' la deja entera, centrada y
     con barras negras (fotos verticales). 'fixed_bars' recorta al centro a
-    1232x1080, con franjas negras constantes de 344 px por lado.
+    1232x1080, con franjas negras constantes de 344 px por lado. 'square' recorta a
+    1080x1080 centrado, con franjas de 420 px (luvflight).
     """
     from PIL import Image, ImageOps, ImageDraw, ImageFont
     if not isinstance(title, str) or not title.strip() or len(title) > 500:
@@ -89,9 +90,11 @@ def compose(image, title, frame, thumbnail, plain=False, fit='cover', focus_y=.5
                     raise BeatError('image_rejected')
                 source.load()
                 upright = ImageOps.exif_transpose(source).convert('RGB')
-                if fit == 'fixed_bars':
+                if fit in ('fixed_bars', 'square'):
+                    width = 1232 if fit == 'fixed_bars' else 1080
                     picture = Image.new('RGB', (1920, 1080), 'black')
-                    picture.paste(ImageOps.fit(upright, (1232, 1080), centering=(.5, focus_y)), (344, 0))
+                    picture.paste(ImageOps.fit(upright, (width, 1080), centering=(.5, focus_y)),
+                                  ((1920 - width) // 2, 0))
                 else:
                     picture = (ImageOps.pad(upright, (1920, 1080), color=(0, 0, 0)) if fit == 'contain'
                                else ImageOps.fit(upright, (1920, 1080)))

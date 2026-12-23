@@ -53,7 +53,7 @@ def options(channel):
     # spread_clips: cortes cortos repartidos entre todos los clips, sin bucle (BLACKWIRE).
     if type(result.get('spread_clips', False)) is not bool:
         raise ValueError('invalid_spread_clips')
-    # image_focus_y: qué altura de la foto conserva fixed_bars (0 arriba, .5 centro).
+    # image_focus_y: qué altura de la foto conservan fixed_bars y square (0 arriba, .5 centro).
     focus = result.get('image_focus_y', .5)
     if type(focus) not in (int, float) or not 0 <= focus <= 1:
         raise ValueError('invalid_image_focus')
@@ -61,8 +61,8 @@ def options(channel):
     # (canales sin verificación por teléfono, donde thumbnails.set falla siempre).
     if type(result.get('custom_thumbnail', True)) is not bool:
         raise ValueError('invalid_custom_thumbnail')
-    # fixed_bars recorta al mismo rectángulo central en todas las fotos.
-    if result.get('image_fit', 'cover') not in ('cover', 'contain', 'fixed_bars'):
+    # fixed_bars y square recortan al mismo rectángulo central en todas las fotos.
+    if result.get('image_fit', 'cover') not in ('cover', 'contain', 'fixed_bars', 'square'):
         raise ValueError('invalid_image_fit')
     if (result['mode'] not in ('image', 'video', 'alternate')
             or result['video_source'] not in ('local', 'dropbox')
