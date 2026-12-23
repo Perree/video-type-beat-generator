@@ -53,7 +53,8 @@ def publication_visual(state, previous):
         visual = next((row for genres in state.get('image_rotation', {}).values()
                        for rows in genres.values() for row in rows
                        if row['job_id'] == previous['id']), None)
-    if visual is None:
+    # Videos uploaded by hand have no known image: ``None`` means there is nothing to compare.
+    if visual is None and previous.get('manual_upload') is not True:
         raise ValueError('previous_image_unknown')
     return visual
 
@@ -63,6 +64,8 @@ def changed_image(catalog, state, job):
     if previous is None:
         return catalog
     visual = publication_visual(state, previous)
+    if visual is None:
+        return catalog
     rows = [row for row in catalog if row['path'].casefold() != visual['path'].casefold()]
     if not rows:
         raise ValueError('repeat_image_exhausted')
@@ -86,12 +89,13 @@ def check_repeat(state, job, at):
     if previous is not None:
         current = state['jobs'][job['id']]
         visual = publication_visual(state, previous)
-        if (not current.get('visual_snapshot')
-                or current['visual_snapshot']['path'].casefold() == visual['path'].casefold()):
-            raise ValueError('repeat_image_unchanged')
-        if (visual.get('sha256') and
-                current['visual_snapshot'].get('sha256') == visual['sha256']):
-            raise ValueError('repeat_image_unchanged')
+        if visual is not None:
+            if (not current.get('visual_snapshot')
+                    or current['visual_snapshot']['path'].casefold() == visual['path'].casefold()):
+                raise ValueError('repeat_image_unchanged')
+            if (visual.get('sha256') and
+                    current['visual_snapshot'].get('sha256') == visual['sha256']):
+                raise ValueError('repeat_image_unchanged')
         # BLACKWIRE repeats hand uploads (no snapshot) under a name from its bank.
         if not previous.get('seo_snapshot') and current.get('beat_name') and current.get('seo_snapshot'):
             return

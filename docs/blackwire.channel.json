@@ -1,0 +1,76 @@
+{
+  "id": "BLACKWIRE",
+  "actions_slug": "blackwire",
+  "active": false,
+  "priority": 10,
+  "youtube_channel_id": "UCAplrp1Vak4kD1ta442KhVQ",
+  "genres": [
+    "trap"
+  ],
+  "dropbox_images": {
+    "trap": "/Soft Projects/Type Beat Generator/contenido/canales/blackwire/fondos"
+  },
+  "images_folder": "",
+  "tags": [],
+  "selection_tags": [
+    "don toliver",
+    "don toliver beat",
+    "don toliver type beat",
+    "type beat don toliver",
+    "travis scott",
+    "travis scott beat",
+    "travis scott type beat",
+    "type beat travis scott"
+  ],
+  "slots": [],
+  "interval_schedule": {
+    "days": 3,
+    "anchor": "2026-12-24T08:00:00-03:00"
+  },
+  "repeat_rest_days": 14,
+  "upload_spread": {
+    "min_days": 2,
+    "max_days": 4
+  },
+  "visual": {
+    "mode": "alternate",
+    "image_fit": "fixed_bars",
+    "video_fit": "fixed_bars",
+    "plain_image": true,
+    "custom_thumbnail": true,
+    "thumbnail_source": "auto",
+    "video_source": "dropbox",
+    "videos_folder": "/Soft Projects/Type Beat Generator/contenido/canales/blackwire/clips",
+    "clip_min_seconds": 3,
+    "clip_max_seconds": 6
+  },
+  "seo": {
+    "title_mode": "blackwire_v1",
+    "title_template": "[FREE] Travis Scott x Don Toliver Type Beat - “{name}”",
+    "description": "PURCHASE THIS BEAT 💰: {url}\n\n{music}\n\n📲 FOLLOW ME:\nInstagram → @matwyreoff\n\n\nIf you were looking for a don toliver x travis scott type beat with dark synths and hard drums, this one is for you.\n\nDisclaimer: This beat is free for non-profit use only. To publish a song on streaming platforms, you must purchase a lease or the exclusive rights to this beat.\n\n\n#TravisScott #DonToliver #TypeBeat\n\n\nTAGS\n\ntravis scott type beat,free travis scott type beat,utopia type beat,free utopia type beat,mike dean travis scott,mike dean don toliver type beat,mike dean travis scott outro type beat,fein type beat,free fein type beat,free no tags travis scott type beat,travis scott x playboi carti type beat,free travis scott playboi carti type beat,free no tags travis scott type beat feat playboi carti,old travis scott type beat,utopia free type beat,travis scott jack boys type beat,jackboys type beat,free jackboys type beat,synth travis scott type beat,free no tags playboi carti fein type beat,free carti beats,2025 travis scott type beat,don toliver x travis scott type beat,mike dean x travis scott type beat,utopia type beat no tags,type beats 2025,playboi carti x travis scott type beat,carti travis type beat,unique travis type beat,rodeo travis type beat,utopia travis scott beats,free no tags utopia type beat,no tag beats,no tag travis type beat,playboi carti hard beat,experimental travis scott type beat,experimental don toliver type beat,type beat,don toliver type beat,travis scott x don toliver type beat,type beat don toliver,travis scott type beat free,don toliver type beat free,travis scott don toliver type beat,free don toliver type beat,free type beat,don toliver type beats,type beat travis scott,free don toliver x travis scott type beat,don toliver type beat 2026,free travis scott x don toliver type beat,travis scott type beat free for profit,travis scott type beat 2025,don toliver type beat free for profit,travis scott type beat 2024,travis scott type beat hard,travis scott type beat 2026,free for profit travis scott type beat,type beat 2026,free for profit type beat,travis scott type beat for profit,travis scott x don toliver type beat 2025,free travis scott type beat 2024,don toliver type beat for profit use,trap type beat,melodic type beat,don toliver type beat melodic,free travis scott type beat 2025,travis scott,don toliver,don toliver type beat hard,type beat jackboys 2",
+    "tags": [
+      "don toliver type beat",
+      "travis scott type beat",
+      "travis scott x don toliver type beat",
+      "don toliver x travis scott type beat",
+      "type beat",
+      "free travis scott type beat",
+      "free don toliver type beat",
+      "travis scott don toliver type beat",
+      "don toliver type beat 2026",
+      "travis scott type beat 2026",
+      "utopia type beat",
+      "jackboys type beat",
+      "mike dean type beat",
+      "fein type beat",
+      "dark type beat",
+      "melodic type beat",
+      "trap type beat",
+      "free type beat",
+      "travis scott",
+      "don toliver",
+      "type beat 2026",
+      "blackwire"
+    ]
+  }
+}

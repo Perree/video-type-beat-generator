@@ -11,7 +11,8 @@ from core.beat_seo import build_snapshot
 def compare(cloud, channel, service):
     state, _ = cloud.read('state')
     jobs = [j for j in state['jobs'].values()
-            if j.get('channel') == channel['id'] and j.get('youtube_id')]
+            if j.get('channel') == channel['id'] and j.get('youtube_id')
+            and 'seo_snapshot' in j]  # hand uploads carry none
     records = []
     for start in range(0, len(jobs), 50):
         batch = jobs[start:start + 50]
