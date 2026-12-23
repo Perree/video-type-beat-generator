@@ -2665,8 +2665,8 @@ Análisis y propuesta: `docs/luvflight.investigacion.md`; banco: `docs/luvflight
 - [x] Banco de 335 nombres (`core/melodic_saint_names.py`): la primera publicación usa el nombre del beat; las repeticiones, un nombre sin usar (`title_name` en el estado) y la descripción conserva el nombre original. Tests y dry-run del 27/12 verdes. No se tocó ningún video ya programado.
 - [x] Descanso entre repeticiones: un beat no vuelve hasta que salga medio catálogo (2026-12-23).
 
-## Alabama (@DIRTBOY-i6x) — canal automático de los 12 beats (aprobado 2026-12-23; en pausa)
+## Alabama (@DIRTBOY-i6x) — canal automático de los 12 beats ✅ COMPLETADA (2026-12-23)
 Investigación: `docs/research/alabama-competencia.md`. Pipeline aparte, sobre la base de Melodic Saint; una fase por chat.
 - [x] Fase 1 (2026-12-23): `core/alabama*.py`, `config/alabama.json`, workflow diario, tests `unittest`, OAuth del canal y dry-run
   verificado. Canal en pausa: no se publica nada sin OK del usuario. Audio copiado tal cual; imagen vertical centrada sobre negro, sin texto.
-- [ ] Fase 2: activar con el OK del usuario (pasos en `docs/ALABAMA.md`, incluye watchdog).
+- [x] Fase 2 (2026-12-23): canal activo y en el watchdog; programados 24/12 y 26/12 18:00 AR.
