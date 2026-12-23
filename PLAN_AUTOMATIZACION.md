@@ -2641,3 +2641,6 @@ Análisis, propuesta y criterios del test: `docs/blackwire.investigacion.md`. Un
 - [ ] Fase 4: ficha en pausa (`alternate`, cada 3 días, 08:00 AR), historial de los 26 publicados, OAuth, dry-run (necesita 1-3).
 - [ ] Fase 5: piloto, frenar lo que sube hoy y activar.
 - [ ] Fase 6: medir imagen vs. video a día 7 y 28.
+
+BLACKWIRE, cambio del 2026-12-23: los 30 beats ya se subieron a mano. El canal los repite con un nombre
+nuevo de `docs/blackwire.nombres.txt` (sin repetir nombre), imagen nueva y el link de BeatStars del mismo beat.
