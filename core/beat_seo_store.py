@@ -4,7 +4,10 @@ from core.beat_seo import build_snapshot, validate_snapshot
 from core.beat_video import reserved_job
 from core.beat_seo_report import validate_report, moment, fields
 from core.beat_rotation import previous_publication
-from core import beat_blackwire_names, beat_blackwire_seo
+from core import beat_blackwire_names, beat_blackwire_seo, beat_luvflight_seo
+
+# Title modes that rename repeated beats, with the bank each one draws from.
+NAME_BANKS = {beat_blackwire_seo.MODE: {}, beat_luvflight_seo.MODE: beat_blackwire_names.LUVFLIGHT}
 
 
 def _cache_date(row, channel, now):
@@ -20,7 +23,8 @@ def prepare_seo(cloud, job_id, track, channel, now, *, report_loader=None, dry_r
     state, _ = cloud.read('state')
     _, job = reserved_job(state, job_id, track, channel)
     publication = previous_publication(state, job)
-    renames = channel.get('seo', {}).get('title_mode') == beat_blackwire_seo.MODE
+    bank = NAME_BANKS.get(channel.get('seo', {}).get('title_mode'))
+    renames = bank is not None
     # Hand uploads have no snapshot; a new name from the bank already makes the title differ.
     if publication is not None and not publication.get('seo_snapshot') and not renames:
         raise ValueError('previous_seo_unknown')
@@ -33,7 +37,7 @@ def prepare_seo(cloud, job_id, track, channel, now, *, report_loader=None, dry_r
         return snapshot
     name = exhausted = None
     if renames and not job.get('beat_name'):
-        name, exhausted = beat_blackwire_names.choose(state, job, track)
+        name, exhausted = beat_blackwire_names.choose(state, job, track, **bank)
     named = dict(job, beat_name=name) if name else job
     if exhausted and on_warning is not None:
         on_warning(beat_blackwire_names.EXHAUSTED)
@@ -64,7 +68,7 @@ def prepare_seo(cloud, job_id, track, channel, now, *, report_loader=None, dry_r
             raise ValueError('seo_reservation_changed')
         if name:
             # Another job may have taken the name since it was read.
-            if beat_blackwire_names.choose(document, current, track)[0] != name:
+            if beat_blackwire_names.choose(document, current, track, **bank)[0] != name:
                 raise ValueError('seo_history_changed')
             document['jobs'][job_id]['beat_name'] = name
         document['jobs'][job_id]['seo_snapshot'] = deepcopy(snapshot)

@@ -2653,6 +2653,7 @@ nuevo de `docs/blackwire.nombres.txt` (sin repetir nombre), imagen nueva y el li
 ## luvflight (young nudy x lucki), aprobado 2026-12-23
 Análisis y propuesta: `docs/luvflight.investigacion.md`; banco: `docs/luvflight.nombres.txt`. Una fase por chat, de a una.
 - [x] Fase 1 (2026-12-23): 60 fotos en Dropbox (`contenido/canales/luvflight/fondos`), aprobadas por el usuario: 30 suyas y 30 parecidas. Estética: cuerpo entero con el auto visible, estacionamientos y estaciones de servicio de noche.
-- [ ] Fase 2: `core/beat_luvflight_seo.py`, banco de nombres compartido con Blackwire y encuadre cuadrado, con tests (esperar a que cierre la fase 4 de Blackwire).
+- [x] Fase 2 (2026-12-23): `core/beat_luvflight_seo.py` (modo `luvflight_v1`, `channel_seo()` para la ficha), banco de nombres compartido (`core/beat_blackwire_names.py`, `LUVFLIGHT`) y `image_fit: "square"`, con tests `unittest`.
+  Para la Fase 3: la ficha usa `image_fit: "square"` + `plain_image: true` y define `repeat_rest_days` (por defecto 180; la vuelta es de 30 días); cada beat ya subido va al historial como job `uploaded` con `beat_name` (nombre original en minúsculas). Mirar el recorte cuadrado con fotos reales en el dry-run (`image_focus_y` sube o baja el encuadre).
 - [ ] Fase 3: ficha en pausa, historial de los 30 subidos, OAuth y dry-run.
 - [ ] Fase 4: piloto y activación (diario, 20:00 AR).
