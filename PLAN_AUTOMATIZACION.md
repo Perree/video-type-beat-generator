@@ -2639,9 +2639,20 @@ Análisis, propuesta y criterios del test: `docs/blackwire.investigacion.md`. Un
 - [x] Fase 2: ~30 clips de Pinterest (recorte 1232x1080), aprobados y en Dropbox (2026-12-23: 30 en B/N con grano, mezcla planos de película + rayos, fuego y mar; fuentes en `docs/blackwire.clips.md`).
 - [x] Fase 3 (2026-12-23): `core/beat_blackwire_seo.py` (modo `blackwire_v1`, `channel_seo()` para la ficha) y `core/beat_blackwire_names.py` (banco de nombres congelado en `job['beat_name']`), con tests `unittest`. Sin acento rojo ni cable (decisión del usuario).
   Para la Fase 4: cada beat ya subido a mano va al historial como job `uploaded` con `beat_name` (su nombre original en mayúsculas) y `visual_snapshot` (ruta de imagen de Dropbox; sin eso la repetición falla con `previous_image_unknown`), y la ficha define `repeat_rest_days` (por defecto son 180).
-- [ ] Fase 4: ficha en pausa (`alternate`, cada 3 días, 08:00 AR), historial de los 26 publicados, OAuth, dry-run (necesita 1-3).
+- [x] Fase 4 (2026-12-23): ficha `docs/blackwire.channel.json` en pausa (`alternate`, cada 3 días desde el 24/12 08:00 AR) en la config y el
+  registro; OAuth verificado (secretos y `BEAT_CHANNELS`); historial de los 26 publicados en el canal (`manual_upload`, sin imagen
+  previa: no se inventa ruta). AFTERMATH, OBLIVION, BLACKOUT y NIGHTMARE no están en el canal: salen primero, con su nombre.
+  Código: `manual_upload` permite repetir sin imagen previa; `alternate` funciona con calendario cada N días. Tests `test_beat*` 644 OK
+  (4 salteadas); dry-run `51393184445` verde (5 planificados, 1 elegible). Para la Fase 5: el usuario deja de subir a mano.
 - [ ] Fase 5: piloto, frenar lo que sube hoy y activar.
 - [ ] Fase 6: medir imagen vs. video a día 7 y 28.
 
 BLACKWIRE, cambio del 2026-12-23: los 30 beats ya se subieron a mano. El canal los repite con un nombre
 nuevo de `docs/blackwire.nombres.txt` (sin repetir nombre), imagen nueva y el link de BeatStars del mismo beat.
+
+## luvflight (young nudy x lucki), aprobado 2026-12-23
+Análisis y propuesta: `docs/luvflight.investigacion.md`; banco: `docs/luvflight.nombres.txt`. Una fase por chat, de a una.
+- [ ] Fase 1: ~90 fotos de Pinterest (mujeres adultas con autos de lujo, noche y flash), hoja aprobada y en Dropbox.
+- [ ] Fase 2: `core/beat_luvflight_seo.py`, banco de nombres compartido con Blackwire y encuadre cuadrado, con tests (esperar a que cierre la fase 4 de Blackwire).
+- [ ] Fase 3: ficha en pausa, historial de los 30 subidos, OAuth y dry-run.
+- [ ] Fase 4: piloto y activación (diario, 20:00 AR).
