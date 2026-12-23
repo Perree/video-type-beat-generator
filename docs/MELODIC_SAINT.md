@@ -35,6 +35,14 @@ Tags rotate by publication date (`core/melodic_saint_tags.py`): three fixed tags
 
 In the title only one word changes by date: "Love" rotates through Love, Sad, Lost, Pain, Dark, Emo. Everything else keeps the approved format (user request, 2026-12-04).
 
+## Titles when a beat repeats (2026-12-23)
+
+The first publication of a beat keeps its own name. When the same beat (same content hash or same name) is published again, the title takes a name from `core/melodic_saint_names.py` (335 original names) that the channel has never used and that is not the name of any current beat. The state entry keeps it in `title_name`; entries without that field are read as before. The description adds `🎧 Original beat name: <name>` under the purchase links so the buyer finds the Payhip product. Title format, mood word and tags are unchanged.
+
+The choice is deterministic. Every run prints `names_left`; when the bank runs out the channel does not stop, it reuses the bank name used longest ago, so add names before it reaches zero (about one per day once every beat has been published).
+
+Catalog on 2026-12-23: 24 of 24 MP3s sellable (September Ache, Nobody Calls Anymore, Last Call Again and Moonlit Voicemail added after checking their public pages).
+
 ## Cloud deployment
 
 `.github/workflows/melodic-saint-daily.yml` has a dry-run default for manual invocation, an optional private pilot, and a daily 07:17 Argentina check gated by repository variable `MELODIC_SAINT_ENABLED=true`. Publication is daily at 10:00 Argentina (changed from every three days on 2026-12-04), anchored to 2026-12-05, with a two-day scheduling buffer. Live mode requires all profile gates and the verified OAuth channel. The user approved the pilot/metadata and local publication flag on 2026-12-04; the workflow remains undeployed until Git and credentials are available.

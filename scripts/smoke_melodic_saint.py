@@ -217,3 +217,16 @@ def test_failed_thumbnail_is_retried_without_uploading_again(fake,monkeypatch):
     monkeypatch.setattr(thumbs,'repair',lambda *a,**k:True)
     again=run.run(fake,enabled,date(2026,12,5),mode='live',uploader=uploader,**opts())
     assert again['status']=='already' and fake.state['published'][0]['thumbnail_ok'] is True and len(uploads)==1
+
+
+def test_live_repeat_stores_bank_name(fake):
+    from core import melodic_saint_names as names
+    enabled=dict(PROFILE,public_enabled=True,commercial_rights_confirmed=True,metadata_approved=True)
+    def upload(*a,**kw):return {'youtube_id':'x','url':'https://youtu.be/x'}
+    for i in range(len(NAMES)+1):
+        result=run.run(fake,enabled,date(2026,12,5+i),mode='live',uploader=upload,**opts())
+    *first,repeat=fake.state['published']
+    assert all('title_name' not in r for r in first)
+    assert repeat['title_name'] in names.BANK and ms.script_name(repeat['title_name']) in result['title']
+    assert f"Original beat name: {repeat['beat_name']}" in result['description']
+    assert result['names_left']<len(names.BANK)

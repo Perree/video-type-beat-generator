@@ -6,6 +6,7 @@ import tempfile
 from core import kit_cloud, youtube
 from core.beat_assets import DropboxAssets
 from core import melodic_saint as ms, melodic_saint_payhip as payhip, melodic_saint_thumb as thumbs
+from core import melodic_saint_names as names
 from core.melodic_saint_render import render
 
 ARGENTINA = timezone(timedelta(hours=-3))
@@ -82,6 +83,7 @@ def run(dbx, profile, day=None, *, mode='dry-run', output=None, tokens_dir=None,
     if state['pending'] and mode == 'live':
         raise RuntimeError('uncertain earlier upload: inspect YouTube Studio and reconcile state first')
     beats = ms.list_catalog(dbx, profile['beats_path'], beats=True)
+    beat_names = [b['name'] for b in beats]  # todos, aunque alguno no sea vendible
     beats = payhip.with_links(beats, dbx, required=mode == 'live',
                              path=profile.get('payhip_links_path', ms.PAYHIP_LINKS_PATH))
     if mode == 'live' and not beats:
@@ -89,10 +91,12 @@ def run(dbx, profile, day=None, *, mode='dry-run', output=None, tokens_dir=None,
     images = ms.list_catalog(dbx, profile['backgrounds_path'])
     job = ms.plan(beats,images,state['published'],day.isoformat())
     purchase_url = job['beat']['payhip_url']
-    meta = ms.metadata(job['beat'],profile,purchase_url,day.isoformat())
+    title_name = names.pick(job['beat'],state['published'],beat_names)
+    meta = ms.metadata(job['beat'],profile,purchase_url,day.isoformat(),title_name)
     rec = ms.record(job)
+    if title_name: rec['title_name'] = title_name
     result = dict(rec, title=meta['title'], description=meta['description'], background=job['background']['name_file'],
-                  phrase=job['phrase']['text'], sound=job['sound']['name'], beats_available=len(beats), backgrounds_available=len(images),purchase_url=purchase_url)
+                  phrase=job['phrase']['text'], sound=job['sound']['name'], beats_available=len(beats), names_left=len(names.unused(state['published']+[rec],beat_names)), backgrounds_available=len(images),purchase_url=purchase_url)
     with tempfile.TemporaryDirectory(prefix='melodic-saint-') as tmp:
         root = Path(tmp); beat=root/'beat.mp3'; image=root/'background.jpg'; video=root/'video.mp4'
         assets = assets_factory(dbx)

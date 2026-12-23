@@ -2657,3 +2657,7 @@ Análisis y propuesta: `docs/luvflight.investigacion.md`; banco: `docs/luvflight
   Para la Fase 3: la ficha usa `image_fit: "square"` + `plain_image: true` y define `repeat_rest_days` (por defecto 180; la vuelta es de 30 días); cada beat ya subido va al historial como job `uploaded` con `beat_name` (nombre original en minúsculas). Mirar el recorte cuadrado con fotos reales en el dry-run (`image_focus_y` sube o baja el encuadre).
 - [ ] Fase 3: ficha en pausa, historial de los 30 subidos, OAuth y dry-run.
 - [ ] Fase 4: piloto y activación (diario, 20:00 AR).
+
+## Melodic Saint — catálogo completo y banco de nombres ✅ COMPLETADA (2026-12-23)
+- [x] Cargados en `payhip_links.json` September Ache, Nobody Calls Anymore, Last Call Again y Moonlit Voicemail (fichas públicas verificadas): 24 de 24 MP3 vendibles.
+- [x] Banco de 335 nombres (`core/melodic_saint_names.py`): la primera publicación usa el nombre del beat; las repeticiones, un nombre sin usar (`title_name` en el estado) y la descripción conserva el nombre original. Tests y dry-run del 27/12 verdes. No se tocó ningún video ya programado.

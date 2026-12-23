@@ -139,10 +139,10 @@ def payhip_links(data):
     return result
 
 
-def metadata(beat, profile, purchase_url=None, day=None):
+def metadata(beat, profile, purchase_url=None, day=None, title_name=None):
     name = beat['name'].replace('<', '').replace('>', '')
     prefix = '[FREE] Juice WRLD x Guitar Type Beat - '
-    styled = script_name(name)
+    styled = script_name(title_name or name)
     mood = melodic_saint_tags.mood(day, profile.get('schedule_anchor', '1970-01-01'))
     suffixes = (f' | {mood} Melodic Trap Beat | Chill Rap Type Beat',
                 f' | {mood} Melodic Trap Beat | Chill Rap Beat',
@@ -152,6 +152,8 @@ def metadata(beat, profile, purchase_url=None, day=None):
     if title is None: raise ValueError('beat title exceeds YouTube limit')
     buy = (f'💰 Purchase This Beat: {purchase_url}\n⬇️ Free Demo Download: {purchase_url}'
            if purchase_url else 'Purchase link: pending (private preview only)')
+    if title_name:  # repetición: el comprador busca la ficha por el nombre original
+        buy += f'\n🎧 Original beat name: {name}'
     tags, hashtags = melodic_saint_tags.pick(day, profile.get('schedule_anchor', '1970-01-01'))
     description = profile['description_template'].format(
         name=name, bpm=beat['bpm'], key=beat['key'], purchase_line=buy,
