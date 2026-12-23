@@ -2655,7 +2655,9 @@ Análisis y propuesta: `docs/luvflight.investigacion.md`; banco: `docs/luvflight
 - [x] Fase 1 (2026-12-23): 60 fotos en Dropbox (`contenido/canales/luvflight/fondos`), aprobadas por el usuario: 30 suyas y 30 parecidas. Estética: cuerpo entero con el auto visible, estacionamientos y estaciones de servicio de noche.
 - [x] Fase 2 (2026-12-23): `core/beat_luvflight_seo.py` (modo `luvflight_v1`, `channel_seo()` para la ficha), banco de nombres compartido (`core/beat_blackwire_names.py`, `LUVFLIGHT`) y `image_fit: "square"`, con tests `unittest`.
   Para la Fase 3: la ficha usa `image_fit: "square"` + `plain_image: true` y define `repeat_rest_days` (por defecto 180; la vuelta es de 30 días); cada beat ya subido va al historial como job `uploaded` con `beat_name` (nombre original en minúsculas). Mirar el recorte cuadrado con fotos reales en el dry-run (`image_focus_y` sube o baja el encuadre).
-- [ ] Fase 3: ficha en pausa, historial de los 30 subidos, OAuth y dry-run.
+- [x] Fase 3 (2026-12-23): ficha `docs/luvflight.channel.json` en pausa (diario 20:00 AR, `image_focus_y: 0.35`) en la config y el
+  registro; 30 subidos como `manual_upload`; OAuth verificado (secretos y `BEAT_CHANNELS`); dry-run `51414017458` verde. Ver `docs/LUVFLIGHT.md`.
+  Para la Fase 4: sumar al historial lo subido a mano después del 22/12.
 - [ ] Fase 4: piloto y activación (diario, 20:00 AR).
 
 ## Melodic Saint — catálogo completo y banco de nombres ✅ COMPLETADA (2026-12-23)

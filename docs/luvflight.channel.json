@@ -1,0 +1,70 @@
+{
+  "id": "luvflight",
+  "actions_slug": "luvflight",
+  "active": false,
+  "priority": 10,
+  "youtube_channel_id": "UCd5m4tpxl9r0mfMz9LoQZeQ",
+  "genres": [
+    "trap"
+  ],
+  "dropbox_images": {
+    "trap": "/Soft Projects/Type Beat Generator/contenido/canales/luvflight/fondos"
+  },
+  "images_folder": "",
+  "tags": [],
+  "selection_tags": [
+    "young nudy",
+    "young nudy beat",
+    "young nudy type beat",
+    "type beat young nudy",
+    "lucki",
+    "lucki beat",
+    "lucki type beat",
+    "type beat lucki"
+  ],
+  "slots": [],
+  "interval_schedule": {
+    "days": 1,
+    "anchor": "2026-12-24T20:00:00-03:00"
+  },
+  "repeat_rest_days": 14,
+  "upload_spread": {
+    "min_days": 2,
+    "max_days": 4
+  },
+  "visual": {
+    "mode": "image",
+    "image_fit": "square",
+    "plain_image": true,
+    "custom_thumbnail": false,
+    "thumbnail_source": "auto",
+    "image_focus_y": 0.35
+  },
+  "seo": {
+    "title_mode": "luvflight_v1",
+    "title_template": "[FREE] young nudy x lucki type beat – {name}",
+    "description": "💎 purchase: {url}\n\n📌 free for non-profit use only – must credit (prod. matwyre)\n📌 for non-exclusive leased beats, the use of Content ID or any similar system is strictly prohibited\n\n{title}\n{music}\n\n🌐 website: https://beatstars.com/matwyre\n📸 instagram: @matwyreoff\n📩 email: contact@matwyre.com\nloop email: matwyreloops@gmail.com\n\n#youngnudytypebeat #luckitypebeat #freeyoungnudytypebeat\n\nyoung nudy type beat, lucki type beat, young nudy x lucki type beat, lucki x young nudy type beat, lucki type beat chill, lucki type beat free, young nudy type beat free, free lucki type beat, free young nudy type beat, young nudy type beat 2026, lucki type beat 2026, young nudy type beat 2027, pierre bourne type beat, dark pluggnb type beat, young nudy type beats, lucki type beats, nudy type beat, type beat, free type beat, luvflight",
+    "tags": [
+      "young nudy type beat",
+      "lucki type beat",
+      "young nudy x lucki type beat",
+      "lucki x young nudy type beat",
+      "lucki type beat chill",
+      "lucki type beat free",
+      "young nudy type beat free",
+      "free lucki type beat",
+      "free young nudy type beat",
+      "young nudy type beat 2026",
+      "lucki type beat 2026",
+      "young nudy type beat 2027",
+      "pierre bourne type beat",
+      "dark pluggnb type beat",
+      "young nudy type beats",
+      "lucki type beats",
+      "nudy type beat",
+      "type beat",
+      "free type beat",
+      "luvflight"
+    ]
+  }
+}
