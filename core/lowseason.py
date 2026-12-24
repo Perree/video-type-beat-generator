@@ -69,7 +69,6 @@ def metadata(job):
     blocks += [
         f'"{name}" (prod. lowseason): a warm Afro R&B x Dancehall instrumental with a relaxed '
         'pocket, made for smooth melodies and late-night lyrics.',
-        '🤖 The music in this video was created with AI.',
         '⚠️ Free demo for private evaluation only. A license is required to release it or use it '
         'commercially. Credit (prod. lowseason) in your title.',
         f'Tags (ignore): {", ".join(TAGS)}',
