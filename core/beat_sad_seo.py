@@ -21,13 +21,13 @@ def context(track):
     return style, artists, sad
 
 
-def variants(track, profile):
+def variants(track, profile, beat_name=None):
     style, artists, sad = context(track)
     template = profile['title_template'].replace('{style}', style)
     budget = 100 - len(template.replace('{name}', ''))
     if budget < 1:
         raise ValueError('seo_title_too_long')
-    name = clean_name(parse(track['title'])['name'])
+    name = beat_name or clean_name(parse(track['title'])['name'])
     title = template.replace('{name}', name[:budget].rstrip())
     keywords = [a.lower() + ' type beat' for a in artists]
     if sad:
