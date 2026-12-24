@@ -74,7 +74,8 @@ def test_cap_picks_subset_of_least_used():
     durations = {n: 300.0 for n in names}  # 200 min de música
     counts = {n: (0 if i >= 30 else 5) for i, n in enumerate(names)}
     state = {'last_order': [], 'counts': counts, 'videos': 5}
-    order = mixtape.plan_mixtape(names, durations, state, random.Random(1), max_seconds=7200)
+    order = mixtape.plan_mixtape(names, durations, state, random.Random(1), max_seconds=7200,
+                                 max_songs=None)
     assert len(order) == 24 and len(set(order)) == 24
     assert sum(durations[n] for n in order) <= 7200
     assert set(f't{i}.wav' for i in range(30, 40)) <= set(order)
@@ -85,11 +86,26 @@ def test_cap_rotation_covers_everything():
     durations = {n: 600.0 for n in names}  # 12 por video
     state = mixtape.empty_state()
     for seed in range(5):
-        order = mixtape.plan_mixtape(names, durations, state, random.Random(seed), 7200)
+        order = mixtape.plan_mixtape(names, durations, state, random.Random(seed), 7200,
+                                     max_songs=None)
         state = mixtape.record_use(state, order)
     counts = state['counts']
     assert set(counts) == set(names)
     assert max(counts.values()) - min(counts.values()) <= 1
+
+
+def test_more_songs_than_slots_take_turns():
+    names = [f'Track_{i:02d}{v}.wav' for i in range(1, 11) for v in ('', '_slowed')]
+    durations = {n: 250.0 for n in names}
+    state, previous = mixtape.empty_state(), None
+    for seed in range(50):
+        order = mixtape.plan_mixtape(names, durations, state, random.Random(seed))
+        songs = {n.replace('_slowed', '') for n in order}
+        assert len(order) == 16 and len(songs) == 8
+        if previous:
+            assert {n.replace('_slowed', '') for n in names} - previous <= songs
+        previous, state = songs, mixtape.record_use(state, order)
+    assert set(state['counts']) == set(names)
 
 
 def test_track_longer_than_cap_goes_alone():

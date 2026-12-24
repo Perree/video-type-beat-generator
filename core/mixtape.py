@@ -8,6 +8,8 @@ Reglas (decisión del usuario):
 - Orden al azar y distinto del orden del video anterior.
 - Las versiones ``*_slowed`` van en un segundo bloque, después de todos los originales,
   y nunca pegadas a su original.
+- Entran como mucho ``max_songs`` temas (original y ``_slowed`` juntos). Si hay más, se
+  turnan: los que quedaron fuera del video anterior entran seguro en el siguiente.
 - Duración = suma de los tracks. ``max_seconds`` (~2 h) es solo un tope: si la música
   lo supera, entra un subconjunto priorizando los tracks menos usados.
 
@@ -21,6 +23,7 @@ import random
 AUDIO_EXTS = ('.wav', '.mp3')
 SLOWED_SUFFIX = '_slowed'
 DEFAULT_MAX_SECONDS = 2 * 60 * 60
+DEFAULT_MAX_SONGS = 8
 DEFAULT_STATE_PATH = os.path.join('config', 'wyrescapes_state.json')
 _SHUFFLE_TRIES = 50
 
@@ -80,6 +83,16 @@ def _select(names, durations, counts, rng, max_seconds):
     return chosen or ranked[:1]  # un track más largo que el tope igual sale solo
 
 
+def _rotate_songs(names, previous, rng, max_songs):
+    """Hasta ``max_songs`` temas: primero los que no sonaron en el video anterior."""
+    songs = sorted({_song(n) for n in names})
+    if not max_songs or len(songs) <= max_songs:
+        return list(names)
+    last = {_song(n) for n in previous}
+    keep = set(sorted(songs, key=lambda s: (s in last, rng.random()))[:max_songs])
+    return [n for n in names if _song(n) in keep]
+
+
 def _shuffle_unlike(names, previous, rng):
     """Orden al azar distinto de ``previous`` (si hay más de un track)."""
     order = list(names)
@@ -113,7 +126,8 @@ def _order_blocks(names, previous, rng):
     return first + second
 
 
-def plan_mixtape(names, durations, state=None, rng=None, max_seconds=DEFAULT_MAX_SECONDS):
+def plan_mixtape(names, durations, state=None, rng=None, max_seconds=DEFAULT_MAX_SECONDS,
+                 max_songs=DEFAULT_MAX_SONGS):
     """Orden de tracks (nombres de archivo) para el próximo video.
 
     Args:
@@ -122,6 +136,7 @@ def plan_mixtape(names, durations, state=None, rng=None, max_seconds=DEFAULT_MAX
         state: estado de ``load_state`` (orden anterior y conteos).
         rng: ``random.Random`` (tests); por defecto uno nuevo.
         max_seconds: tope de duración del video.
+        max_songs: temas por video (``None`` = sin tope).
 
     Returns:
         Lista sin repetidos, distinta del orden anterior cuando hay más de un track.
@@ -131,8 +146,10 @@ def plan_mixtape(names, durations, state=None, rng=None, max_seconds=DEFAULT_MAX
     valid = sorted({n for n in names if (durations.get(n) or 0) > 0})
     if not valid:
         return []
+    previous = list(state.get('last_order') or [])
+    valid = _rotate_songs(valid, previous, rng, max_songs)
     chosen = _select(valid, durations, state.get('counts') or {}, rng, max_seconds)
-    return _order_blocks(chosen, list(state.get('last_order') or []), rng)
+    return _order_blocks(chosen, previous, rng)
 
 
 def record_use(state, order):
