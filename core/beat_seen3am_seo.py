@@ -1,8 +1,8 @@
 """Seen 3AM (plugg / pluggnb / new jazz / west coast) metadata.
 
-One fixed title like the channel's competitors, `(FREE) plugg x suei type beat {year} - "{name}"`,
-with the beat name in lower case and the newest year valid on the publication day (Buenos Aires).
-Repeated beats keep that same title.
+One fixed title like the channel's competitors, `(FREE) plugg x suei type beat - "{name}"`,
+with the name in lower case. A repeated beat takes a new name from `docs/seen3am.nombres.txt`
+(see `beat_blackwire_names`). Tags keep the newest year valid on the publication day.
 The description credits seen3am plus the collaborators listed on the BeatStars page.
 """
 import re
@@ -15,7 +15,7 @@ from core.beat_year import years_for
 
 MODE = 'seen3am_v1'
 TOKENS = ('{year}', '{title}', '{music}', '{producers}')
-REQUIRED = ('{year}',)
+REQUIRED = ()
 EXTRA_FIELDS = ()
 PRODUCER = 'seen3am'
 YEAR_TAGS = ('plugg x suei type beat {year}', 'plugg type beat {year}', 'type beat {year}')
@@ -34,7 +34,7 @@ _YEAR = re.compile(r'\b20\d{2}\b')
 
 
 def validate(profile):
-    """Nothing beyond the shared checks: a single title template that contains {year}."""
+    """Nothing beyond the shared checks: a single title template."""
 
 
 def plan(profile, slot):
@@ -42,12 +42,12 @@ def plan(profile, slot):
     return {'year': str(max(years_for(day))), 'publication_day': day.isoformat()}
 
 
-def _title(track, template, year):
+def _title(track, template, year, name=None):
     template = template.replace('{year}', year)
     budget = TITLE_LIMIT - len(template.replace('{name}', ''))
     if budget < 1:
         raise ValueError('seo_title_too_long')
-    return template.replace('{name}', clean_name(track['title']).lower()[:budget].rstrip())
+    return template.replace('{name}', (name or clean_name(track['title'])).lower()[:budget].rstrip())
 
 
 def _tags(profile, year):
@@ -64,11 +64,11 @@ def _tags(profile, year):
     return bounded
 
 
-def variants(track, profile, slot):
-    """Same fixed title every time; only the tag order changes."""
+def variants(track, profile, slot, name=None):
+    """Same title format every time; only the tag order changes."""
     year = plan(profile, slot)['year']
     tags = _tags(profile, year)
-    title = _title(track, profile['title_template'], year)
+    title = _title(track, profile['title_template'], year, name)
     return [{'title': title, 'tags': tags[i:] + tags[:i]} for i in range(max(1, len(tags)))]
 
 

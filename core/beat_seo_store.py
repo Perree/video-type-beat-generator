@@ -4,10 +4,11 @@ from core.beat_seo import build_snapshot, validate_snapshot
 from core.beat_video import reserved_job
 from core.beat_seo_report import validate_report, moment, fields
 from core.beat_rotation import previous_publication
-from core import beat_blackwire_names, beat_blackwire_seo, beat_luvflight_seo
+from core import beat_blackwire_names, beat_blackwire_seo, beat_luvflight_seo, beat_seen3am_seo
 
 # Title modes that rename repeated beats, with the bank each one draws from.
-NAME_BANKS = {beat_blackwire_seo.MODE: {}, beat_luvflight_seo.MODE: beat_blackwire_names.LUVFLIGHT}
+NAME_BANKS = {beat_blackwire_seo.MODE: {}, beat_luvflight_seo.MODE: beat_blackwire_names.LUVFLIGHT,
+              beat_seen3am_seo.MODE: beat_blackwire_names.SEEN3AM}
 
 
 def _cache_date(row, channel, now):

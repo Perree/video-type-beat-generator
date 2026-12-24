@@ -4,7 +4,7 @@ from copy import deepcopy
 from pathlib import Path
 from unittest.mock import patch
 
-from core import beat_seen3am_seo, beat_seo
+from core import beat_blackwire_names, beat_seen3am_seo, beat_seo, beat_seo_store
 from core.beat_schema import migrate
 from core.beat_selection import eligible_tracks
 from core.beat_settings import simulate
@@ -43,11 +43,11 @@ class Seen3amTests(unittest.TestCase):
         self.assertEqual([t['id'] for t in eligible_tracks(self.channel, tracks)],
                          ['TK0', 'TK1', 'TK2', 'TK3', 'TK4'])
 
-    def test_title_year_follows_publication_day(self):
+    def test_tag_year_follows_publication_day(self):
         for slot, year in ((NOV, '2027'), (JAN, '2027'), ('2027-11-02T13:00:00+00:00', '2028'),
                            ('2027-03-01T13:00:00+00:00', '2027')):
             option = beat_seen3am_seo.variants(self.track, self.channel['seo'], slot)[0]
-            self.assertEqual(option['title'], f'(FREE) plugg x suei type beat {year} - "hall of fame"')
+            self.assertEqual(option['title'], '(FREE) plugg x suei type beat - "hall of fame"')
             self.assertIn(f'plugg x suei type beat {year}', option['tags'])
             tags = option['tags']
             self.assertLessEqual(sum(len(t) + (2 if ' ' in t else 0) + 1 for t in tags), 450)
@@ -75,7 +75,23 @@ class Seen3amTests(unittest.TestCase):
         snapshot, _ = beat_seo.build_snapshot(job, self.track, self.channel,
             '2026-12-14T18:00:00+00:00', previous_selected=original)
         beat_seo.validate_snapshot(snapshot, job)
-        self.assertEqual(snapshot['selected']['title'], '(FREE) plugg x suei type beat 2027 - "hall of fame"')
+        self.assertEqual(snapshot['selected']['title'], '(FREE) plugg x suei type beat - "hall of fame"')
+
+    def test_repeated_beat_takes_a_bank_name(self):
+        bank = beat_blackwire_names.load_bank(**beat_seo_store.NAME_BANKS[beat_seen3am_seo.MODE])
+        self.assertEqual((len(bank), len(set(bank))), (200, 200))
+        job = dict(self.job('2026-12-23T10:00:00-03:00', 2), repeat=True, beat_name=bank[0])
+        snapshot, _ = beat_seo.build_snapshot(job, self.track, self.channel, '2026-12-14T18:00:00+00:00')
+        beat_seo.validate_snapshot(snapshot, job)
+        self.assertEqual(snapshot['selected']['title'], f'(FREE) plugg x suei type beat - "{bank[0]}"')
+
+    def test_snapshot_saved_with_the_year_still_validates(self):
+        channel = deepcopy(self.channel)
+        channel['seo']['title_template'] = '(FREE) plugg x suei type beat {year} - "{name}"'
+        job = self.job(NOV)
+        snapshot, _ = beat_seo.build_snapshot(job, self.track, channel, '2026-11-20T18:00:00+00:00')
+        self.assertIn('type beat 2027 - ', snapshot['selected']['title'])
+        beat_seo.validate_snapshot(snapshot, job)
 
     def test_old_repeat_uploads_still_validate(self):
         job = dict(self.job('2026-12-13T10:00:00-03:00', 2), repeat=True)

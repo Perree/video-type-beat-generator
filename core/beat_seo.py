@@ -152,6 +152,8 @@ def track_input(track):
 
 def candidates(track, profile, scores, job):
     mode = _mode(profile)
+    if mode is beat_seen3am_seo and job.get('beat_name'):
+        return mode.variants(track, profile, job['slot'], job['beat_name'])
     if mode in SLOT_MODES:
         return mode.variants(track, profile, job['slot'])
     if mode in (beat_blackwire_seo, beat_luvflight_seo):

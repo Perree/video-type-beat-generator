@@ -2692,10 +2692,14 @@ Loops quedan fuera.
 
 Forma de trabajo: investigación **por canal** (dos canales del mismo nicho pueden tener otro ángulo, otras
 imágenes y otros títulos). Una fase por chat. Opus piensa, Sonnet ejecuta, Haiku lee.
+Regla del usuario: canal por canal, frenando en cada paso para mostrar; no se avanza sin su OK.
 
 - [ ] Fase 0 (Opus): diseño del banco de nombres para los 18 (hoy `NAME_BANKS` en `core/beat_seo_store.py` solo
-  cubre blackwire y luvflight), ranking de los canales por vistas y ventas, política actual de YouTube sobre
+  cubre blackwire y luvflight), orden de canales elegido por el usuario (sin ranking de vistas), política actual de YouTube sobre
   contenido repetitivo y checklist por canal.
 - [ ] Fase 1 (Sonnet): banco de nombres con tests `unittest`.
-- [ ] Fase 2 en adelante: un chat por canal, en el orden del ranking: investigación (estadísticas y competencia),
+- [ ] Fase 2 en adelante: un chat por canal, de a uno: revisar el canal en el navegador del usuario cuando lo pida, competencia (si no aparece, la pasa él), títulos propios del canal,
   banco de nombres, imágenes (hoja de contacto para aprobar), configuración, dry-run.
+
+seen3am (2026-12-24): banco de 200 nombres aprobado (`docs/seen3am.nombres.txt`) y 45 fondos nuevos subidos (96 en total).
+✅ COMPLETADA (2026-12-24): banco en el código (repeticiones) y título sin año, activados con OK del usuario.

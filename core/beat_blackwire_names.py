@@ -1,4 +1,4 @@
-"""Name bank (BLACKWIRE, luvflight): a repeated beat goes out under a new name.
+"""Name bank (BLACKWIRE, luvflight, Seen 3AM): a repeated beat goes out under a new name.
 
 A beat the channel never uploaded keeps its BeatStars name. A repeat takes the first name of
 the channel's bank (``docs/blackwire.nombres.txt`` by default) that no job of the channel used; once the bank is spent, the least
@@ -14,6 +14,7 @@ DOCS = Path(__file__).resolve().parent.parent / 'docs'
 BANK = DOCS / 'blackwire.nombres.txt'
 # luvflight writes its names in lowercase, not in capitals.
 LUVFLIGHT = {'path': DOCS / 'luvflight.nombres.txt', 'case': str.lower}
+SEEN3AM = {'path': DOCS / 'seen3am.nombres.txt', 'case': str.lower}
 EXHAUSTED = 'name_bank_exhausted'
 _QUOTED = re.compile(r'“(.+)”')
 
