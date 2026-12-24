@@ -6,12 +6,18 @@ STATE_PATH = dropbox_layout.DATA + '/lowseason.json'
 TOKEN_NAME = 'lowseason'
 HANDLE = '@lowseason-e3o'
 ARTISTS = ('Rema', 'Tyla', 'Omah Lay', 'Wizkid', 'Tems', 'Odeal')
-# Nombres para las repeticiones (distintos de los de Sundown Silk). Sin aprobar todavía.
+# Nombres copiados de los videos de travebeats que superan a sus suscriptores (pedido del usuario,
+# 2026-12-24). NAMES: primera vuelta, por beat, en el orden en que salen.
+NAMES = {
+    'Velvet Courtyard': 'Her Name', 'Amber Horizon': 'Abidjan', 'Candlelight Transit': 'Miraval',
+    'Palm Shade': 'Turn Around', 'Mango Season': 'No Pressure', 'Cocoa Nights': 'Safe Travels',
+    'Warm Shadows': 'Frankfurt', 'Slow Motion': 'Wagwan', 'Golden Coast': 'Will I Ever',
+    'Lagos Breeze': 'Room 213', 'Satin Balcony': 'Olivia', 'After the Sunset': "We Ain't Friends"}
 RESERVE = (
-    'Shoreline', 'Coconut Rum', 'High Tide', 'Sunburn', 'Dune', 'Lemonade', 'Passion Fruit',
-    'Night Swim', 'Sandbar', 'Bonfire', 'Guava', 'Heatwave', 'Blue Lagoon', 'Seashell',
-    'Sundress', 'Boardwalk', 'Papaya', 'Low Sun', 'Waistline', 'Island Time', 'Pineapple',
-    'After Party', 'Warm Sand', 'Sail Away')
+    'Too Far From Jeddah', '3AM in Accra', "What's Love", 'Luv', 'Cha Cha', 'Pile Up',
+    'Drop The Addy', 'Zoey', 'Gyal', 'London', 'Green & Purple', 'Maeva', 'Ankara', 'Sadio',
+    'For Me', 'Pleasure', 'No Choice', 'What She Wants', 'Part Of Me', 'Lisa', 'Cry In Gstaad',
+    'Nice', "It's Not Luck", 'Independent')
 TAGS = (
     'r&b dancehall type beat', 'dancehall type beat', 'afroswing type beat',
     'dancehall rnb type beat', 'afro r&b type beat', 'afro dancehall type beat',
@@ -34,7 +40,7 @@ def plan(profile, beats, loops, history, day):
     position = count + profile['start_at'] - 1
     beat = beats[position % len(beats)]
     if all(row['beat_name'] != beat['name'] for row in history):
-        name = beat['name']
+        name = NAMES.get(beat['name'], beat['name'])
     else:
         used = {row['title_name']: i for i, row in enumerate(history)}
         name = next((n for n in RESERVE if n not in used), None) or min(

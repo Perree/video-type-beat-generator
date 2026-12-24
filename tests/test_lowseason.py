@@ -2,7 +2,7 @@ import json
 import unittest
 from pathlib import Path
 
-from core import lowseason as low, lowseason_loop, lowseason_render, sundown as sd
+from core import lowseason as low, lowseason_loop, lowseason_render
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -29,7 +29,7 @@ class LowseasonTests(unittest.TestCase):
     def test_starts_at_the_seventh_with_its_artist(self):
         job = low.plan(PROFILE, BEATS, LOOPS, [], 'd')
         self.assertEqual(low.metadata(job)['title'],
-                         '(FREE) Afro R&B x Rema x Dancehall Type Beat - Velvet Courtyard '
+                         '(FREE) Afro R&B x Rema x Dancehall Type Beat - Her Name '
                          '| Free Afrobeat Type Beat')
 
     def test_approved_artists_in_the_first_round(self):
@@ -46,9 +46,11 @@ class LowseasonTests(unittest.TestCase):
     def test_repeats_take_new_names_and_every_title_fits(self):
         rows = history(90)
         self.assertEqual(rows[12]['title_name'], low.RESERVE[0])
-        self.assertFalse(set(low.RESERVE) & {name for name, _, _ in sd.PLAN} - set(NAMES))
+        self.assertEqual(set(low.NAMES), set(NAMES))
+        titles = list(low.NAMES.values()) + list(low.RESERVE)
+        self.assertEqual(len(titles), len(set(titles)))
         for artist in low.ARTISTS:
-            for name in NAMES + list(low.RESERVE):
+            for name in list(low.NAMES.values()) + list(low.RESERVE):
                 job = {'beat': BEATS[0], 'title_name': name, 'artist': artist}
                 self.assertLessEqual(len(low.metadata(job)['title']), 100)
 

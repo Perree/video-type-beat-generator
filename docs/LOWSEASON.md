@@ -10,7 +10,8 @@ Canal `UCuvMuS8fj5dgDYnoxY3l9uQ`. Investigación: `docs/research/afro-rnb-varian
 - Loops en Dropbox `contenido/canales/afro-rnb-b/loops`. Todos los `.mp4` de la carpeta rotan. Para sumar
   uno: clips en `contenido/afro-rnb-b/clips/`, una entrada nueva en `config/lowseason_loops.json` y
   `.venv\Scripts\python.exe scripts/lowseason_loops.py` (los ya subidos se saltean).
-- Nombres para las repeticiones (`RESERVE` en `core/lowseason.py`): **sin aprobar**.
+- Nombres (`NAMES` y `RESERVE` en `core/lowseason.py`): copiados de travebeats, de videos con más vistas
+  que suscriptores. El nombre original del beat queda en la descripción.
 
 ## Derechos
 
