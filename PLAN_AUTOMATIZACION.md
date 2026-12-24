@@ -2728,4 +2728,4 @@ Título con artista (`Rema x {style}`, modo `afro_v2`), banco de 200 nombres (`d
 
 ## Segunda vuelta: wavybeatz (2026-12-24)
 Beats repetidos con nombre nuevo del banco (`docs/sad-melodic.nombres.txt`, 200); título igual. Fondos: 6 apartados y 22 nuevos (46).
-- [ ] Activar (push a `master`) con OK del usuario.
+✅ COMPLETADA (2026-12-24): activado con OK del usuario.
