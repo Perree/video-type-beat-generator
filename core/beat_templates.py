@@ -38,7 +38,7 @@ def apply_channel_templates(channel, saved):
             allowed.update(('style', 'detail'))
         elif profile.get('title_mode') in ('emotional_house_v1', 'emotional_house_v2'):
             allowed.update(('style', 'detail', 'title', 'music_info', 'credits', 'house_hashtags'))
-        elif profile.get('title_mode') == 'afro_v1':
+        elif profile.get('title_mode') in ('afro_v1', 'afro_v2'):
             allowed.update(('style', 'title', 'technical', 'afro_hashtags'))
         elif profile.get('title_mode') in ('guitar_v1', 'koena_v1'):
             allowed.update(('style', 'title', 'music_info', 'credits', 'guitar_hashtags'))

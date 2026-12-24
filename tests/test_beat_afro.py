@@ -12,7 +12,10 @@ from core.beat_share import publication_link
 
 class AfroTests(unittest.TestCase):
     def channel(self):
-        return json.loads((Path(__file__).resolve().parents[1] / 'docs/afrowyre.channel.json').read_text(encoding='utf-8'))
+        channel = json.loads((Path(__file__).resolve().parents[1] / 'docs/afrowyre.channel.json').read_text(encoding='utf-8'))
+        # These cover afro_v1; the channel's own mode now is afro_v2 (test_beat_afrowyre_seo).
+        channel['seo']['title_mode'] = 'afro_v1'
+        return channel
 
     def snapshot(self, tags, title='Ocean Therapy', previous=None):
         ch = self.channel()

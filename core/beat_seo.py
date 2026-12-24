@@ -21,6 +21,7 @@ from core import beat_latin_dysmo_afro_seo
 from core import beat_sad_seo
 from core import beat_emotional_house_seo
 from core import beat_emotional_house_seo_v2
+from core import beat_afrowyre_seo
 from core import beat_murray_seo
 from core import beat_wyrelatin_seo
 from core import beat_ssj_seo
@@ -53,6 +54,7 @@ MODES = {beat_latin_seo.MODE: (beat_latin_seo, ('{artists}', '{style}')),
          beat_latin_dysmo_default_seo.MODE: (beat_latin_dysmo_default_seo, ('{style}', '{detail}')),
          beat_latin_dysmo_afro_seo.MODE: (beat_latin_dysmo_afro_seo, ('{style}', '{detail}')),
          beat_afro_seo.MODE: (beat_afro_seo, ('{style}',)),
+         beat_afrowyre_seo.MODE: (beat_afrowyre_seo, ('{style}',)),
          beat_house_seo.MODE: (beat_house_seo, ('{style}',)),
          beat_club_seo.MODE: (beat_club_seo, ('{style}',)),
          beat_club_seo_v2.MODE: (beat_club_seo_v2, ('{style}', '{detail}')),
@@ -158,7 +160,7 @@ def candidates(track, profile, scores, job):
         return mode.variants(track, profile, job['slot'], job['beat_name'])
     if mode in SLOT_MODES:
         return mode.variants(track, profile, job['slot'])
-    if mode in (beat_blackwire_seo, beat_luvflight_seo, beat_poppyvibes_seo):
+    if mode in (beat_blackwire_seo, beat_luvflight_seo, beat_poppyvibes_seo, beat_afrowyre_seo):
         return mode.variants(track, profile, job.get('beat_name'))
     if mode and mode is not beat_murray_seo:
         return mode.variants(track, profile)

@@ -2721,3 +2721,7 @@ Detalle en `docs/SUNDOWN.md`.
 ## lowseason (variante B Afro x R&B) — en pausa ✅ CÓDIGO COMPLETADO (2026-12-24)
 
 Mismos beats, video en bucle (`core/lowseason*.py`). Falta conectar YouTube, piloto privado y OK. Ver `docs/LOWSEASON.md`.
+
+## Segunda vuelta: afrowyre (2026-12-24)
+Título con artista (`Rema x {style}`, modo `afro_v2`), banco de 200 nombres (`docs/afrowyre.nombres.txt`) y 34 fondos nuevos (62 en total).
+✅ COMPLETADA (2026-12-24): activado con OK del usuario.
