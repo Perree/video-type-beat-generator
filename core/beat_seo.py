@@ -28,6 +28,7 @@ from core import beat_ey_mat_seo
 from core import beat_seen3am_seo
 from core import beat_blackwire_seo
 from core import beat_luvflight_seo
+from core import beat_poppyvibes_seo
 from core.beat_seo_report import fields, text, texts, moment, parse_report, validate_report
 
 
@@ -65,6 +66,7 @@ MODES = {beat_latin_seo.MODE: (beat_latin_seo, ('{artists}', '{style}')),
          beat_seen3am_seo.MODE: (beat_seen3am_seo, beat_seen3am_seo.REQUIRED),
          beat_blackwire_seo.MODE: (beat_blackwire_seo, beat_blackwire_seo.REQUIRED),
          beat_luvflight_seo.MODE: (beat_luvflight_seo, beat_luvflight_seo.REQUIRED),
+         beat_poppyvibes_seo.MODE: (beat_poppyvibes_seo, ('{style}',)),
          beat_rnb_seo.MODE: (beat_rnb_seo, ('{style}',)),
          beat_rnb_seo_v2.MODE: (beat_rnb_seo_v2, ('{style}',)),
          beat_matwyre_seo.MODE: (beat_matwyre_seo, ('{style}',))}
@@ -156,7 +158,7 @@ def candidates(track, profile, scores, job):
         return mode.variants(track, profile, job['slot'], job['beat_name'])
     if mode in SLOT_MODES:
         return mode.variants(track, profile, job['slot'])
-    if mode in (beat_blackwire_seo, beat_luvflight_seo):
+    if mode in (beat_blackwire_seo, beat_luvflight_seo, beat_poppyvibes_seo):
         return mode.variants(track, profile, job.get('beat_name'))
     if mode and mode is not beat_murray_seo:
         return mode.variants(track, profile)
