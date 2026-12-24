@@ -1,7 +1,7 @@
 # lowseason (@lowseason-e3o) — variante B de Afro x R&B
 
 Canal `UCuvMuS8fj5dgDYnoxY3l9uQ`. Investigación: `docs/research/afro-rnb-variante-b.md`.
-**Estado: en pausa y sin conectar a YouTube.** Video de prueba v2 aprobado el 2026-12-24.
+**Estado: en pausa.** YouTube conectado el 2026-12-24 (secreto y variable en `kit-weekly`); falta el piloto privado. Video de prueba v2 aprobado el 2026-12-24.
 
 - Los mismos 12 beats y links que Sundown Silk (`docs/SUNDOWN.md`), empezando por el séptimo para que
   no coincidan el mismo día. Cada 3 días a las 15:00 de Argentina (hora propuesta, ancla 2026-12-29).
