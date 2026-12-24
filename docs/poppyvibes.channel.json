@@ -39,8 +39,8 @@
       "matwyre",
       "poppyvibes"
     ],
-    "title_mode": "indie_v1",
-    "title_template": "[FREE] {style} Type Beat - \"{name}\" (prod. matwyre)"
+    "title_mode": "poppyvibes_v1",
+    "title_template": "[FREE] {style} Type Beat ~ \"{name}\" (prod. matwyre)"
   },
   "slots": [
     {

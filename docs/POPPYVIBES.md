@@ -31,6 +31,11 @@ Se adapta la estructura de género + nombre real + subgénero; no se copian sus
 nombres ni miniaturas. Las capturas no prueban causalidad entre títulos y vistas.
 No se hicieron llamadas pagas a vidIQ ni se obtuvieron puntuaciones predictivas.
 
+**Desde 2026-12-24** (modo `poppyvibes_v1`, `core/beat_poppyvibes_seo.py`):
+`[FREE] {género} Type Beat ~ "nombre" (prod. matwyre)`, con el género según las etiquetas reales.
+Al repetir un beat sale con un nombre de `docs/poppyvibes.nombres.txt`. Los coproductores que no
+entran en el título se acreditan igual en la descripción. Lo que sigue describe el modo anterior.
+
 `core/beat_indie_seo.py`, modo `indie_v1`: estilo determinado por tags reales y
 tres estructuras en orden estable por ID del beat; al repetir se usa otra opción.
 Títulos de hasta 100 caracteres. Ejemplos del catálogo real:
