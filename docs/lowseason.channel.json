@@ -2,7 +2,7 @@
   "id": "lowseason",
   "name": "lowseason",
   "actions_slug": "lowseason",
-  "active": false,
+  "active": true,
   "youtube_channel_id": "UCuvMuS8fj5dgDYnoxY3l9uQ",
   "youtube_handle": "@lowseason-e3o",
   "pipeline": "core/lowseason_run.py",

@@ -55,10 +55,10 @@ class SundownTests(unittest.TestCase):
             sd.check_links(dict(PROFILE, verified_public=NAMES[:-1]))
         sd.check_links(dict(PROFILE, verified_public=NAMES))
 
-    def test_channel_is_paused(self):
-        self.assertFalse(PROFILE['public_enabled'])
+    def test_channel_is_active(self):
+        self.assertTrue(PROFILE['public_enabled'])
         ficha = json.loads((ROOT / 'docs/sundownsilk.channel.json').read_text(encoding='utf-8'))
-        self.assertFalse(ficha['active'])
+        self.assertTrue(ficha['active'])
 
 
 class ChapterTests(unittest.TestCase):

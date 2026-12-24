@@ -1,7 +1,7 @@
 # Sundown Silk (@sundownsilk) — Afro x R&B
 
 Canal `UCNMW2RLPBBDi4Mn3DIIRDiw`. Propuesta aprobada el 2026-12-24: `docs/research/afro-rnb-competencia.md`.
-**Estado: en pausa** (no publica nada). YouTube conectado el 2026-12-24 (secreto y variable cargados en `kit-weekly`) y
+**Estado: ACTIVO** desde el 2026-12-24 (OK del usuario). YouTube conectado el 2026-12-24 (secreto y variable cargados en `kit-weekly`) y
 dry run en GitHub Actions en verde. Piloto privado subido (`G8TGCIqu5Nk`); YouTube rechazó la miniatura propia
 (verificar el canal en youtube.com/verify).
 

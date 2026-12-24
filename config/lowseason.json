@@ -4,9 +4,9 @@
   "publish_hour_ar": 15,
   "publish_every_days": 3,
   "schedule_anchor": "2026-12-29",
-  "public_enabled": false,
-  "commercial_rights_confirmed": false,
-  "metadata_approved": false,
+  "public_enabled": true,
+  "commercial_rights_confirmed": true,
+  "metadata_approved": true,
   "verified_public": [
     "Warm Shadows",
     "Slow Motion",

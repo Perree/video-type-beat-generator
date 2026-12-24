@@ -30,6 +30,8 @@ WATCHES = (
     Watch('melodic-saint-daily', 34, ('schedule',), {'mode': 'live', 'date': ''}),
     Watch('alabama-daily', 34, ('schedule',), {'mode': 'live', 'date': ''}),
     Watch('darktrap-daily', 34, ('schedule',), {'mode': 'live', 'date': ''}),
+    Watch('sundown-daily', 34, ('schedule',), {'mode': 'live', 'date': ''}),
+    Watch('lowseason-daily', 34, ('schedule',), {'mode': 'live', 'date': ''}),
 )
 
 REMIND_HOURS = 12      # no repetir el mismo aviso antes de esto

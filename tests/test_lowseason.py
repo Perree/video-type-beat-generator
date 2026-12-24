@@ -54,9 +54,9 @@ class LowseasonTests(unittest.TestCase):
                 job = {'beat': BEATS[0], 'title_name': name, 'artist': artist}
                 self.assertLessEqual(len(low.metadata(job)['title']), 100)
 
-    def test_paused(self):
-        self.assertFalse(PROFILE['public_enabled'])
-        self.assertFalse(load('docs/lowseason.channel.json')['active'])
+    def test_active(self):
+        self.assertTrue(PROFILE['public_enabled'])
+        self.assertTrue(load('docs/lowseason.channel.json')['active'])
 
     def test_audio_is_copied(self):
         burn, mux = lowseason_render.commands('ffmpeg', 'l', 'n', 'b.mp3', 100.0, 't', 'o')

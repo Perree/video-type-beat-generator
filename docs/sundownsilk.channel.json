@@ -2,7 +2,7 @@
   "id": "sundownsilk",
   "name": "Sundown Silk",
   "actions_slug": "sundownsilk",
-  "active": false,
+  "active": true,
   "youtube_channel_id": "UCNMW2RLPBBDi4Mn3DIIRDiw",
   "youtube_handle": "@sundownsilk",
   "pipeline": "core/sundown_run.py",
