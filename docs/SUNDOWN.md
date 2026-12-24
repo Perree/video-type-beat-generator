@@ -1,7 +1,8 @@
 # Sundown Silk (@sundownsilk) — Afro x R&B
 
 Canal `UCNMW2RLPBBDi4Mn3DIIRDiw`. Propuesta aprobada el 2026-12-24: `docs/research/afro-rnb-competencia.md`.
-**Estado: en pausa** (no publica nada).
+**Estado: en pausa** (no publica nada). YouTube conectado el 2026-12-24 (secreto y variable cargados en `kit-weekly`) y
+dry run en GitHub Actions en verde. Falta el piloto privado.
 
 - 12 beats propios hechos con IA (Dropbox `AI Beats - Pro/Afrowyre/Subidos a Payhip`), vendidos en Payhip Melodic Saint.
 - Cada 3 días a las 18:00 de Argentina. Fecha ancla provisoria: 2026-12-28 (`config/sundown.json`).
