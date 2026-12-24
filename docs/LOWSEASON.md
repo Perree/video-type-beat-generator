@@ -25,3 +25,6 @@ sabe. La primera subida es privada, para ver qué marca YouTube. No se agregan a
 2. Piloto privado y revisar en Studio qué marca YouTube.
 3. Los mismos pasos de Payhip y aprobaciones que en `docs/SUNDOWN.md`, en `config/lowseason.json`;
    variable `LOWSEASON_ENABLED=true` y sumar `lowseason-daily` al watchdog.
+
+Actualizado el 2026-12-24: los 12 links abren sin sesión (`verified_public` completo); la descripción aclara que la música es de IA y que la demo gratis es solo para evaluación privada, como la ficha de Payhip.
+Bucles: playa_v2, dynamite, summer, tea. Clips y sus .shots en `contenido/afro-rnb-b/clips/`.

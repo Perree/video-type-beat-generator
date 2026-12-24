@@ -113,8 +113,9 @@ def metadata(job):
     blocks += [
         f'"{name}" (prod. Sundown Silk): a warm {sound} instrumental with a relaxed pocket, '
         'made for smooth melodies and late-night lyrics.',
-        '⚠️ FREE FOR NON-PROFIT USE ONLY. Credit (prod. Sundown Silk) in your title. '
-        'A license is required to release it for profit.',
+        '🤖 The music in this video was created with AI.',
+        '⚠️ Free demo for private evaluation only. A license is required to release it or use it '
+        'commercially. Credit (prod. Sundown Silk) in your title.',
         f'Tags (ignore): {", ".join(words)}',
         '#afrornb #afrobeats #typebeat']
     return {'title': title, 'description': '\n\n'.join(blocks), 'tags': words}

@@ -7,7 +7,20 @@
   "public_enabled": false,
   "commercial_rights_confirmed": false,
   "metadata_approved": false,
-  "verified_public": [],
+  "verified_public": [
+    "Warm Shadows",
+    "Golden Coast",
+    "Satin Balcony",
+    "Slow Motion",
+    "After the Sunset",
+    "Lagos Breeze",
+    "Mango Season",
+    "Cocoa Nights",
+    "Velvet Courtyard",
+    "Amber Horizon",
+    "Candlelight Transit",
+    "Palm Shade"
+  ],
   "products": {
     "Warm Shadows": "Sr8sH",
     "Golden Coast": "Jdz4A",

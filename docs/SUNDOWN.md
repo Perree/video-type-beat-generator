@@ -42,3 +42,5 @@ frena si falta alguno. Si después se oculta un producto, no se detecta solo.
 4. `public_enabled`, `commercial_rights_confirmed` y `metadata_approved` en `true`, ajustar
    `schedule_anchor`, `active: true` en la ficha y variable `SUNDOWN_ENABLED=true`.
 5. Sumar `sundown-daily` al watchdog (`core/watchdog.py`).
+
+Actualizado el 2026-12-24: los 12 links abren sin sesión (`verified_public` completo); la descripción aclara que la música es de IA y que la demo gratis es solo para evaluación privada, como la ficha de Payhip.
