@@ -2677,6 +2677,6 @@ Propuesta y detalle: `docs/research/dark-trap-competencia.md`.
 
 - Fase 0 — investigación, propuesta y video de prueba ✅ COMPLETADA (2026-12-24)
 - Fase 1 — datos, `core/darktrap*.py`, `config/darktrap.json` (en pausa) y tests ✅ COMPLETADA (2026-12-24)
-- Fase 2 — reusar la corrida de Alabama con un parámetro de canal
+- Fase 2 — reusar la corrida de Alabama con un parámetro de canal ✅ COMPLETADA (2026-12-24): `run(..., channel=DARKTRAP)` (`core/darktrap_run.py`); al corte sale `darktrap.Finished`, la fase 3 la tiene que atrapar; handle `@darksaintbeats` sin confirmar
 - Fase 3 — conexión YouTube, workflow y piloto privado
 - Fase 4 — activación con OK explícito, watchdog y corte a las 16 publicaciones
