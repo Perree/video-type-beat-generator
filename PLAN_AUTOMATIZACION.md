@@ -2703,3 +2703,11 @@ Regla del usuario: canal por canal, frenando en cada paso para mostrar; no se av
 
 seen3am (2026-12-24): banco de 200 nombres aprobado (`docs/seen3am.nombres.txt`) y 45 fondos nuevos subidos (96 en total).
 ✅ COMPLETADA (2026-12-24): banco en el código (repeticiones) y título sin año, activados con OK del usuario.
+
+## Sundown Silk (Afro x R&B) — canal automático de los 12 beats Afro
+
+Detalle en `docs/SUNDOWN.md`.
+
+- [x] Fase 1 (2026-12-24): modo propio (`core/sundown*.py`, `scripts/sundown_run.py`, `sundown-daily.yml` apagado),
+  capítulos por beat, ficha en pausa, tests, dry run y piloto local.
+- [ ] Fase 2: productos de Payhip visibles y verificados, conectar YouTube y activar con OK del usuario.

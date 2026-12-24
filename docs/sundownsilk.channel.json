@@ -1,0 +1,16 @@
+{
+  "id": "sundownsilk",
+  "name": "Sundown Silk",
+  "actions_slug": "sundownsilk",
+  "active": false,
+  "youtube_channel_id": "UCNMW2RLPBBDi4Mn3DIIRDiw",
+  "youtube_handle": "@sundownsilk",
+  "pipeline": "core/sundown_run.py",
+  "config": "config/sundown.json",
+  "workflow": "sundown-daily.yml",
+  "schedule": {
+    "every_days": 3,
+    "hour_argentina": 18
+  },
+  "images_folder": "/Soft Projects/Type Beat Generator/contenido/canales/afro-rnb/fondos"
+}

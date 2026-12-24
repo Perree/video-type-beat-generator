@@ -35,6 +35,8 @@ class Channel:
     compose: Callable    # (renderer, beat, fondo, video, miniatura, job) -> miniatura o None
     limit: Callable = lambda profile: None    # corte de publicaciones (None = sin corte)
     row_keys: tuple = ROW_KEYS
+    analyze: Callable = None    # (job, beat.mp3) -> job con lo que sale de leer el audio
+    ready: Callable = lambda profile: None    # requisito propio para publicar en vivo
 
 
 def _catalog(dbx, profile):
@@ -149,6 +151,7 @@ def run(dbx, profile, day=None, *, mode='dry-run', output=None, tokens_dir=None,
             raise ValueError('publication too soon or in the past')
         if not scheduled_day(profile, day):
             raise ValueError(f'date outside {channel.name} publication cadence')
+        channel.ready(profile)
     if mode != 'dry-run':
         if verifier:
             verifier(expected_channel, tokens_dir)
@@ -172,6 +175,10 @@ def run(dbx, profile, day=None, *, mode='dry-run', output=None, tokens_dir=None,
         assets.download(job['beat']['path'], beat, 80 * 1024 ** 2, rev=job['beat']['rev'])
         assets.download(job['background']['path'], image, 20 * 1024 ** 2,
                         rev=job['background']['rev'])
+        if channel.analyze:
+            job = channel.analyze(job, beat)
+            meta = channel.metadata(job)
+            result['description'] = meta['description']
         thumb = channel.compose(renderer or channel.renderer, beat, image, video,
                                 root / 'thumbnail.jpg', job)
         if output:
