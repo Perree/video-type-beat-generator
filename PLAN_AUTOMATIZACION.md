@@ -2714,3 +2714,7 @@ Detalle en `docs/SUNDOWN.md`.
 - [x] Fase 1 (2026-12-24): modo propio (`core/sundown*.py`, `scripts/sundown_run.py`, `sundown-daily.yml` apagado),
   capítulos por beat, ficha en pausa, tests, dry run y piloto local.
 - [ ] Fase 2: productos de Payhip visibles y verificados, conectar YouTube y activar con OK del usuario.
+
+## lowseason (variante B Afro x R&B) — en pausa ✅ CÓDIGO COMPLETADO (2026-12-24)
+
+Mismos beats, video en bucle (`core/lowseason*.py`). Falta conectar YouTube, piloto privado y OK. Ver `docs/LOWSEASON.md`.

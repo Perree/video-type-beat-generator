@@ -37,6 +37,9 @@ class Channel:
     row_keys: tuple = ROW_KEYS
     analyze: Callable = None    # (job, beat.mp3) -> job con lo que sale de leer el audio
     ready: Callable = lambda profile: None    # requisito propio para publicar en vivo
+    assets: Callable = lambda dbx, profile: ms.list_catalog(dbx, profile['backgrounds_path'])
+    asset_limit: int = 20 * 1024 ** 2
+    low_images: int = LOW_IMAGES
 
 
 def _catalog(dbx, profile):
@@ -91,7 +94,7 @@ def load(dbx, profile, channel=ALABAMA):
     beats = channel.catalog(dbx, profile)
     if not beats:
         raise RuntimeError(f'no {channel.name} beats with a Payhip link')
-    return state, rev, beats, ms.list_catalog(dbx, profile['backgrounds_path'])
+    return state, rev, beats, channel.assets(dbx, profile)
 
 
 def _done(channel, profile, history):
@@ -125,8 +128,8 @@ def alerts(history, beats, images, channel=ALABAMA, profile=None):
     first_time = history and all(r['beat_id'] != history[-1]['beat_id'] for r in history[:-1])
     if first_time and new in (LOW_NEW_BEATS, 0):
         found.append(f'{channel.name}: quedan {new} beats sin estrenar; después se repiten.')
-    if len(images) < LOW_IMAGES:
-        found.append(f'{channel.name}: quedan {len(images)} fondos (menos de {LOW_IMAGES}).')
+    if len(images) < channel.low_images:
+        found.append(f'{channel.name}: quedan {len(images)} fondos (menos de {channel.low_images}).')
     if profile is not None and _done(channel, profile, history):
         found.append(f'{channel.name}: {len(history)} publicaciones hechas; no sube más.')
     return found
@@ -173,7 +176,7 @@ def run(dbx, profile, day=None, *, mode='dry-run', output=None, tokens_dir=None,
         beat, image, video = root / 'beat.mp3', root / 'background.jpg', root / 'video.mp4'
         assets = assets_factory(dbx)
         assets.download(job['beat']['path'], beat, 80 * 1024 ** 2, rev=job['beat']['rev'])
-        assets.download(job['background']['path'], image, 20 * 1024 ** 2,
+        assets.download(job['background']['path'], image, channel.asset_limit,
                         rev=job['background']['rev'])
         if channel.analyze:
             job = channel.analyze(job, beat)
