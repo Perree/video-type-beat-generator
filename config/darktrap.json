@@ -5,7 +5,7 @@
   "publish_every_days": 3,
   "schedule_anchor": "2026-12-27",
   "max_publications": 16,
-  "public_enabled": false,
+  "public_enabled": true,
   "commercial_rights_confirmed": true,
   "metadata_approved": true,
   "products": {

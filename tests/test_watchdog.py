@@ -7,7 +7,7 @@ import pytest
 from core import watchdog, watchdog_run
 
 NOW = datetime(2026, 12, 2, 12, 0, tzinfo=timezone.utc)
-BEATS, KITS, SCAPES, AMBR, SAINT, ALABAMA = watchdog.WATCHES
+BEATS, KITS, SCAPES, AMBR, SAINT, ALABAMA, DARKTRAP = watchdog.WATCHES
 
 
 def run(hours, event='schedule', conclusion='success', title='x', status='completed'):

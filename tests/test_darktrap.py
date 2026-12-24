@@ -45,8 +45,8 @@ def publish(count):
 
 
 class DarkTrapTest(unittest.TestCase):
-    def test_config_is_paused_and_matches_the_paths(self):
-        self.assertIs(PROFILE['public_enabled'], False)
+    def test_config_is_active_and_matches_the_paths(self):
+        self.assertIs(PROFILE['public_enabled'], True)
         self.assertEqual((PROFILE['publish_hour_ar'], PROFILE['publish_every_days']), (15, 3))
         self.assertEqual(PROFILE['beats_path'], dt.BEATS_DIR)
         self.assertEqual(PROFILE['backgrounds_path'], dt.BACKGROUNDS_DIR)

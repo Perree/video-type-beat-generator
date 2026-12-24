@@ -9,6 +9,7 @@ from core.darktrap_run import DARKTRAP
 from tests.test_darktrap import NAMES, PROFILE, dropbox, entry
 
 LIVE = dict(PROFILE, public_enabled=True)
+PAUSED = dict(PROFILE, public_enabled=False)
 FIRST = date(2026, 12, 27)
 
 
@@ -98,8 +99,8 @@ class DarkTrapRunTest(unittest.TestCase):
 
     def test_paused_dry_run_and_cadence(self):
         with self.assertRaisesRegex(RuntimeError, 'disabled'):
-            self.run_one(profile=PROFILE, mode='live')
-        self.assertEqual(self.run_one(profile=PROFILE)['status'], 'dry-run')
+            self.run_one(profile=PAUSED, mode='live')
+        self.assertEqual(self.run_one(profile=PAUSED)['status'], 'dry-run')
         with self.assertRaisesRegex(ValueError, 'Dark Saint Beats publication cadence'):
             self.run_one(FIRST.replace(day=28), mode='live')
         self.assertIsNone(self.db.state)

@@ -2679,4 +2679,23 @@ Propuesta y detalle: `docs/research/dark-trap-competencia.md`.
 - Fase 1 — datos, `core/darktrap*.py`, `config/darktrap.json` (en pausa) y tests ✅ COMPLETADA (2026-12-24)
 - Fase 2 — reusar la corrida de Alabama con un parámetro de canal ✅ COMPLETADA (2026-12-24): `run(..., channel=DARKTRAP)` (`core/darktrap_run.py`); al corte sale `darktrap.Finished`, la fase 3 la tiene que atrapar; handle `@darksaintbeats` sin confirmar
 - Fase 3 — conexión YouTube, workflow y piloto privado ✅ COMPLETADA (2026-12-24): handle `@darksaintbeats` confirmado (`UC7LDt-3jIHFN_lnrtz3x0sA`), piloto privado `t-td0h5W8dQ` (miniatura propia rechazada), `DARKTRAP_ENABLED=false`; detalle en `docs/DARKTRAP.md`
-- Fase 4 — activación con OK explícito, watchdog y corte a las 16 publicaciones
+- Fase 4 — activación con OK explícito, watchdog y corte a las 16 publicaciones ✅ COMPLETADA (2026-12-24): activo; primer video el 27/12 15:00 AR, el 16.º el 10/02/2027
+
+## 18 canales de BeatStars — nombres e imágenes nuevas para los beats repetidos
+
+Objetivo: segundas vueltas de los beats que ya hay (más vistas y ventas) sin repetir nombre ni imagen.
+Canales: ey-mat, lovesickk, matwyresoul, mattwyyre, ravewavebeatz, poppyvibes, kiezah, mat-produced-this-one,
+afrowyre, matwyrebeats, wyrelatinbeatz, guitar-trap, sad-melodic, islabeatz, emotional-house, murraybeats,
+prodbyssjbeatzz, seen3am.
+No se tocan: blackwire, luvflight, Melodic Saint, Alabama, Dark Saint. Sin beats nuevos; el audio no se modifica.
+Loops quedan fuera.
+
+Forma de trabajo: investigación **por canal** (dos canales del mismo nicho pueden tener otro ángulo, otras
+imágenes y otros títulos). Una fase por chat. Opus piensa, Sonnet ejecuta, Haiku lee.
+
+- [ ] Fase 0 (Opus): diseño del banco de nombres para los 18 (hoy `NAME_BANKS` en `core/beat_seo_store.py` solo
+  cubre blackwire y luvflight), ranking de los canales por vistas y ventas, política actual de YouTube sobre
+  contenido repetitivo y checklist por canal.
+- [ ] Fase 1 (Sonnet): banco de nombres con tests `unittest`.
+- [ ] Fase 2 en adelante: un chat por canal, en el orden del ranking: investigación (estadísticas y competencia),
+  banco de nombres, imágenes (hoja de contacto para aprobar), configuración, dry-run.
