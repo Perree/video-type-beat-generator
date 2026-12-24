@@ -2,6 +2,9 @@
 
 Devuelve un PNG de 1920x1080 que ``alabama_render.render`` usa tal cual (el audio se copia).
 """
+from pathlib import Path
+
+from core import alabama_render
 from core.beat_thumb_badges import advisory_label
 from core.beat_title_overlay import FONT_DIR
 
@@ -26,4 +29,14 @@ def compose(image, output, label=None, centering=(0.5, 0.4)):
         draw.text((LEFT + HEIGHT - 40, HEIGHT - 40), label, font=font, anchor='rd',
                   fill=(225, 225, 225), stroke_width=2, stroke_fill=(0, 0, 0))
     frame.save(output)
+    return output
+
+
+def render(beat, image, output, thumb, label, **kwargs):
+    """MP4 con la etiqueta (audio copiado tal cual) y miniatura del mismo cuadro sin ella."""
+    output = Path(output)
+    frame = compose(image, output.with_name('frame.png'), label)
+    alabama_render.render(beat, frame, output, **kwargs)
+    clean = compose(image, output.with_name('clean.png'))
+    alabama_render.thumbnail(clean, thumb)
     return output

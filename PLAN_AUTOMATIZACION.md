@@ -2676,7 +2676,7 @@ Investigación: `docs/research/alabama-competencia.md`. Pipeline aparte, sobre l
 Propuesta y detalle: `docs/research/dark-trap-competencia.md`.
 
 - Fase 0 — investigación, propuesta y video de prueba ✅ COMPLETADA (2026-12-24)
-- Fase 1 — datos, `core/darktrap*.py`, `config/darktrap.json` (en pausa) y tests
+- Fase 1 — datos, `core/darktrap*.py`, `config/darktrap.json` (en pausa) y tests ✅ COMPLETADA (2026-12-24)
 - Fase 2 — reusar la corrida de Alabama con un parámetro de canal
 - Fase 3 — conexión YouTube, workflow y piloto privado
 - Fase 4 — activación con OK explícito, watchdog y corte a las 16 publicaciones
