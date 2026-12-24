@@ -2707,6 +2707,9 @@ seen3am (2026-12-24): banco de 200 nombres aprobado (`docs/seen3am.nombres.txt`)
 poppyvibes (2026-12-24): banco de 200 nombres (`docs/poppyvibes.nombres.txt`) y 45 fondos nuevos (76 en total).
 ✅ COMPLETADA (2026-12-24): formato de título propio y crédito de coproductores, activado con OK del usuario.
 
+murraybeats (2026-12-24): banco de 200 nombres (`docs/murraybeats.nombres.txt`) y 38 fondos nuevos (61 en total).
+✅ COMPLETADA (2026-12-24): banco en el código (repeticiones), mismo título; activado con OK del usuario.
+
 ## Sundown Silk (Afro x R&B) — canal automático de los 12 beats Afro
 
 Detalle en `docs/SUNDOWN.md`.

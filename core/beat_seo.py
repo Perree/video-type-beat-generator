@@ -165,7 +165,8 @@ def candidates(track, profile, scores, job):
     template = profile.get('title_template')
     if template:
         # Fixed title and tag list; only the beat name and link change. Repeats rotate the tag order.
-        title = mode.title(track, profile, job['slot']) if mode else render(template, track)
+        title = (mode.title(track, profile, job['slot'], job.get('beat_name')) if mode
+                 else render(template, track))
         if len(title) > 100:
             raise ValueError('seo_title_too_long')
         base = list(profile['tags'])

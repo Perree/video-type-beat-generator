@@ -12,7 +12,7 @@ START = date(2026, 11, 14)
 YEARS = (' 2026', '', '', ' 2027', '', '')
 
 
-def title(track, profile, slot):
+def title(track, profile, slot, name=None):
     publication_day = instant(slot).date()
     offset = (publication_day - START).days
     year = YEARS[offset % len(YEARS)] if offset >= 0 else ''
@@ -22,7 +22,7 @@ def title(track, profile, slot):
     budget = 100 - len(template.replace('{name}', ''))
     if budget < 1:
         raise ValueError('seo_title_too_long')
-    return template.replace('{name}', clean_name(track['title'])[:budget].rstrip())
+    return template.replace('{name}', (name or clean_name(track['title']))[:budget].rstrip())
 
 
 def description(profile, track, option):
