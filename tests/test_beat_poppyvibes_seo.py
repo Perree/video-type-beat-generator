@@ -47,6 +47,17 @@ class PoppyvibesTests(unittest.TestCase):
             self.assertIn(f'"{name}"', heading)
             self.assertLessEqual(len(heading), 100)
 
+    def test_description_credits_every_collaborator_once(self):
+        track = dict(self.track, collaborators=['bino beats', 'prod. shokwave'])
+        job = self.job()
+        snapshot, _ = beat_seo.build_snapshot(job, track, self.channel, NOW)
+        beat_seo.validate_snapshot(snapshot, job)
+        text = snapshot['selected']['description']
+        self.assertEqual(text.count('Prod. MatWyre x bino beats x prod. shokwave'), 1)
+        self.assertEqual(text.count('bino beats'), 1)
+        plain, _ = beat_seo.build_snapshot(job, self.track, self.channel, NOW)
+        self.assertNotIn('Prod. MatWyre x', plain['selected']['description'])
+
     def test_old_indie_snapshot_still_validates(self):
         old = deepcopy(self.channel)
         old['seo'].update(title_mode='indie_v1',

@@ -27,7 +27,7 @@ def title(track, template=TITLE, name=None):
     name = (name or clean_name(track['title'])).lower()
     template = template.replace('{style}', style(track))
     # The name goes whole: collaborators that do not fit leave the title, from the last one
-    # (the description keeps them all).
+    # (`description` credits them all).
     people = [p.lower() for p in track.get('collaborators') or ()]
     while people:
         credit = '(prod. matwyre' + ''.join(' x ' + p for p in people) + ')'
@@ -54,4 +54,11 @@ def variants(track, profile, name=None):
 
 
 def description(profile, track, option):
-    return profile['description'].replace('{style}', style(track))
+    """Every co-producer is credited here, also the ones that did not fit in the title."""
+    value = profile['description'].replace('{style}', style(track))
+    people = track.get('collaborators')
+    if not people:
+        return value
+    credit = 'Prod. MatWyre x ' + ' x '.join(people)
+    head, rule, rest = value.partition('\n\n---')
+    return f'{head}\n\n{credit}{rule}{rest}'
