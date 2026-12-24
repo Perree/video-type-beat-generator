@@ -26,7 +26,7 @@ class SundownTests(unittest.TestCase):
             self.assertEqual(row['beat_name'], NAMES[i % 12])
             self.assertEqual(row['title_name'], sd.PLAN[i][0])
         for i in range(12):
-            self.assertEqual(sd.PLAN[i][0], NAMES[i])
+            self.assertNotIn(sd.PLAN[i][0], NAMES)
 
     def test_wheel_never_stops_and_keeps_beat_order(self):
         rows = history(80)
@@ -37,10 +37,10 @@ class SundownTests(unittest.TestCase):
     def test_first_title_and_description(self):
         job = dict(sd.plan(BEATS, PHOTOS, [], 'd'), chapters=['0:00 Intro', '0:20 Hook', '0:40 Verse'])
         meta = sd.metadata(job)
-        self.assertEqual(meta['title'], '[FREE] Rema x Afro RnB x Dancehall Type Beat - "Warm Shadows"')
+        self.assertEqual(meta['title'], '[FREE] Rema x Afro RnB x Dancehall Type Beat - "Cankaya"')
         self.assertTrue(meta['description'].startswith('💰 Buy this beat: https://payhip.com/b/Sr8sH\n'))
         self.assertIn('0:20 Hook', meta['description'])
-        self.assertNotIn('Original beat name', meta['description'])
+        self.assertIn('Original beat name: Warm Shadows', meta['description'])
         self.assertLessEqual(len(', '.join(meta['tags'])), 500)
 
     def test_repeat_names_the_original_and_omits_unknown_key(self):

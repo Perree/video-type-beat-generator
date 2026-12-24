@@ -7,7 +7,8 @@ dry run en GitHub Actions en verde. Piloto privado subido (`G8TGCIqu5Nk`); YouTu
 
 - 12 beats propios hechos con IA (Dropbox `AI Beats - Pro/Afrowyre/Subidos a Payhip`), vendidos en Payhip Melodic Saint.
 - Cada 3 días a las 18:00 de Argentina. Fecha ancla provisoria: 2026-12-28 (`config/sundown.json`).
-- 30 títulos fijos; después sigue con los nombres de reserva, sin frenar.
+- 30 títulos fijos; después sigue con los nombres de reserva, sin frenar. Los nombres son de videos de travebeats
+  (pedido del usuario, 2026-12-24); el nombre original del beat queda en la descripción.
 - Imagen fija sobre negro (`core/alabama_render.py`); el MP3 se copia sin recodificar. Miniatura: el mismo cuadro.
 - Capítulos Intro / Hook / Verse estimados por la energía de cada compás (`core/sundown_chapters.py`). Son
   una estimación: conviene confirmarlos de oído.

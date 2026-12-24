@@ -10,27 +10,28 @@ ARTISTS = ('Rema', 'Odeal', 'Tems', 'Tyla', 'Omah Lay', 'Wizkid')
 DANCEHALL_BEATS = ('Warm Shadows', 'Slow Motion')
 # Los 30 aprobados, en orden: (nombre del título, artista, lleva Dancehall).
 # La posición n usa el beat n % 12 de ``products``.
+# Nombres copiados de los videos de travebeats (pedido del usuario, 2026-12-24).
 PLAN = (
-    ('Warm Shadows', 'Rema', True), ('Golden Coast', 'Odeal', False),
-    ('Satin Balcony', 'Tems', False), ('Slow Motion', 'Tyla', True),
-    ('After the Sunset', 'Omah Lay', False), ('Lagos Breeze', 'Wizkid', False),
-    ('Mango Season', 'Rema', False), ('Cocoa Nights', 'Odeal', False),
-    ('Velvet Courtyard', 'Tems', False), ('Amber Horizon', 'Tyla', False),
-    ('Candlelight Transit', 'Omah Lay', False), ('Palm Shade', 'Wizkid', False),
-    ('Low Tide', 'Tems', False), ('Sun Kissed', 'Rema', False),
-    ('Silk & Smoke', 'Odeal', False), ('Sway', 'Omah Lay', True),
-    ('Last Light', 'Tyla', False), ('Island Air', 'Rema', False),
-    ('Nectar', 'Tyla', False), ('Brown Sugar Hours', 'Wizkid', False),
-    ('Secret Garden', 'Odeal', False), ('Honey Sky', 'Tems', False),
-    ('Late Ride', 'Rema', False), ('Cool Breeze', 'Omah Lay', False),
-    ('After Hours', 'Odeal', True), ('Coastline', 'Tyla', False),
-    ('Rooftop', 'Wizkid', False), ('Take Your Time', 'Rema', True),
-    ('Stay a While', 'Tems', False), ('Palm Wine', 'Odeal', False),
+    ('Cankaya', 'Rema', True), ('Let Me Leave', 'Odeal', False),
+    ('Riddim', 'Tems', False), ('Stass', 'Tyla', True),
+    ('Hackman', 'Omah Lay', False), ('Groupie', 'Wizkid', False),
+    ('NINI', 'Rema', False), ('Bovary', 'Odeal', False),
+    ('Eyes Wide Shut', 'Tems', False), ('Polokwane', 'Tyla', False),
+    ('Amsterdam', 'Omah Lay', False), ('On Me', 'Wizkid', False),
+    ('That Girl', 'Tems', False), ('Ajaccio', 'Rema', False),
+    ('Pretty Young Thing', 'Odeal', False), ('Raindance', 'Omah Lay', True),
+    ('Missed Calls', 'Tyla', False), ('Insecurities', 'Rema', False),
+    ('Lux', 'Tyla', False), ('Edin', 'Wizkid', False),
+    ('Corsica', 'Odeal', False), ('Push', 'Tems', False),
+    ('I Got U', 'Rema', False), ('You Know', 'Omah Lay', False),
+    ('Her Ego', 'Odeal', True), ('Leaving Miami', 'Tyla', False),
+    ('Louis', 'Wizkid', False), ('Body', 'Rema', True),
+    ('Airways', 'Tems', False), ('I Want U Back', 'Odeal', False),
 )
 RESERVE = (
-    'Ocean Drive', 'Mirage', 'Peach Skies', 'Soft Landing', 'Moonlit', 'Tangerine',
-    'Paradise Hill', 'Velvet Rain', 'Sea Salt', 'Slow Sunday', 'Midnight Mango', 'Golden Hour',
-    'Riviera', 'Cinnamon', 'Faraway', 'Lantern', 'Hibiscus', 'Driftwood', 'Amber Room', 'Bloom')
+    'Marbella', 'Georgia', 'Magic', 'Antalya', 'Hills',
+    'No Time', 'Letter To Myself', 'Notting Hill', 'Fade', 'AO',
+)
 
 
 def catalog(dbx, profile):
