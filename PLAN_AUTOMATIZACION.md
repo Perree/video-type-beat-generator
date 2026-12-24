@@ -2670,3 +2670,13 @@ Investigación: `docs/research/alabama-competencia.md`. Pipeline aparte, sobre l
 - [x] Fase 1 (2026-12-23): `core/alabama*.py`, `config/alabama.json`, workflow diario, tests `unittest`, OAuth del canal y dry-run
   verificado. Canal en pausa: no se publica nada sin OK del usuario. Audio copiado tal cual; imagen vertical centrada sobre negro, sin texto.
 - [x] Fase 2 (2026-12-23): canal activo y en el watchdog; programados 24/12 y 26/12 18:00 AR.
+
+## Dark Saint Beats (dark trap) — canal automático de los Dark Beats
+
+Propuesta y detalle: `docs/research/dark-trap-competencia.md`.
+
+- Fase 0 — investigación, propuesta y video de prueba ✅ COMPLETADA (2026-12-24)
+- Fase 1 — datos, `core/darktrap*.py`, `config/darktrap.json` (en pausa) y tests
+- Fase 2 — reusar la corrida de Alabama con un parámetro de canal
+- Fase 3 — conexión YouTube, workflow y piloto privado
+- Fase 4 — activación con OK explícito, watchdog y corte a las 16 publicaciones
