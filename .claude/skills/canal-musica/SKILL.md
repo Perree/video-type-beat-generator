@@ -23,7 +23,7 @@ Proponer vos: descripción del canal, palabras clave, tags, estética y títulos
 
 ## Valores por defecto
 
-- Música: la de `contenido/canales/wyrescapes/tracks` (no duplicar). Cada track **una sola vez** por
+- Música: la de `contenido/canales/wyrescapes/tracks` (no duplicar). Máximo 8 temas por video (con sus `_slowed`), turnándose si hay más; cada track **una sola vez** por
   video, orden al azar distinto en cada uno; primero los originales y después los `_slowed`. La
   duración es la suma (tope de unas 2 h).
 - Una imagen fija por video, sin repetir hasta usarlas todas.
