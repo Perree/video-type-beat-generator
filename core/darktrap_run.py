@@ -15,8 +15,8 @@ def _plan(profile, beats, images, history, day):
 
 
 def _compose(renderer, beat, image, video, thumb, job):
-    """La etiqueta BPM/tono va en el video; la miniatura sale del mismo cuadro sin ella."""
-    renderer(beat, image, video, thumb, dt.label(job['beat']))
+    """Video y miniatura salen del mismo cuadro, sin texto."""
+    renderer(beat, image, video, thumb)
     return thumb if thumb.is_file() else None
 
 

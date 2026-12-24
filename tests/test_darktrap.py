@@ -7,7 +7,7 @@ from types import SimpleNamespace as NS
 import unittest
 from unittest import mock
 
-from PIL import Image, ImageChops
+from PIL import Image
 
 from core import darktrap as dt, darktrap_render, melodic_saint as ms
 from core.darktrap_names import BANK
@@ -83,18 +83,17 @@ class DarkTrapTest(unittest.TestCase):
         self.assertTrue(dt.title('BLACKOUT PROTOCOL').startswith('[FREE] DARK TRAP TYPE BEAT'))
         self.assertLessEqual(sum(len(t) + (2 if ' ' in t else 0) + 1 for t in dt.TAGS), 500)
 
-    def test_description_and_label(self):
+    def test_description(self):
         job = publish(9)[0][8]
         meta = dt.metadata(job)
         self.assertEqual(meta['description'].splitlines()[0],
                          'Buy / Free demo download: https://payhip.com/b/wu3jv')
         self.assertIn(f'Beat: {NAMES[0]} (prod. Melodic Saint)', meta['description'])
-        self.assertEqual(dt.label(job['beat']), '78 BPM · Eb MINOR')
 
     def test_melodic_saint_ignores_dark_beats(self):
         self.assertEqual(ms.list_catalog(dropbox(), ms.BEATS_DIR, beats=True), [])
 
-    def test_frame_size_and_label_only_in_video(self):
+    def test_frame_size_and_thumbnail(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             Image.new('RGB', (600, 800), (200, 30, 50)).save(root / 'photo.png')
@@ -111,10 +110,7 @@ class DarkTrapTest(unittest.TestCase):
 
             with mock.patch.object(darktrap_render.alabama_render, 'render', fake):
                 darktrap_render.render(root / 'beat.mp3', root / 'photo.png', root / 'video.mp4',
-                                       root / 'thumb.jpg', '78 BPM · D MINOR')
-            box = (1100, 980, 1500, 1080)
-            with Image.open(root / 'frame.png') as video, Image.open(root / 'clean.png') as clean:
-                self.assertIsNotNone(ImageChops.difference(video.crop(box), clean.crop(box)).getbbox())
+                                       root / 'thumb.jpg')
             with Image.open(root / 'thumb.jpg') as thumb:
                 self.assertEqual(thumb.size, (1280, 720))
 

@@ -7,6 +7,7 @@ Piloto privado (2026-12-24): `t-td0h5W8dQ`. YouTube rechazó la miniatura propia
 no está verificado por teléfono, como pasó con Alabama): queda la automática.
 
 ## Cómo funciona
+- Imagen sin texto (solo el sello). El piloto muestra una etiqueta de BPM y tono que se quitó.
 - Workflow `darktrap-daily` (08:07 AR). Cada 3 días, 15:00 AR, desde el 2026-12-27; corta a las 16
   publicaciones (`darktrap.Finished`, la corrida termina sin error).
 - Doble llave apagada: variable `DARKTRAP_ENABLED` y `public_enabled` en `config/darktrap.json`.

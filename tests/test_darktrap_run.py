@@ -38,7 +38,7 @@ class Assets:
 class DarkTrapRunTest(unittest.TestCase):
     def setUp(self):
         self.db = DB()
-        self.paths, self.labels, self.uploads = set(), [], []
+        self.paths, self.uploads = set(), []
         Assets.downloads = []
 
         def read(path, dbx):
@@ -59,8 +59,7 @@ class DarkTrapRunTest(unittest.TestCase):
             patcher.start()
             self.addCleanup(patcher.stop)
 
-    def renderer(self, beat, image, output, thumb, label):
-        self.labels.append(label)
+    def renderer(self, beat, image, output, thumb):
         output.write_bytes(b'fake video')
         thumb.write_bytes(b'fake thumb')
 
@@ -84,7 +83,7 @@ class DarkTrapRunTest(unittest.TestCase):
             rows.append(dict(row, youtube_id=f'old{i}'))
         self.db.state, self.db.rev = {'version': 1, 'published': rows, 'pending': None}, '1'
 
-    def test_live_uses_its_own_state_token_label_and_slot(self):
+    def test_live_uses_its_own_state_token_and_slot(self):
         result = self.run_one(mode='live')
         self.assertEqual(result['status'], 'uploaded')
         self.assertEqual(self.paths, {dt.STATE_PATH})
@@ -93,7 +92,6 @@ class DarkTrapRunTest(unittest.TestCase):
         self.assertEqual(upload['publish_at'], '2026-12-27T18:00:00Z')
         self.assertTrue(upload['thumbnail'].endswith('thumbnail.jpg'))
         self.assertTrue(upload['synthetic_media'])
-        self.assertEqual(self.labels, ['78 BPM · Eb MINOR'])
         self.assertEqual(self.db.state['published'][0]['beat_name'], NAMES[0])
         self.assertIsNone(self.db.state['pending'])
         self.assertEqual(self.run_one(mode='live')['status'], 'already')

@@ -33,8 +33,8 @@ no esas cifras.
 4. Link de compra en la primera línea, BPM y tono abajo.
 5. **Cada 3 días, 15:00 AR.**
 
-Valor agregado (mínimo): etiqueta chica `78 BPM · D MINOR` en el video. No en la miniatura: en el
-tamaño de YouTube no se lee y nos aparta del formato que gana.
+Sin texto en la imagen: el usuario descartó la etiqueta de BPM y tono al ver el piloto (24/12).
+Van solo en la descripción.
 
 Los ganadores usan video musical en movimiento de terceros; eso no lo copiamos.
 

@@ -53,14 +53,6 @@ def record(job):
             'background_id': job['background']['id'], 'title_name': job['title_name']}
 
 
-def label(beat):
-    """Etiqueta del video (no de la miniatura): «78 BPM · D MINOR»."""
-    if not beat['key']:
-        return f'{beat["bpm"]} BPM'
-    note, mode = beat['key'].split(' ', 1)
-    return f'{beat["bpm"]} BPM · {note} {mode.upper()}'  # el bemol queda «Eb», no «EB»
-
-
 def title(name):
     quoted = f'"{name}"'
     dark = f'[FREE] DARK TRAP TYPE BEAT - {quoted} | HARD FREESTYLE BEAT | TRAP TYPE BEAT'
