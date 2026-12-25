@@ -5,6 +5,7 @@ from pathlib import PurePosixPath
 from urllib.parse import urlsplit
 
 from core import dropbox_layout, melodic_saint_promos, melodic_saint_tags
+from core.ai_contact import CONTACT
 
 BEATS_DIR = '/Music Production Stuff/AI Beats - Pro'
 BACKGROUNDS_DIR = dropbox_layout.CHANNELS_DIR + '/melodic-saint/fondos'
@@ -160,6 +161,7 @@ def metadata(beat, profile, purchase_url=None, day=None, title_name=None):
     promo = melodic_saint_promos.pick(profile, day) if purchase_url else None
     if promo:
         buy += f'\n\n{promo}'
+    buy += f'\n\n{CONTACT}'
     tags, hashtags = melodic_saint_tags.pick(day, profile.get('schedule_anchor', '1970-01-01'))
     description = profile['description_template'].format(
         name=name, bpm=beat['bpm'], key=beat['key'], purchase_line=buy,

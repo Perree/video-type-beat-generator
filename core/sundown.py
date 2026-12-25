@@ -1,5 +1,6 @@
 """Canal Sundown Silk (Afro x R&B): orden de beats, títulos, registro y textos. Sin red propia."""
 from core import alabama, dropbox_layout, melodic_saint as ms
+from core.ai_contact import CONTACT
 
 BEATS_DIR = '/Music Production Stuff/AI Beats - Pro/Afrowyre/Subidos a Payhip'
 BACKGROUNDS_DIR = dropbox_layout.CHANNELS_DIR + '/afro-rnb/fondos'
@@ -104,7 +105,7 @@ def metadata(job):
     if beat['key']:
         note, mode = beat['key'].split(' ')
         facts += f' | {note} {mode.lower()}'
-    blocks = [f'💰 Buy this beat: {beat["url"]}\n⬇️ Free Demo Download: {beat["url"]}', facts]
+    blocks = [f'💰 Buy this beat: {beat["url"]}\n⬇️ Free Demo Download: {beat["url"]}', CONTACT, facts]
     if job.get('chapters'):
         blocks.append('\n'.join(job['chapters']))
     if name != beat['name']:

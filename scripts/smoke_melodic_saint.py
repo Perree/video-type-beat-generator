@@ -7,6 +7,7 @@ from types import SimpleNamespace as NS
 import wave
 import pytest
 from PIL import Image
+from core.ai_contact import CONTACT
 from core import melodic_saint as ms, melodic_saint_run as run, melodic_saint_render as render, kit_cloud, melodic_saint_payhip as payhip
 
 NAMES=['Fading Memories_132bpm_F#Major_prod_melodicsaint.mp3','After the Last Call_143bpm_F#Minor_prod_melodicsaint.mp3','Never Coming Back_130bpm_GMajor_prod_melodicsaint.mp3','Silent Goodbye_136bpm_EbMinor_prod_melodicsaint.mp3','Empty Promises_137bpm_AMajor_prod_melodicsaint.mp3','Wish You Stayed_146bpm_EbMinor_prod_melodicsaint.mp3']
@@ -89,7 +90,8 @@ def test_titles_and_descriptions():
         assert len(meta['title'])<=100 and ms.script_name(ms.parse_filename(filename)['name']) in meta['title']
         assert meta['description'].startswith('💰 Purchase This Beat: https://payhip.com/b/test\n'
                                               '⬇️ Free Demo Download: https://payhip.com/b/test\n')
-        assert '0:09 Beat' in meta['description'] and '@' not in meta['description']
+        assert '0:09 Beat' in meta['description'] and CONTACT in meta['description']
+        assert '@' not in meta['description'].replace(CONTACT, '')
         assert 'free for profit' not in meta['description'].lower()
 
 def test_payhip_map_and_unmapped_live(fake):

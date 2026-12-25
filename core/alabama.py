@@ -4,6 +4,7 @@ from pathlib import PurePosixPath
 
 from core import dropbox_layout, melodic_saint as ms
 from core.alabama_names import BANK
+from core.ai_contact import CONTACT
 
 BEATS_DIR = '/Music Production Stuff/AI Beats - Pro/Alabama Trap'
 BACKGROUNDS_DIR = dropbox_layout.CHANNELS_DIR + '/alabama/fondos'
@@ -94,5 +95,6 @@ def metadata(job):
         # Mismos términos que la ficha de Payhip: la demo gratis no permite publicar.
         'Free demo is for private evaluation only. '
         'A license is required for release or commercial use.\n'
-        f'{facts}\nBeat: {beat["name"]} (prod. Melodic Saint)\n\n{" ".join(hashtags)}')
+        f'{facts}\nBeat: {beat["name"]} (prod. Melodic Saint)\n\n'
+        f'{CONTACT}\n\n{" ".join(hashtags)}')
     return {'title': title, 'description': description, 'tags': tags}

@@ -1,6 +1,7 @@
 """Canal Dark Saint Beats: rutas, orden fijo de beats, registro y textos. Sin red propia."""
 from core import alabama, dropbox_layout, melodic_saint as ms
 from core.darktrap_names import BANK, DARK_FIRST
+from core.ai_contact import CONTACT
 
 BEATS_DIR = '/Music Production Stuff/AI Beats - Pro/Dark Beats/Subidos a Payhip'
 BACKGROUNDS_DIR = dropbox_layout.CHANNELS_DIR + '/darktrap/fondos'
@@ -72,6 +73,7 @@ def metadata(job):
         'Free demo is for private evaluation only. '
         'A license is required for release or commercial use.\n\n'
         f'{facts}\nBeat: {beat["name"]} (prod. Melodic Saint)\nMore beats: {STORE_URL}\n\n'
+        f'{CONTACT}\n\n'
         'Dark trap type beat / hard freestyle beat.\n\n'
         '#darktraptypebeat #traptypebeat #hardtypebeat')
     return {'title': title(job['title_name']), 'description': description, 'tags': list(TAGS)}
