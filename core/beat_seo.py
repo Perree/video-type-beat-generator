@@ -30,6 +30,7 @@ from core import beat_seen3am_seo
 from core import beat_blackwire_seo
 from core import beat_luvflight_seo
 from core import beat_poppyvibes_seo
+from core import beat_soul_seo
 from core.beat_seo_report import fields, text, texts, moment, parse_report, validate_report
 
 
@@ -71,10 +72,11 @@ MODES = {beat_latin_seo.MODE: (beat_latin_seo, ('{artists}', '{style}')),
          beat_poppyvibes_seo.MODE: (beat_poppyvibes_seo, ('{style}',)),
          beat_rnb_seo.MODE: (beat_rnb_seo, ('{style}',)),
          beat_rnb_seo_v2.MODE: (beat_rnb_seo_v2, ('{style}',)),
+         beat_soul_seo.MODE: (beat_soul_seo, ()),
          beat_matwyre_seo.MODE: (beat_matwyre_seo, ('{style}',))}
 
 # Modes whose title depends on the publication slot (job['slot']).
-SLOT_MODES = (beat_ssj_seo, beat_ey_mat_seo, beat_seen3am_seo)
+SLOT_MODES = (beat_ssj_seo, beat_ey_mat_seo, beat_seen3am_seo, beat_soul_seo)
 
 def _mode(profile):
     entry = MODES.get(profile.get('title_mode'))
@@ -156,7 +158,7 @@ def track_input(track):
 
 def candidates(track, profile, scores, job):
     mode = _mode(profile)
-    if mode is beat_seen3am_seo and job.get('beat_name'):
+    if mode in (beat_seen3am_seo, beat_soul_seo) and job.get('beat_name'):
         return mode.variants(track, profile, job['slot'], job['beat_name'])
     if mode in SLOT_MODES:
         return mode.variants(track, profile, job['slot'])

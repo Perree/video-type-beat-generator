@@ -2735,3 +2735,8 @@ Beats repetidos con nombre nuevo del banco (`docs/ravewavebeatz.nombres.txt`, 20
 Cortes de 1,8 a 2,2 s repartidos entre 44 clips (6 de antes y 38 nuevos). 68 miniaturas nuevas sin texto y con franjas
 negras; las 10 anteriores quedan en `_archivo/ravewavebeatz-miniaturas-2026-12-24` de Dropbox.
 ✅ COMPLETADA (2026-12-24): activado con OK del usuario.
+
+## Segunda vuelta: matwyresoul (2026-12-25)
+Cuatro títulos que rotan uno por video (modo `soul_v1`, con medición a 7 y 28 días) y banco de 200 nombres
+(`docs/matwyresoul.nombres.txt`) para las repeticiones. 97 miniaturas nuevas (154 en total) y sin "2022" en descripción y tags.
+✅ COMPLETADA (2026-12-25): activado con OK del usuario.
