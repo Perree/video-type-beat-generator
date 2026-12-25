@@ -2729,3 +2729,9 @@ Título con artista (`Rema x {style}`, modo `afro_v2`), banco de 200 nombres (`d
 ## Segunda vuelta: wavybeatz (2026-12-24)
 Beats repetidos con nombre nuevo del banco (`docs/sad-melodic.nombres.txt`, 200); título igual. Fondos: 6 apartados y 22 nuevos (46).
 ✅ COMPLETADA (2026-12-24): activado con OK del usuario.
+
+## Segunda vuelta: ravewavebeatz (2026-12-24)
+Beats repetidos con nombre nuevo del banco (`docs/ravewavebeatz.nombres.txt`, 200), en título y descripción; título igual.
+Cortes de 1,8 a 2,2 s repartidos entre 44 clips (6 de antes y 38 nuevos). 68 miniaturas nuevas sin texto y con franjas
+negras; las 10 anteriores quedan en `_archivo/ravewavebeatz-miniaturas-2026-12-24` de Dropbox.
+✅ COMPLETADA (2026-12-24): activado con OK del usuario.

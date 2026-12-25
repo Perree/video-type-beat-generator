@@ -4,6 +4,8 @@ Tags are the producer's classification, not audio analysis: Afro House needs an
 explicit afro house tag, Deep House an explicit deep house tag; anything else
 eligible for the channel is plain House.
 """
+import re
+
 from core.beat_latin_seo import normalized
 from core.beat_names import clean_name
 
@@ -25,13 +27,13 @@ def style(track):
     return 'House'
 
 
-def variants(track, profile):
+def variants(track, profile, name=None):
     current = style(track)
     template = profile['title_template'].replace('{style}', current)
     budget = 100 - len(template.replace('{name}', ''))
     if budget < 1:
         raise ValueError('seo_title_too_long')
-    title = template.replace('{name}', clean_name(track['title'])[:budget].rstrip())
+    title = template.replace('{name}', (name or clean_name(track['title']))[:budget].rstrip())
     tags = list(dict.fromkeys(EXTRA_TAGS[current] + list(profile['tags'])))
     bounded = []
     for tag in tags:
@@ -42,4 +44,7 @@ def variants(track, profile):
 
 
 def description(profile, track, option):
-    return profile['description'].replace('{style}', style(track))
+    value = profile['description'].replace('{style}', style(track))
+    # A renamed repeat must carry the title's name, not the BeatStars one.
+    quoted = re.search(r'"(.+)"', option.get('title', ''))
+    return value.replace('{name}', quoted.group(1)) if quoted else value

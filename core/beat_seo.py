@@ -160,7 +160,8 @@ def candidates(track, profile, scores, job):
         return mode.variants(track, profile, job['slot'], job['beat_name'])
     if mode in SLOT_MODES:
         return mode.variants(track, profile, job['slot'])
-    if mode in (beat_blackwire_seo, beat_luvflight_seo, beat_poppyvibes_seo, beat_afrowyre_seo, beat_sad_seo):
+    if mode in (beat_blackwire_seo, beat_luvflight_seo, beat_poppyvibes_seo, beat_afrowyre_seo, beat_sad_seo,
+                beat_house_seo):
         return mode.variants(track, profile, job.get('beat_name'))
     if mode and mode is not beat_murray_seo:
         return mode.variants(track, profile)
