@@ -2740,3 +2740,9 @@ negras; las 10 anteriores quedan en `_archivo/ravewavebeatz-miniaturas-2026-12-2
 Cuatro títulos que rotan uno por video (modo `soul_v1`, con medición a 7 y 28 días) y banco de 200 nombres
 (`docs/matwyresoul.nombres.txt`) para las repeticiones. 97 miniaturas nuevas (154 en total) y sin "2022" en descripción y tags.
 ✅ COMPLETADA (2026-12-25): activado con OK del usuario.
+
+## Segunda vuelta: lovesickk (2026-12-25)
+El título de siempre alterna con el mismo terminado en `| Smooth R&B Instrumental` (modo `rnb_test_v3`, medición a 7
+y 28 días) y banco de 200 nombres (`docs/lovesickk.nombres.txt`) para las repeticiones. 40 miniaturas nuevas
+(20 con luz roja y 20 cálidas; 55 en total).
+✅ COMPLETADA (2026-12-25): activado con OK del usuario.

@@ -6,7 +6,7 @@ from core.beat_seo_report import validate_report, moment, fields
 from core.beat_rotation import previous_publication
 from core import beat_blackwire_names, beat_blackwire_seo, beat_luvflight_seo, beat_seen3am_seo
 from core import beat_afrowyre_seo, beat_murray_seo, beat_poppyvibes_seo
-from core import beat_house_seo, beat_sad_seo, beat_soul_seo
+from core import beat_house_seo, beat_rnb_seo_v3, beat_sad_seo, beat_soul_seo
 
 # Title modes that rename repeated beats, with the bank each one draws from.
 NAME_BANKS = {beat_blackwire_seo.MODE: {}, beat_luvflight_seo.MODE: beat_blackwire_names.LUVFLIGHT,
@@ -16,7 +16,8 @@ NAME_BANKS = {beat_blackwire_seo.MODE: {}, beat_luvflight_seo.MODE: beat_blackwi
               beat_afrowyre_seo.MODE: beat_blackwire_names.AFROWYRE,
               beat_sad_seo.MODE: beat_blackwire_names.SAD_MELODIC,
               beat_house_seo.MODE: beat_blackwire_names.RAVEWAVE,
-              beat_soul_seo.MODE: beat_blackwire_names.MATWYRESOUL}
+              beat_soul_seo.MODE: beat_blackwire_names.MATWYRESOUL,
+              beat_rnb_seo_v3.MODE: beat_blackwire_names.LOVESICKK}
 
 
 def _cache_date(row, channel, now):

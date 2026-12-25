@@ -8,7 +8,7 @@ from core.beat_names import clean_name
 from core.beat_title import parse_track
 from core import beat_latin_seo, beat_house_seo, beat_indie_seo, beat_club_seo, beat_club_seo_v2, beat_melodic_seo
 from core import beat_melodic_fixed_seo
-from core import beat_rnb_seo, beat_rnb_seo_v2
+from core import beat_rnb_seo, beat_rnb_seo_v2, beat_rnb_seo_v3
 from core import beat_matwyre_seo
 from core import beat_afro_seo
 from core import beat_latin_seo_v2
@@ -72,11 +72,12 @@ MODES = {beat_latin_seo.MODE: (beat_latin_seo, ('{artists}', '{style}')),
          beat_poppyvibes_seo.MODE: (beat_poppyvibes_seo, ('{style}',)),
          beat_rnb_seo.MODE: (beat_rnb_seo, ('{style}',)),
          beat_rnb_seo_v2.MODE: (beat_rnb_seo_v2, ('{style}',)),
+         beat_rnb_seo_v3.MODE: (beat_rnb_seo_v3, ('{style}',)),
          beat_soul_seo.MODE: (beat_soul_seo, ()),
          beat_matwyre_seo.MODE: (beat_matwyre_seo, ('{style}',))}
 
 # Modes whose title depends on the publication slot (job['slot']).
-SLOT_MODES = (beat_ssj_seo, beat_ey_mat_seo, beat_seen3am_seo, beat_soul_seo)
+SLOT_MODES = (beat_ssj_seo, beat_ey_mat_seo, beat_seen3am_seo, beat_soul_seo, beat_rnb_seo_v3)
 
 def _mode(profile):
     entry = MODES.get(profile.get('title_mode'))
@@ -158,7 +159,7 @@ def track_input(track):
 
 def candidates(track, profile, scores, job):
     mode = _mode(profile)
-    if mode in (beat_seen3am_seo, beat_soul_seo) and job.get('beat_name'):
+    if mode in (beat_seen3am_seo, beat_soul_seo, beat_rnb_seo_v3) and job.get('beat_name'):
         return mode.variants(track, profile, job['slot'], job['beat_name'])
     if mode in SLOT_MODES:
         return mode.variants(track, profile, job['slot'])
@@ -280,7 +281,7 @@ def build_snapshot(job, track, channel, now, payload=None, cached=None, *, previ
         'report_hash': digest(report) if report else None,
         'scores': scores, 'candidates': options,
         'selected': dict(eligible[0], description=description(profile, track, eligible[0]))}
-    if _mode(profile) in (beat_rnb_seo, beat_rnb_seo_v2, beat_matwyre_seo):
+    if _mode(profile) in (beat_rnb_seo, beat_rnb_seo_v2, beat_rnb_seo_v3, beat_matwyre_seo):
         snapshot['experiment'] = _mode(profile).experiment(track, profile, snapshot['selected'])
     elif _mode(profile) in SLOT_MODES:
         snapshot['experiment'] = _mode(profile).experiment(track, profile, job['slot'])
@@ -345,7 +346,7 @@ def validate_snapshot(snapshot, job):
                    or not _matches_options(snapshot, job, track, profile,
                                            mode.variants(track, profile, legacy=True), legacy=True)):
         raise ValueError('seo_snapshot_invalid')
-    if mode in (beat_rnb_seo, beat_rnb_seo_v2, beat_matwyre_seo):
+    if mode in (beat_rnb_seo, beat_rnb_seo_v2, beat_rnb_seo_v3, beat_matwyre_seo):
         options = {'legacy': True} if legacy else {}
         if snapshot.get('experiment') != mode.experiment(track, profile, snapshot['selected'], **options):
             raise ValueError('seo_experiment_invalid')
