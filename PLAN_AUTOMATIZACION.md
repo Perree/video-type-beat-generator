@@ -2746,3 +2746,8 @@ El título de siempre alterna con el mismo terminado en `| Smooth R&B Instrument
 y 28 días) y banco de 200 nombres (`docs/lovesickk.nombres.txt`) para las repeticiones. 40 miniaturas nuevas
 (20 con luz roja y 20 cálidas; 55 en total).
 ✅ COMPLETADA (2026-12-25): activado con OK del usuario.
+
+## Segunda vuelta: Kiezah (2026-12-25)
+El título actual alterna con el clásico `(FREE) Club x {estilo} Type Beat - "X" | Melodic Latin House Instrumental`
+(modo `club_v3`, medición a 7 y 28 días) y banco de 200 nombres (`docs/kiezah.nombres.txt`) para las repeticiones.
+✅ COMPLETADA (2026-12-25): activado con OK del usuario.

@@ -34,7 +34,7 @@ def apply_channel_templates(channel, saved):
             allowed.update(('style', 'detail', 'context', 'music_info', 'latin_hashtags'))
         elif profile.get('title_mode') in ('house_v1', 'indie_v1', 'club_v1', 'poppyvibes_v1'):
             allowed.add('style')
-        elif profile.get('title_mode') == 'club_v2':
+        elif profile.get('title_mode') in ('club_v2', 'club_v3'):
             allowed.update(('style', 'detail'))
         elif profile.get('title_mode') in ('emotional_house_v1', 'emotional_house_v2'):
             allowed.update(('style', 'detail', 'title', 'music_info', 'credits', 'house_hashtags'))

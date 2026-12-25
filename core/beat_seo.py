@@ -6,7 +6,7 @@ import re
 import unicodedata
 from core.beat_names import clean_name
 from core.beat_title import parse_track
-from core import beat_latin_seo, beat_house_seo, beat_indie_seo, beat_club_seo, beat_club_seo_v2, beat_melodic_seo
+from core import beat_latin_seo, beat_house_seo, beat_indie_seo, beat_club_seo, beat_club_seo_v2, beat_club_seo_v3, beat_melodic_seo
 from core import beat_melodic_fixed_seo
 from core import beat_rnb_seo, beat_rnb_seo_v2, beat_rnb_seo_v3
 from core import beat_matwyre_seo
@@ -59,6 +59,7 @@ MODES = {beat_latin_seo.MODE: (beat_latin_seo, ('{artists}', '{style}')),
          beat_house_seo.MODE: (beat_house_seo, ('{style}',)),
          beat_club_seo.MODE: (beat_club_seo, ('{style}',)),
          beat_club_seo_v2.MODE: (beat_club_seo_v2, ('{style}', '{detail}')),
+         beat_club_seo_v3.MODE: (beat_club_seo_v3, ('{style}', '{detail}')),
          beat_indie_seo.MODE: (beat_indie_seo, ('{style}',)),
          beat_melodic_seo.MODE: (beat_melodic_seo, ('{style}',)),
          beat_melodic_fixed_seo.MODE: (beat_melodic_fixed_seo, ()),
@@ -77,7 +78,7 @@ MODES = {beat_latin_seo.MODE: (beat_latin_seo, ('{artists}', '{style}')),
          beat_matwyre_seo.MODE: (beat_matwyre_seo, ('{style}',))}
 
 # Modes whose title depends on the publication slot (job['slot']).
-SLOT_MODES = (beat_ssj_seo, beat_ey_mat_seo, beat_seen3am_seo, beat_soul_seo, beat_rnb_seo_v3)
+SLOT_MODES = (beat_ssj_seo, beat_ey_mat_seo, beat_seen3am_seo, beat_soul_seo, beat_rnb_seo_v3, beat_club_seo_v3)
 
 def _mode(profile):
     entry = MODES.get(profile.get('title_mode'))
@@ -159,7 +160,7 @@ def track_input(track):
 
 def candidates(track, profile, scores, job):
     mode = _mode(profile)
-    if mode in (beat_seen3am_seo, beat_soul_seo, beat_rnb_seo_v3) and job.get('beat_name'):
+    if mode in (beat_seen3am_seo, beat_soul_seo, beat_rnb_seo_v3, beat_club_seo_v3) and job.get('beat_name'):
         return mode.variants(track, profile, job['slot'], job['beat_name'])
     if mode in SLOT_MODES:
         return mode.variants(track, profile, job['slot'])
