@@ -28,7 +28,7 @@ def apply_channel_templates(channel, saved):
                     raise ValueError('channel_template_value_invalid')
                 value = value.replace(token, replacement)
         allowed = {'name', 'url', 'music_info'}
-        if profile.get('title_mode') == 'latin_v1':
+        if profile.get('title_mode') in ('latin_v1', 'latin_v3'):
             allowed.update(('artists', 'style', 'bpm', 'key'))
         elif profile.get('title_mode') in ('latin_v2', 'wyrelatin_v1', 'latin_taimet_v1', 'latin_dysmo_v1', 'latin_dysmo_v2', 'latin_dysmo_v3'):
             allowed.update(('style', 'detail', 'context', 'music_info', 'latin_hashtags'))

@@ -12,6 +12,7 @@ from core import beat_rnb_seo, beat_rnb_seo_v2, beat_rnb_seo_v3
 from core import beat_matwyre_seo
 from core import beat_afro_seo
 from core import beat_latin_seo_v2
+from core import beat_latin_seo_v3
 from core import beat_guitar_seo
 from core import beat_koena_seo
 from core import beat_latin_taimet_seo
@@ -50,6 +51,7 @@ MODES = {beat_latin_seo.MODE: (beat_latin_seo, ('{artists}', '{style}')),
          beat_guitar_seo.MODE: (beat_guitar_seo, ('{style}',)),
          beat_koena_seo.MODE: (beat_koena_seo, ('{style}',)),
          beat_latin_seo_v2.MODE: (beat_latin_seo_v2, ('{style}', '{detail}')),
+         beat_latin_seo_v3.MODE: (beat_latin_seo_v3, ('{artists}', '{style}')),
          beat_latin_taimet_seo.MODE: (beat_latin_taimet_seo, ('{style}',)),
          beat_latin_dysmo_seo.MODE: (beat_latin_dysmo_seo, ('{style}', '{detail}')),
          beat_latin_dysmo_default_seo.MODE: (beat_latin_dysmo_default_seo, ('{style}', '{detail}')),
@@ -78,7 +80,7 @@ MODES = {beat_latin_seo.MODE: (beat_latin_seo, ('{artists}', '{style}')),
          beat_matwyre_seo.MODE: (beat_matwyre_seo, ('{style}',))}
 
 # Modes whose title depends on the publication slot (job['slot']).
-SLOT_MODES = (beat_ssj_seo, beat_ey_mat_seo, beat_seen3am_seo, beat_soul_seo, beat_rnb_seo_v3, beat_club_seo_v3)
+SLOT_MODES = (beat_ssj_seo, beat_ey_mat_seo, beat_seen3am_seo, beat_soul_seo, beat_rnb_seo_v3, beat_club_seo_v3, beat_latin_seo_v3)
 
 def _mode(profile):
     entry = MODES.get(profile.get('title_mode'))
@@ -160,7 +162,7 @@ def track_input(track):
 
 def candidates(track, profile, scores, job):
     mode = _mode(profile)
-    if mode in (beat_seen3am_seo, beat_soul_seo, beat_rnb_seo_v3, beat_club_seo_v3) and job.get('beat_name'):
+    if mode in (beat_seen3am_seo, beat_soul_seo, beat_rnb_seo_v3, beat_club_seo_v3, beat_latin_seo_v3) and job.get('beat_name'):
         return mode.variants(track, profile, job['slot'], job['beat_name'])
     if mode in SLOT_MODES:
         return mode.variants(track, profile, job['slot'])

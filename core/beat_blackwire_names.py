@@ -24,6 +24,7 @@ RAVEWAVE = {'path': DOCS / 'ravewavebeatz.nombres.txt', 'case': str}
 MATWYRESOUL = {'path': DOCS / 'matwyresoul.nombres.txt', 'case': str}
 LOVESICKK = {'path': DOCS / 'lovesickk.nombres.txt', 'case': str}
 KIEZAH = {'path': DOCS / 'kiezah.nombres.txt', 'case': str}
+MATTWYYRE = {'path': DOCS / 'mattwyyre.nombres.txt', 'case': str}
 EMOTIONAL_HOUSE = {'path': DOCS / 'emotional-house.nombres.txt', 'case': str}
 EXHAUSTED = 'name_bank_exhausted'
 _QUOTED = re.compile(r'“(.+)”')
