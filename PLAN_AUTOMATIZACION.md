@@ -2755,4 +2755,4 @@ El título actual alterna con el clásico `(FREE) Club x {estilo} Type Beat - "X
 ## Segunda vuelta: emotional-house (2026-12-26)
 El título queda igual (`emotional_house_v2`); las repeticiones toman nombre nuevo de `docs/emotional-house.nombres.txt`
 (200 nombres).
-✅ COMPLETADA (2026-12-26): activado con OK del usuario. Videos: 14 clips nuevos en Dropbox (9→23).
+✅ COMPLETADA (2026-12-26): activado con OK del usuario. Videos: 17 clips nuevos en Dropbox (9→26).
