@@ -25,6 +25,7 @@ from core import beat_emotional_house_seo_v2
 from core import beat_afrowyre_seo
 from core import beat_murray_seo
 from core import beat_wyrelatin_seo
+from core import beat_wyrelatin_seo_v2
 from core import beat_ssj_seo
 from core import beat_ey_mat_seo
 from core import beat_seen3am_seo
@@ -45,6 +46,7 @@ PLACEHOLDERS = ('{name}', '{url}', '{music_info}', '{chapters}')
 # Opt-in title modes: module and the placeholders its title template must contain.
 MODES = {beat_latin_seo.MODE: (beat_latin_seo, ('{artists}', '{style}')),
          beat_wyrelatin_seo.MODE: (beat_wyrelatin_seo, ('{style}', '{detail}')),
+         beat_wyrelatin_seo_v2.MODE: (beat_wyrelatin_seo_v2, ('{style}', '{detail}')),
          beat_emotional_house_seo.MODE: (beat_emotional_house_seo, ('{style}', '{detail}')),
          beat_emotional_house_seo_v2.MODE: (beat_emotional_house_seo_v2, ('{style}', '{detail}')),
          beat_sad_seo.MODE: (beat_sad_seo, ('{style}',)),
@@ -167,7 +169,8 @@ def candidates(track, profile, scores, job):
     if mode in SLOT_MODES:
         return mode.variants(track, profile, job['slot'])
     if mode in (beat_blackwire_seo, beat_luvflight_seo, beat_poppyvibes_seo, beat_afrowyre_seo, beat_sad_seo,
-                beat_house_seo, beat_emotional_house_seo_v2, beat_latin_dysmo_afro_seo):
+                beat_house_seo, beat_emotional_house_seo_v2, beat_latin_dysmo_afro_seo,
+                beat_wyrelatin_seo_v2):
         return mode.variants(track, profile, job.get('beat_name'))
     if mode and mode is not beat_murray_seo:
         return mode.variants(track, profile)
