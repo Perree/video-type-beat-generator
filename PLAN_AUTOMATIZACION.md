@@ -2764,4 +2764,4 @@ suma Roa; las repeticiones toman nombre de `docs/mattwyyre.nombres.txt` (200).
 
 ## Segunda vuelta: islabeatz (2026-12-26)
 Título sin cambios (`latin_dysmo_v3`); las repeticiones toman nombre de `docs/islabeatz.nombres.txt` (200).
-✅ COMPLETADA (2026-12-26): activado con OK del usuario. Imágenes sin revisar todavía.
+✅ COMPLETADA (2026-12-26): activado con OK del usuario. 30 fondos nuevos en Dropbox (17→47).
