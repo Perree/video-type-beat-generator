@@ -44,7 +44,7 @@ def _keywords(track, profile, musical_context=None):
     return tags
 
 
-def variants(track, profile, *, musical_context=None):
+def variants(track, profile, *, musical_context=None, name=None):
     style, mood, artists = musical_context if musical_context is not None else latin.context(track)
     musical = ((mood + ' ') if mood else '') + style
     label = ' x '.join(artists) if artists else musical
@@ -53,7 +53,10 @@ def variants(track, profile, *, musical_context=None):
     budget = 100 - len(template.replace('{name}', ''))
     if budget < 1:
         raise ValueError('seo_title_too_long')
-    name = clean_name(parse(track['title'])['name'])[:budget].rstrip()
+    # A repeat brings a new name from the bank; a first upload keeps the BeatStars one.
+    if not name or name == clean_name(track['title']):
+        name = clean_name(parse(track['title'])['name'])
+    name = name[:budget].rstrip()
     title = template.replace('{name}', name)
     tags = _keywords(track, profile, musical_context)
     return [dict(title=title, tags=tags[i:] + tags[:i]) for i in range(len(tags))]

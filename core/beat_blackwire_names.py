@@ -1,4 +1,4 @@
-"""Name bank (BLACKWIRE, luvflight, Seen 3AM, poppyvibes, MurrayBeats, AfroWyre, wavybeatz, RaveWave, matwyresoul, lovesickk, Kiezah, emotional-house): a repeated beat goes out under a new name.
+"""Name bank (BLACKWIRE, luvflight, Seen 3AM, poppyvibes, MurrayBeats, AfroWyre, wavybeatz, RaveWave, matwyresoul, lovesickk, Kiezah, emotional-house, mattwyyre, IslaBeats): a repeated beat goes out under a new name.
 
 A beat the channel never uploaded keeps its BeatStars name. A repeat takes the first name of
 the channel's bank (``docs/blackwire.nombres.txt`` by default) that no job of the channel used; once the bank is spent, the least
@@ -25,6 +25,7 @@ MATWYRESOUL = {'path': DOCS / 'matwyresoul.nombres.txt', 'case': str}
 LOVESICKK = {'path': DOCS / 'lovesickk.nombres.txt', 'case': str}
 KIEZAH = {'path': DOCS / 'kiezah.nombres.txt', 'case': str}
 MATTWYYRE = {'path': DOCS / 'mattwyyre.nombres.txt', 'case': str}
+ISLABEATZ = {'path': DOCS / 'islabeatz.nombres.txt', 'case': str}
 EMOTIONAL_HOUSE = {'path': DOCS / 'emotional-house.nombres.txt', 'case': str}
 EXHAUSTED = 'name_bank_exhausted'
 _QUOTED = re.compile(r'“(.+)”')

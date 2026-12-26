@@ -32,8 +32,8 @@ def context(track, *, defaults=False):
     return style, mood, artists
 
 
-def variants(track, profile):
-    return dysmo.variants(track, profile, musical_context=context(track, defaults=True))
+def variants(track, profile, name=None):
+    return dysmo.variants(track, profile, musical_context=context(track, defaults=True), name=name)
 
 
 def description(profile, track, option):
