@@ -164,7 +164,7 @@ def track_input(track):
 
 def candidates(track, profile, scores, job):
     mode = _mode(profile)
-    if mode in (beat_seen3am_seo, beat_soul_seo, beat_rnb_seo_v3, beat_club_seo_v3, beat_latin_seo_v3) and job.get('beat_name'):
+    if mode in (beat_ey_mat_seo, beat_seen3am_seo, beat_soul_seo, beat_rnb_seo_v3, beat_club_seo_v3, beat_latin_seo_v3) and job.get('beat_name'):
         return mode.variants(track, profile, job['slot'], job['beat_name'])
     if mode in SLOT_MODES:
         return mode.variants(track, profile, job['slot'])

@@ -138,7 +138,7 @@ def render_reserved(cloud, job_id, track, channel, genre, profile_url, dropbox,
                              'seconds': spec['intro']['seconds']}
                 montage = render_montage(audio, video, seconds, videos, spec, root, dropbox, tools, job_id,
                                          checkpoint=lambda: store.renew(owner, ttl=3600), intro=intro,
-                                         title=clean_name(track['title']) if track.get('title') else None,
+                                         title=job.get('beat_name') or (clean_name(track['title']) if track.get('title') else None),
                                          sections=parts if spec.get('section_cuts') else None)
                 if not custom_thumbnail and not image:
                     thumbnail_frame(montage['first_clip'], source_image, tools)

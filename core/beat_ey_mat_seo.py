@@ -1,7 +1,8 @@
 """ey mat (Juice WRLD) titles: own vs. competitor format A/B, year from the publication day.
 
 Slot index = days since `test_start` (Buenos Aires publication day), so a snapshot
-can always be replayed. Even slots use `title_template` (own format), odd slots
+can always be replayed. A repeated beat takes a new name from
+``docs/ey-mat.nombres.txt`` (see ``beat_blackwire_names``). Even slots use `title_template` (own format), odd slots
 `alt_title_template` (competitor format). When two years are valid (Nov–Dec) the
 pattern is own/Y, competitor/Y+1, own/Y+1, competitor/Y so both formats get both years.
 """
@@ -60,12 +61,12 @@ def plan(profile, slot):
             'slot_index': index, 'publication_day': day.isoformat()}
 
 
-def _title(track, profile, chosen):
+def _title(track, profile, chosen, name=None):
     template = _templates(profile)[chosen['format']].replace('{year}', chosen['year'])
     budget = TITLE_LIMIT - len(template.replace('{name}', ''))
     if budget < 1:
         raise ValueError('seo_title_too_long')
-    return template.replace('{name}', clean_name(track['title'])[:budget].rstrip())
+    return template.replace('{name}', (name or clean_name(track['title']))[:budget].rstrip())
 
 
 def _tags(profile, year):
@@ -82,10 +83,10 @@ def _tags(profile, year):
     return bounded
 
 
-def variants(track, profile, slot):
-    """Fixed title for the slot; repeats only rotate the tag order."""
+def variants(track, profile, slot, name=None):
+    """Fixed title for the slot; repeats take a bank name and rotate the tag order."""
     chosen = plan(profile, slot)
-    title = _title(track, profile, chosen)
+    title = _title(track, profile, chosen, name)
     tags = _tags(profile, chosen['year'])
     return [{'title': title, 'tags': tags[i:] + tags[:i]} for i in range(max(1, len(tags)))]
 

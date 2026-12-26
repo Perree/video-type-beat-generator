@@ -2770,3 +2770,8 @@ Título sin cambios (`latin_dysmo_v3`); las repeticiones toman nombre de `docs/i
 Modo `wyrelatin_v2`: el título de antes con `(FREE)` adelante; las repeticiones toman nombre de `docs/wyrelatinbeatz.nombres.txt` (200).
 12 beats que se habían subido a mano quedaron en el historial (`manual_upload`; las dos "Aventura" marcadas, hay un solo video).
 ✅ COMPLETADA (2026-12-26): activado con OK del usuario. 30 fotos nuevas en Dropbox (16→46). Simulación remota 51993513315 OK.
+
+## Segunda vuelta: ey mat (2026-12-26)
+Título sin cambios (`ey_mat_v1`); las repeticiones toman nombre de `docs/ey-mat.nombres.txt` (200, tomados de Taigen),
+también en el texto sobre el video. Imágenes sin cambios (60 miniaturas). Hay beats sin publicar para unos 2 años.
+✅ COMPLETADA (2026-12-26): activado con OK del usuario. Sin cambios de configuración en Dropbox.

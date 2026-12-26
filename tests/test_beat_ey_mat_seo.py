@@ -8,6 +8,7 @@ import unittest
 from core import beat_ey_mat_seo
 from core.beat_schema import identity
 from core.beat_seo import build_snapshot, fill_chapters, manual_profile, validate_snapshot
+from core.beat_seo_store import NAME_BANKS
 
 NOW = '2026-11-19T12:00:00+00:00'
 DOC = json.loads(Path('docs/ey-mat.seo.json').read_text(encoding='utf-8'))
@@ -190,6 +191,22 @@ class EyMatSnapshotTests(unittest.TestCase):
         self.assertEqual(set(counts), {('own', '2026'), ('own', '2027'),
                                        ('competitor', '2026'), ('competitor', '2027')})
         self.assertGreaterEqual(min(counts.values()), 10)
+
+
+class EyMatNameBankTests(unittest.TestCase):
+    def test_repeat_takes_the_bank_name_in_title_and_description(self):
+        when = slot('2027-01-09')
+        repeat = dict(job(TRACK, when, cycle=2), beat_name='Closure')
+        snapshot, _ = build_snapshot(repeat, TRACK, CHANNEL, NOW)
+        validate_snapshot(snapshot, repeat)
+        selected = snapshot['selected']
+        self.assertIn('"Closure"', selected['title'])
+        self.assertNotIn('Lost Souls', selected['title'] + selected['description'])
+
+    def test_bank_is_registered_with_200_unique_names(self):
+        path = NAME_BANKS['ey_mat_v1']['path']
+        names = [n.strip() for n in path.read_text(encoding='utf-8').splitlines() if n.strip()]
+        self.assertEqual((len(names), len({n.casefold() for n in names})), (200, 200))
 
 
 if __name__ == '__main__':

@@ -5,7 +5,7 @@ from core.beat_video import reserved_job
 from core.beat_seo_report import validate_report, moment, fields
 from core.beat_rotation import previous_publication
 from core import beat_blackwire_names, beat_blackwire_seo, beat_luvflight_seo, beat_seen3am_seo
-from core import beat_afrowyre_seo, beat_murray_seo, beat_poppyvibes_seo
+from core import beat_ey_mat_seo, beat_afrowyre_seo, beat_murray_seo, beat_poppyvibes_seo
 from core import beat_latin_dysmo_afro_seo, beat_latin_seo_v3, beat_club_seo_v3, beat_emotional_house_seo_v2, beat_house_seo, beat_rnb_seo_v3, beat_sad_seo, beat_soul_seo, beat_wyrelatin_seo_v2
 
 # Title modes that rename repeated beats, with the bank each one draws from.
@@ -16,6 +16,7 @@ NAME_BANKS = {beat_blackwire_seo.MODE: {}, beat_luvflight_seo.MODE: beat_blackwi
               beat_afrowyre_seo.MODE: beat_blackwire_names.AFROWYRE,
               beat_sad_seo.MODE: beat_blackwire_names.SAD_MELODIC,
               beat_house_seo.MODE: beat_blackwire_names.RAVEWAVE,
+              beat_ey_mat_seo.MODE: beat_blackwire_names.EY_MAT,
               beat_soul_seo.MODE: beat_blackwire_names.MATWYRESOUL,
               beat_rnb_seo_v3.MODE: beat_blackwire_names.LOVESICKK,
               beat_wyrelatin_seo_v2.MODE: beat_blackwire_names.WYRELATIN,
