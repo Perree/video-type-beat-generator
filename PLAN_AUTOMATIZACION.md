@@ -2751,3 +2751,8 @@ y 28 días) y banco de 200 nombres (`docs/lovesickk.nombres.txt`) para las repet
 El título actual alterna con el clásico `(FREE) Club x {estilo} Type Beat - "X" | Melodic Latin House Instrumental`
 (modo `club_v3`, medición a 7 y 28 días) y banco de 200 nombres (`docs/kiezah.nombres.txt`) para las repeticiones.
 ✅ COMPLETADA (2026-12-25): activado con OK del usuario.
+
+## Segunda vuelta: emotional-house (2026-12-26)
+El título queda igual (`emotional_house_v2`); las repeticiones toman nombre nuevo de `docs/emotional-house.nombres.txt`
+(200 nombres).
+✅ COMPLETADA (2026-12-26): activado con OK del usuario. Videos del canal sin revisar todavía.

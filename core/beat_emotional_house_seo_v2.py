@@ -1,7 +1,10 @@
-"""Preserve meaningful FREE in catalog names; v1 snapshots remain replayable."""
+"""Preserve meaningful FREE in catalog names; v1 snapshots remain replayable.
+
+A repeated beat takes a new name from ``docs/emotional-house.nombres.txt``.
+"""
 import re
 from core import beat_emotional_house_seo as previous
-from core.beat_emotional_house_seo import TOKENS, description
+from core.beat_emotional_house_seo import TOKENS
 from core.beat_names import clean_name
 
 MODE = 'emotional_house_v2'
@@ -16,5 +19,12 @@ def catalog_name(title):
     return clean_name(name)
 
 
-def variants(track, profile):
-    return previous.variants(track, profile, name=catalog_name(track['title']))
+def variants(track, profile, name=None):
+    return previous.variants(track, profile, name=name or catalog_name(track['title']))
+
+
+def description(profile, track, option):
+    """A renamed repeat must carry the title's name, not the BeatStars one."""
+    value = previous.description(profile, track, option)
+    quoted = re.search(r'"(.+)"', option.get('title', ''))
+    return value.replace('{name}', quoted.group(1)) if quoted else value
