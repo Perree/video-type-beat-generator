@@ -2760,4 +2760,4 @@ El título queda igual (`emotional_house_v2`); las repeticiones toman nombre nue
 ## Segunda vuelta: mattwyyre (2026-12-26)
 Modo `latin_v3`: alterna `(FREE) {dupla} - "NOMBRE" | {estilo} Type Beat {año}` y `{artista} Type Beat - "NOMBRE" | {estilo} Type Beat`;
 suma Roa; las repeticiones toman nombre de `docs/mattwyyre.nombres.txt` (200).
-✅ COMPLETADA (2026-12-26): activado con OK del usuario. Imágenes sin revisar todavía.
+✅ COMPLETADA (2026-12-26): activado con OK del usuario. 30 fondos nuevos en Dropbox (18→48).
