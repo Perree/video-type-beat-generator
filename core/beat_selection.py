@@ -1,6 +1,7 @@
 """Channel eligibility only; selection tags are independent of SEO metadata."""
 from core.beat_afro import is_afro
 from core.beat_matwyre import SELECTION as MATWYRE, matches as matwyre_matches
+from core.beat_matwyre_niche import SELECTION as NICHE, matches as niche_matches
 from core.beat_guitar import SELECTION as GUITAR, matches as guitar_matches
 import re
 
@@ -41,6 +42,10 @@ def eligible_tracks(channel, tracks):
         tags = track.get('tags', [])
         if GUITAR in wanted:
             if guitar_matches(track):
+                result.append(track)
+            continue
+        if NICHE in wanted:
+            if niche_matches(track):
                 result.append(track)
             continue
         if MATWYRE in wanted:

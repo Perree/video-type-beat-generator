@@ -9,6 +9,7 @@ from core.beat_performance import performance, choose
 from core.beat_selection import eligible_tracks
 from core.beat_swap import unusable_tracks
 from core.beat_matwyre import SELECTION as MATWYRE, balanced
+from core.beat_matwyre_niche import SELECTION as NICHE
 
 
 def slots(channel, now):
@@ -105,7 +106,7 @@ def plan(config, state, tracks, now, *, seed=None, reports=None, occupied_days=(
                          and identity(tid, cid, cycle, slot) not in existing_ids]
             if not available:
                 continue
-            if MATWYRE in {t.casefold() for t in ch.get('selection_tags', [])}:
+            if {MATWYRE, NICHE} & {t.casefold() for t in ch.get('selection_tags', [])}:
                 available = balanced(available, {t['id']: t for t in pools[cid]}, history)
             # Missing performance data: oldest public use first, stable ID ties.
             def lru(tid):

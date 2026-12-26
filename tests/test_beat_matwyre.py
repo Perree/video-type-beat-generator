@@ -211,6 +211,31 @@ class MatwyreTests(unittest.TestCase):
         self.assertIsNone(sample['ctr'])
         self.assertEqual(collect(cloud, ch['id'], reader, '2026-11-15T12:00:00+00:00'), 0)
 
+    def test_niche_mode_uses_only_four_artists_and_skips_trap(self):
+        from core import beat_matwyre_niche as niche
+        ch = channel()
+        ch['selection_tags'] = [niche.SELECTION]
+        ch['seo']['title_mode'] = niche.MODE
+        self.assertEqual(eligible_tracks(ch, [track(['hard trap'])]), [])
+        for i, tags in enumerate([['sad', 'guitar'], ['duki', 'melodic'], ['khea', '3am'], ['rnb']]):
+            t = track(tags, 'TK' + str(i))
+            self.assertEqual(eligible_tracks(ch, [t]), [t])
+            options = seo.variants(t, ch['seo'])
+            self.assertGreater(len(options), 1)
+            for option in options:
+                pair = option['title'].split(' Type Beat')[0][7:].split(' x ')
+                self.assertEqual(len(set(pair)), 2)
+                self.assertTrue(set(pair) <= set(niche.ARTISTS), pair)
+                self.assertEqual(option['tags'][:2], [name.lower() + ' type beat' for name in pair])
+                text = seo.description(ch['seo'], t, option)
+                self.assertIn(' x '.join(pair) + ' type beat', text)
+            j = dict(id='job' + str(i), channel=ch['id'], track_id=t['id'], cycle=1)
+            snap, _ = build_snapshot(j, t, ch, NOW)
+            self.assertEqual(snap['experiment']['version'], niche.MODE)
+            self.assertEqual(validate_snapshot(snap, j), snap)
+            old, _ = build_snapshot(j, t, channel(), NOW)
+            self.assertEqual(validate_snapshot(old, j), old)
+
 
 if __name__ == '__main__':
     unittest.main()

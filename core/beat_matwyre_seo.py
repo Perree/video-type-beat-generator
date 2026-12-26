@@ -2,6 +2,7 @@
 import hashlib
 import re
 from core.beat_matwyre import context, ARTISTS, MELODIC, SAD, CHILL, RNB, GUITAR, HARD, TRAP, EMO
+from core import beat_matwyre_niche as niche
 from core.beat_names import clean_name
 from core.beat_title import parse, parse_track
 
@@ -35,15 +36,17 @@ FALLBACK_GENRE = {'melodic': 'Melodic', 'emotional': 'Emotional', 'trap': 'Trap'
 VARIANTS = 3
 
 
-def _pairs(track, info):
+def _pairs(track, info, profile):
     """Always two artists: tag-backed ones first, the rest filled from the roster.
 
     Variants only rotate the artists; the title format never changes.
     """
+    seed = int(hashlib.sha256((MODE + ':' + track['id']).encode()).hexdigest()[:8], 16)
+    if profile.get('title_mode') == niche.MODE:
+        return niche.pairs(info, seed, VARIANTS)
     pool = [n for n, _ in ARTISTS if not (info['family'] == 'trap' and n == 'Milo J')]
     known = list(info['artists'])
     others = [n for n in pool if n not in known]
-    seed = int(hashlib.sha256((MODE + ':' + track['id']).encode()).hexdigest()[:8], 16)
     shift = seed % len(others)
     others = others[shift:] + others[:shift]
     if len(known) >= 2:
@@ -77,7 +80,7 @@ def _legacy_titles(info, profile):
 
 
 def _pair_titles(track, info, profile):
-    pairs = _pairs(track, info)
+    pairs = _pairs(track, info, profile)
     detail = _genre(info)
     templates = [('pair', profile['title_template'].replace('{style}', ' x '.join(pair))
                   .replace('{detail}', detail)) for pair in pairs]
@@ -85,6 +88,14 @@ def _pair_titles(track, info, profile):
     keywords.append(detail.lower() + ' type beat')
     keywords.append(' x '.join(a.lower() for a in pairs[0]) + ' type beat')
     return templates, keywords
+
+
+def _bounded(words):
+    bounded = []
+    for tag in dict.fromkeys(words):
+        if sum(len(t) + (2 if ' ' in t else 0) + 1 for t in bounded + [tag]) <= 450:
+            bounded.append(tag)
+    return bounded
 
 
 def _options(track, profile, *, legacy=False):
@@ -99,17 +110,15 @@ def _options(track, profile, *, legacy=False):
             keywords.append(keyword)
     if tags & {'acoustic guitar', 'acoustic gtr'}:
         keywords.append('acoustic guitar type beat')
-    bounded = []
-    for tag in dict.fromkeys(keywords + profile['tags']):
-        if sum(len(t) + (2 if ' ' in t else 0) + 1 for t in bounded + [tag]) <= 450:
-            bounded.append(tag)
     options = []
     for family, template in templates:
         budget = 100 - len(template.replace('{name}', ''))
         if budget < 1:
             raise ValueError('seo_title_too_long')
-        option = {'title': template.replace('{name}', _name(track)[:budget].rstrip()),
-                  'tags': bounded}
+        title = template.replace('{name}', _name(track)[:budget].rstrip())
+        words = (niche.keywords(title, keywords)
+                 if not legacy and profile.get('title_mode') == niche.MODE else keywords)
+        option = {'title': title, 'tags': _bounded(words + profile['tags'])}
         if not any(row[1]['title'] == option['title'] for row in options):
             options.append((family, option))
     offset = int(hashlib.sha256((MODE + ':' + track['id']).encode()).hexdigest()[:8], 16) % len(options)
@@ -123,13 +132,15 @@ def variants(track, profile, *, legacy=False):
 def experiment(track, profile, selected, *, legacy=False):
     family = next(f for f, o in _options(track, profile, legacy=legacy) if
                   o['title'] == selected['title'] and o['tags'] == selected['tags'])
-    return {'version': MODE, 'family': family, 'allocation': 'track_sha256',
+    return {'version': profile.get('title_mode', MODE), 'family': family, 'allocation': 'track_sha256',
             'source_tags': list(track['tags']), 'repertory': context(track)['family']}
 
 
 def description(profile, track, option, *, legacy=False):
     info = context(track)
-    artists = info['artists'] if legacy else _pairs(track, info)[0]
+    artists = info['artists'] if legacy else _pairs(track, info, profile)[0]
+    if not legacy and profile.get('title_mode') == niche.MODE:
+        artists = niche.title_pair(option.get('title', '')) or artists
     style = ' x '.join(artists) or info['genre'] or info['detail']
     details = [info['genre'], info['detail']]
     sentence = f'{style} type beat para escribir y grabar voces.'

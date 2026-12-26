@@ -79,7 +79,8 @@ MODES = {beat_latin_seo.MODE: (beat_latin_seo, ('{artists}', '{style}')),
          beat_rnb_seo_v2.MODE: (beat_rnb_seo_v2, ('{style}',)),
          beat_rnb_seo_v3.MODE: (beat_rnb_seo_v3, ('{style}',)),
          beat_soul_seo.MODE: (beat_soul_seo, ()),
-         beat_matwyre_seo.MODE: (beat_matwyre_seo, ('{style}',))}
+         beat_matwyre_seo.MODE: (beat_matwyre_seo, ('{style}',)),
+         beat_matwyre_seo.niche.MODE: (beat_matwyre_seo, ('{style}',))}
 
 # Modes whose title depends on the publication slot (job['slot']).
 SLOT_MODES = (beat_ssj_seo, beat_ey_mat_seo, beat_seen3am_seo, beat_soul_seo, beat_rnb_seo_v3, beat_club_seo_v3, beat_latin_seo_v3)

@@ -2775,3 +2775,9 @@ Modo `wyrelatin_v2`: el título de antes con `(FREE)` adelante; las repeticiones
 Título sin cambios (`ey_mat_v1`); las repeticiones toman nombre de `docs/ey-mat.nombres.txt` (200, tomados de Taigen),
 también en el texto sobre el video. Imágenes sin cambios (60 miniaturas). Hay beats sin publicar para unos 2 años.
 ✅ COMPLETADA (2026-12-26): activado con OK del usuario. Sin cambios de configuración en Dropbox.
+
+## Segunda vuelta: matwyrebeats (2026-12-26)
+Nicho nuevo, modo `matwyre_v2` (selección `matwyre:v2`): duplas solo entre Khea, 3AM, Seven Kayne y Milo J, sin beats de trap.
+Mismo formato de título. `matwyre_v1` queda para lo ya publicado y para los 6 programados hasta el 08/01/2027.
+Sin banco de nombres todavía (350 sin publicar; la primera repetición cae cerca de abril de 2029). Imágenes sin cambios (24).
+✅ COMPLETADA (2026-12-26): activado con OK del usuario; cambia el modo del canal en Dropbox (con backup).

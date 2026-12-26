@@ -21,7 +21,7 @@ def apply_channel_templates(channel, saved):
         for token, replacement in (
             ('{channel}', channel['id']), ('{socials}', saved.get('socials', '')),
             ('{hashtags}', saved.get('hashtags', '')), ('{tags}', ', '.join(profile['tags']))):
-            if token == '{hashtags}' and profile.get('title_mode') == 'matwyre_v1':
+            if token == '{hashtags}' and profile.get('title_mode') in ('matwyre_v1', 'matwyre_v2'):
                 continue
             if token in value:
                 if not isinstance(replacement, str):
@@ -48,7 +48,7 @@ def apply_channel_templates(channel, saved):
             allowed.update(('year', 'title', 'music', 'producers'))
         elif profile.get('title_mode') in ('rnb_test_v1', 'rnb_test_v2', 'rnb_test_v3'):
             allowed.update(('style', 'context', 'music_info'))
-        elif profile.get('title_mode') == 'matwyre_v1':
+        elif profile.get('title_mode') in ('matwyre_v1', 'matwyre_v2'):
             allowed.update(('style', 'detail', 'context', 'music_info', 'credits', 'hashtags'))
         if set(re.findall(r'\{([^{}]+)\}', value)) - allowed:
             raise ValueError('channel_template_placeholder_unsupported')
