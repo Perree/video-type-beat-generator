@@ -2765,3 +2765,8 @@ suma Roa; las repeticiones toman nombre de `docs/mattwyyre.nombres.txt` (200).
 ## Segunda vuelta: islabeatz (2026-12-26)
 Título sin cambios (`latin_dysmo_v3`); las repeticiones toman nombre de `docs/islabeatz.nombres.txt` (200).
 ✅ COMPLETADA (2026-12-26): activado con OK del usuario. 30 fondos nuevos en Dropbox (17→47).
+
+## Segunda vuelta: wyrelatinbeatz (2026-12-26)
+Modo `wyrelatin_v2`: el título de antes con `(FREE)` adelante; las repeticiones toman nombre de `docs/wyrelatinbeatz.nombres.txt` (200).
+12 beats que se habían subido a mano quedaron en el historial (`manual_upload`; las dos "Aventura" marcadas, hay un solo video).
+✅ COMPLETADA (2026-12-26): activado con OK del usuario. 30 fotos nuevas en Dropbox (16→46). Simulación remota 51993513315 OK.
