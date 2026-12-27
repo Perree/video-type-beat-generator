@@ -2782,3 +2782,10 @@ Mismo formato de título. `matwyre_v1` queda para lo ya publicado y para los 6 p
 Sin banco de nombres todavía (350 sin publicar; la primera repetición cae cerca de abril de 2029). Imágenes: 45 (se sumaron 21 ilustraciones de Pinterest el 2026-12-26, aprobadas por el usuario; son de terceros).
 ✅ COMPLETADA (2026-12-26): activado con OK del usuario; cambia el modo del canal en Dropbox (con backup).
 El 30/12 estaba programado un beat de trap que quedó fuera de la selección: se reemplazó por uno del nicho (backup del estado hecho).
+
+## Segunda vuelta: guitar-trap (2026-12-27)
+Formato visual nuevo: franjas negras anchas (`video_fit: square`), cortes de 2 s repartidos entre 31 videoclips
+oficiales (`spread_clips`), carpeta `guitar-trap/clips-2s` en Dropbox. `fondos` queda igual (la usa mat-produced-this-one).
+Los videoclips son de terceros. Título sin cambios (`koena_v1`) y sin banco de nombres todavía: hace falta antes de la
+primera repetición (cerca de julio de 2028) o las repeticiones fallan con `repeat_seo_unchanged`.
+✅ COMPLETADA (2026-12-27): activado con OK del usuario (configuración en Dropbox, con backup). Simulación local con los videos de Dropbox OK.

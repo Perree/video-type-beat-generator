@@ -152,3 +152,5 @@ La simulación remota adicional `42433527359` se canceló mientras estaba en
 cola detrás de otra corrida de todos los canales; no se afirma validación
 remota nueva ni se canceló la corrida ajena. Las pruebas de esta corrección
 son las 388 locales y la generación/revalidación de los 611 snapshots.
+
+Desde el 2026-12-27 el canal usa `clips-2s` (31 videoclips, cortes de 2 s, franjas negras anchas).
