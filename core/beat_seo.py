@@ -173,6 +173,8 @@ def candidates(track, profile, scores, job):
                 beat_house_seo, beat_emotional_house_seo_v2, beat_latin_dysmo_afro_seo,
                 beat_wyrelatin_seo_v2):
         return mode.variants(track, profile, job.get('beat_name'))
+    if mode is beat_koena_seo:
+        return mode.variants(track, profile, job.get('beat_name'), job.get('slot'))
     if mode and mode is not beat_murray_seo:
         return mode.variants(track, profile)
     template = profile.get('title_template')

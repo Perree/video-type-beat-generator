@@ -2789,3 +2789,6 @@ oficiales (`spread_clips`), carpeta `guitar-trap/clips-2s` en Dropbox. `fondos` 
 Los videoclips son de terceros. Título sin cambios (`koena_v1`) y sin banco de nombres todavía: hace falta antes de la
 primera repetición (cerca de julio de 2028) o las repeticiones fallan con `repeat_seo_unchanged`.
 ✅ COMPLETADA (2026-12-27): activado con OK del usuario (configuración en Dropbox, con backup). Simulación local con los videos de Dropbox OK.
+Actualización 2026-12-27: banco de 200 nombres conectado (`docs/guitar-trap.nombres.txt`); título sin cambios.
+Arreglado el nombre tomado del año o de ")" (53 beats) desde la publicación del 31/12 (`CLEAN_NAMES_FROM`); los
+guardados antes no se tocan porque se validan recalculándolos. Quedan dos videos subidos así: 14/12 (`")"`) y 29/12 (`"2022"`).
