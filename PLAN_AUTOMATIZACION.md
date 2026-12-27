@@ -2779,6 +2779,6 @@ también en el texto sobre el video. Imágenes sin cambios (60 miniaturas). Hay 
 ## Segunda vuelta: matwyrebeats (2026-12-26)
 Nicho nuevo, modo `matwyre_v2` (selección `matwyre:v2`): duplas solo entre Khea, 3AM, Seven Kayne y Milo J, sin beats de trap.
 Mismo formato de título. `matwyre_v1` queda para lo ya publicado y para los 6 programados hasta el 08/01/2027.
-Sin banco de nombres todavía (350 sin publicar; la primera repetición cae cerca de abril de 2029). Imágenes sin cambios (24).
+Sin banco de nombres todavía (350 sin publicar; la primera repetición cae cerca de abril de 2029). Imágenes: 45 (se sumaron 21 ilustraciones de Pinterest el 2026-12-26, aprobadas por el usuario; son de terceros).
 ✅ COMPLETADA (2026-12-26): activado con OK del usuario; cambia el modo del canal en Dropbox (con backup).
 El 30/12 estaba programado un beat de trap que quedó fuera de la selección: se reemplazó por uno del nicho (backup del estado hecho).
