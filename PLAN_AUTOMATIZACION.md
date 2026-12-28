@@ -9,6 +9,8 @@
   0, rotan por video, audio sin tocar), `docs/juicewrld.nombres.txt` (193 nombres con dos líneas),
   `docs/{kissxcurse,vltnights}.channel.json` en pausa (un video por día 16:00 AR, `fixed_bars` con
   foco horizontal por imagen). Pilotos locales en `contenido/pilotos/`.
+  Calendario (2026-12-28): arrancan el lunes 2027-01-04, un video por día en cada canal,
+  kissxcurse 16:00 y vltnights 20:00 AR; cada canal usa su mitad del banco de nombres.
   Pendiente, con OK de Matías: aprobar pilotos, cargar las fichas en la config, conectar YouTube y
   activar.
 

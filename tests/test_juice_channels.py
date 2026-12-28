@@ -2,7 +2,7 @@ import json
 import tempfile
 import unittest
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from PIL import Image, ImageChops
@@ -52,7 +52,35 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual([j['track_id'] for j in jobs[:4]], ['TK2', ranked[0], ranked[2], ranked[4]])
 
 
+class CalendarTests(unittest.TestCase):
+    def test_daily_from_monday_at_different_hours(self):
+        tracks = [track(tid) for tid in juice_beats.ranking()]
+        cards = [dict(channel, active=True) for channel in CHANNELS]
+        config = migrate({'channels': cards}, 'config')
+        jobs = plan(config, {}, tracks, datetime(2026, 12, 29, tzinfo=timezone.utc))
+        for cid, hour in (('kissxcurse', 16), ('vltnights', 20)):
+            slots = sorted(datetime.fromisoformat(j['slot']).astimezone(timezone(timedelta(hours=-3)))
+                           for j in jobs if j['channel'] == cid)
+            first = datetime(2027, 1, 4, hour, tzinfo=timezone(timedelta(hours=-3)))
+            self.assertEqual(slots[:3], [first + timedelta(days=d) for d in range(3)])
+        self.assertEqual(len({j['track_id'] for j in jobs}), len(jobs))
+
+
 class BankTests(unittest.TestCase):
+    def test_channels_never_share_a_name(self):
+        bank = beat_seo_store.NAME_BANKS[seo.MODE]
+        picked = {}
+        for channel in ('kissxcurse', 'vltnights'):
+            state = {'jobs': {}}
+            for n in range(96):
+                job = {'id': str(n), 'channel': channel, 'track_id': 'TK1', 'status': 'uploaded',
+                       'slot': f'2027-01-04T16:00:{n % 60:02d}-03:00'}
+                job['beat_name'] = beat_blackwire_names.choose(state, job, track('TK1'), **bank)[0]
+                state['jobs'][job['id']] = job
+            picked[channel] = {j['beat_name'] for j in state['jobs'].values()}
+            self.assertEqual(len(picked[channel]), 96)
+        self.assertFalse(picked['kissxcurse'] & picked['vltnights'])
+
     def test_every_name_has_two_clean_lines(self):
         lines = bubble.lines()
         names = beat_blackwire_names.load_bank(beat_blackwire_names.JUICE['path'], str)

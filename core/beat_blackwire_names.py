@@ -31,9 +31,9 @@ WYRELATIN = {'path': DOCS / 'wyrelatinbeatz.nombres.txt', 'case': str.upper}
 EY_MAT = {'path': DOCS / 'ey-mat.nombres.txt', 'case': str}
 GUITAR_TRAP = {'path': DOCS / 'guitar-trap.nombres.txt', 'case': str}
 MAT_PRODUCED = {'path': DOCS / 'mat-produced-this-one.nombres.txt', 'case': str}
-# Juice WRLD channels: every upload takes a bank name; vltnights starts halfway through.
+# Juice WRLD channels: every upload takes a bank name; each one owns half of the bank.
 JUICE = {'path': DOCS / 'juicewrld.nombres.txt', 'case': str, 'always': True,
-         'shifts': {'vltnights': 100}}
+         'parts': {'kissxcurse': 0, 'vltnights': 1}}
 EXHAUSTED = 'name_bank_exhausted'
 _QUOTED = re.compile(r'“(.+)”')
 
@@ -56,15 +56,15 @@ def _name_of(job):
     return found.group(1) if found else None
 
 
-def choose(state, job, track, bank=None, *, path=BANK, case=str.upper, always=False, shifts=None):
+def choose(state, job, track, bank=None, *, path=BANK, case=str.upper, always=False, parts=None):
     """``(name, bank_exhausted)`` for a job that has no name yet."""
     # ``always``: the BeatStars name is never used, not even the first time.
     original = '' if always else case(clean_name(track['title']))
     if not always and previous_publication(state, job) is None:
         return original, False
     bank = load_bank(path, case) if bank is None else bank
-    start = (shifts or {}).get(job['channel'], 0) % len(bank)
-    bank = bank[start:] + bank[:start]
+    if parts and job['channel'] in parts:
+        bank = bank[parts[job['channel']]::len(parts)]
     last_use = {}
     for row in state['jobs'].values():
         # A cancelled job never published its name (lost uploads are cancelled too).

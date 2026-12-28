@@ -9,6 +9,10 @@
   ],
   "id": "vltnights",
   "images_folder": "",
+  "interval_schedule": {
+    "days": 1,
+    "anchor": "2027-01-04T20:00:00-03:00"
+  },
   "name": "vltnights",
   "priority": 10,
   "repeat_rest_days": 14,
@@ -41,43 +45,7 @@
     "title_mode": "juice_v1",
     "title_template": "(FREE) Juice WRLD x Melodic Type Beat - \"{name}\" | {detail} Trap Beat"
   },
-  "slots": [
-    {
-      "hour": 16,
-      "minute": 0,
-      "weekday": 0
-    },
-    {
-      "hour": 16,
-      "minute": 0,
-      "weekday": 1
-    },
-    {
-      "hour": 16,
-      "minute": 0,
-      "weekday": 2
-    },
-    {
-      "hour": 16,
-      "minute": 0,
-      "weekday": 3
-    },
-    {
-      "hour": 16,
-      "minute": 0,
-      "weekday": 4
-    },
-    {
-      "hour": 16,
-      "minute": 0,
-      "weekday": 5
-    },
-    {
-      "hour": 16,
-      "minute": 0,
-      "weekday": 6
-    }
-  ],
+  "slots": [],
   "tags": [],
   "upload_spread": {
     "max_days": 4,
