@@ -11,7 +11,8 @@
   foco horizontal por imagen). Pilotos locales en `contenido/pilotos/`.
   Calendario (2026-12-28): arrancan el lunes 2027-01-04, un video por día en cada canal,
   kissxcurse 16:00 y vltnights 20:00 AR; cada canal usa su mitad del banco de nombres.
-  Pendiente, con OK de Matías: aprobar pilotos, cargar las fichas en la config, conectar YouTube y
+  Cargadas en pausa en la config y en el registro (2026-12-28).
+  Pendiente, con OK de Matías: aprobar pilotos, conectar YouTube y
   activar.
 
 ## WyreScapes en la nube — sin PC prendida (2026-11-29)
