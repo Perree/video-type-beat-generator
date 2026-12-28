@@ -22,6 +22,7 @@ from core.beat_visual import options
 from core.beat_guard import ChannelPaused, PublicationExpired
 from core.beat_selection import (eligible_tracks, selection_tags, ensure_selection,
                                  selection_fence, SelectionChanged, TrackNotMatching)
+from core import beat_start
 from core.publish_calendar import occupied_days
 from core import upload_spread
 from core.upload_budget import UploadDeferred
@@ -113,6 +114,9 @@ def run_daily(cloud, channel_id, assets, uploader, receipts, *, dry_run=False,
         if not channel['active'] and include_paused:
             channel = dict(channel, active=True)
         if not channel['active']:
+            summary['blocked'] += 1
+            return summary
+        if not dry_run and beat_start.waiting(channel, clock()):
             summary['blocked'] += 1
             return summary
         state, state_rev = cloud.read('state')

@@ -1,6 +1,6 @@
 {
   "actions_slug": "vltnights",
-  "active": false,
+  "active": true,
   "dropbox_images": {
     "juice-wrld": "/Soft Projects/Type Beat Generator/contenido/canales/vltnights/fondos"
   },
@@ -11,7 +11,7 @@
   "images_folder": "",
   "interval_schedule": {
     "days": 1,
-    "anchor": "2027-01-04T20:00:00-03:00"
+    "anchor": "2027-01-06T20:00:00-03:00"
   },
   "name": "vltnights",
   "priority": 10,
@@ -47,6 +47,7 @@
   },
   "slots": [],
   "tags": [],
+  "upload_from": "2027-01-05T18:00:00-03:00",
   "upload_spread": {
     "max_days": 4,
     "min_days": 2

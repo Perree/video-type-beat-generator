@@ -9,6 +9,10 @@ from PIL import Image, ImageChops
 
 from core import beat_blackwire_names, beat_chat_bubble as bubble, juice_beats
 from core import beat_juice_seo as seo, beat_seo, beat_seo_store
+from core import beat_start
+from core.beat_cloud import BeatCloud
+from core.beat_daily import run_daily
+from core.beat_fakes import MemoryDropbox
 from core.beat_schedule import plan
 from core.beat_schema import migrate
 from core.beat_selection import eligible_tracks
@@ -53,15 +57,28 @@ class SelectionTests(unittest.TestCase):
 
 
 class CalendarTests(unittest.TestCase):
-    def test_daily_from_monday_at_different_hours(self):
+    def test_nothing_is_uploaded_before_the_start_date(self):
+        cloud = BeatCloud(MemoryDropbox(), sleep=lambda _: None)
+        cloud.write('config', migrate({'channels': CHANNELS}, 'config'), None)
+
+        def forbidden(*args, **kwargs):
+            raise AssertionError('uploaded before upload_from')
+
+        for channel, last in zip(CHANNELS, ('2027-01-03T17:59:00-03:00', '2027-01-05T17:59:00-03:00')):
+            summary = run_daily(cloud, channel['id'], None, forbidden, 'unused',
+                                clock=lambda: datetime.fromisoformat(last))
+            self.assertEqual((summary['blocked'], summary['planned'], summary['uploaded']), (1, 0, 0))
+            self.assertFalse(beat_start.waiting(channel, channel['upload_from']))
+
+    def test_one_starts_monday_and_the_other_wednesday(self):
         tracks = [track(tid) for tid in juice_beats.ranking()]
         cards = [dict(channel, active=True) for channel in CHANNELS]
         config = migrate({'channels': cards}, 'config')
         jobs = plan(config, {}, tracks, datetime(2026, 12, 29, tzinfo=timezone.utc))
-        for cid, hour in (('kissxcurse', 16), ('vltnights', 20)):
+        for cid, day, hour in (('kissxcurse', 4, 16), ('vltnights', 6, 20)):
             slots = sorted(datetime.fromisoformat(j['slot']).astimezone(timezone(timedelta(hours=-3)))
                            for j in jobs if j['channel'] == cid)
-            first = datetime(2027, 1, 4, hour, tzinfo=timezone(timedelta(hours=-3)))
+            first = datetime(2027, 1, day, hour, tzinfo=timezone(timedelta(hours=-3)))
             self.assertEqual(slots[:3], [first + timedelta(days=d) for d in range(3)])
         self.assertEqual(len({j['track_id'] for j in jobs}), len(jobs))
 
@@ -173,10 +190,9 @@ class BubbleTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             bubble.bubble_options({'shift': 3})
 
-    def test_cards_are_valid_and_paused(self):
+    def test_cards_are_valid(self):
         config = migrate({'channels': CHANNELS}, 'config')
         for channel in config['channels']:
-            self.assertFalse(channel['active'])
             self.assertIn('chat_bubble', options(channel))
             beat_seo.manual_profile(channel)
 

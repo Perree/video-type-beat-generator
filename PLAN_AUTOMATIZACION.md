@@ -12,9 +12,8 @@
   Calendario (2026-12-28): arrancan el lunes 2027-01-04, un video por día en cada canal,
   kissxcurse 16:00 y vltnights 20:00 AR; cada canal usa su mitad del banco de nombres.
   Cargadas en pausa en la config y en el registro (2026-12-28).
-  YouTube conectado (2026-12-28). Matías pidió no subir nada hasta el 2027-01-04: quedan en pausa.
-  Pendiente, con OK de Matías: aprobar pilotos, conectar YouTube y
-  activar.
+  YouTube conectado (2026-12-28). Activos con `upload_from` (`core/beat_start.py`): kissxcurse sube desde el domingo 3/1 18:00 y publica
+  desde el lunes 4/1 16:00; vltnights sube desde el martes 5/1 18:00 y publica desde el miércoles 6/1 20:00.
 
 ## WyreScapes en la nube — sin PC prendida (2026-11-29)
 
