@@ -2797,4 +2797,7 @@ guardados antes no se tocan porque se validan recalculándolos. Quedan dos video
 El canal pasa a solo fotos (`visual.mode: image`, cambiado en Dropbox con respaldo): los montajes rendían menos
 (mediana 14 vistas contra 31). Título sin cambios (`melodic_fixed_v1`); las repeticiones toman nombre de
 `docs/mat-produced-this-one.nombres.txt` (200), en título y descripción. Primera repetición cerca del 26/05/2028.
-✅ COMPLETADA (2026-12-27): banco activado con OK del usuario. Imágenes: 35 fotos, pendiente decidir si se suman.
+✅ COMPLETADA (2026-12-27): banco activado con OK del usuario.
+Imágenes: 94 fotos. El usuario pidió fotos de los artistas etiquetados (Fattmack y TopOppGen) y unas 100 por canal:
+se sumaron 79 (elegidas por la etiqueta de Pinterest) y 20 viejas que parecían no ser de ellos pasaron a
+`_archivo/mat-produced-this-one-fondos-2026-12-27` en Dropbox.
