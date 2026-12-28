@@ -16,7 +16,7 @@ from core.beat_http import BeatError
 from core.beat_montage import render_montage, loop_plan, section_plan, video_info, verify_output
 from core.beat_render import MediaTools, compose
 from core.beat_video import render_reserved
-from core.beat_visual import options, video_catalog
+from core.beat_visual import image_focus, options, video_catalog
 from core.beat_title_overlay import create_title, title_options
 from core.beat_state import BeatState
 from core.ffmpeg_util import resolve_tool
@@ -189,6 +189,13 @@ class MontageTests(unittest.TestCase):
         for bad in ({'image_focus_y': 2}, {'image_focus_y': 'top'}, {'spread_clips': 1}):
             with self.assertRaises(ValueError):
                 options({'visual': bad})
+
+    def test_image_focus_per_file_overrides_the_default(self):
+        spec = options({'visual': {'image_focus_y': .2, 'image_focus_by_file': {'Foto-1.jpg': .6}}})
+        self.assertEqual(image_focus(spec, '/a/fondos/foto-1.jpg'), .6)
+        self.assertEqual(image_focus(spec, '/a/fondos/nueva.jpg'), .2)
+        with self.assertRaises(ValueError):
+            options({'visual': {'image_focus_by_file': {'x.jpg': 2}}})
 
     def test_section_cuts_option_is_boolean(self):
         self.assertFalse(options({'visual': {}}).get('section_cuts', False))

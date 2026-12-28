@@ -2801,3 +2801,8 @@ El canal pasa a solo fotos (`visual.mode: image`, cambiado en Dropbox con respal
 Imágenes: 94 fotos. El usuario pidió fotos de los artistas etiquetados (Fattmack y TopOppGen) y unas 100 por canal:
 se sumaron 79 (elegidas por la etiqueta de Pinterest) y 20 viejas que parecían no ser de ellos pasaron a
 `_archivo/mat-produced-this-one-fondos-2026-12-27` en Dropbox.
+
+## Encuadre de fotos: mat-produced-this-one (2026-12-28)
+Las fotos verticales salían con la cabeza cortada (recorte siempre al centro). `visual.image_focus_by_file` fija la altura
+de cada una de las 94 fotos y `image_focus_y: 0.2` cubre las nuevas. Los ya subidos (28 al 31/12) quedan como están.
+✅ COMPLETADA (2026-12-28): aplica desde el video del 01/01/2027.

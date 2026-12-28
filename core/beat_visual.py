@@ -57,6 +57,11 @@ def options(channel):
     focus = result.get('image_focus_y', .5)
     if type(focus) not in (int, float) or not 0 <= focus <= 1:
         raise ValueError('invalid_image_focus')
+    # image_focus_by_file: altura propia de cada foto (por nombre de archivo) para no cortar caras.
+    by_file = result.get('image_focus_by_file', {})
+    if (type(by_file) is not dict or len(by_file) > 1000
+            or any(type(y) not in (int, float) or not 0 <= y <= 1 for y in by_file.values())):
+        raise ValueError('invalid_image_focus')
     # custom_thumbnail: False → no se sube miniatura; YouTube usa un cuadro del video
     # (canales sin verificación por teléfono, donde thumbnails.set falla siempre).
     if type(result.get('custom_thumbnail', True)) is not bool:
@@ -88,6 +93,13 @@ def options(channel):
     if result['thumbnail_source'] == 'dropbox' and result['thumbnail_path']:
         dropbox_path(result['thumbnail_path'])
     return result
+
+
+def image_focus(spec, path):
+    """Altura de recorte de una foto: la suya en image_focus_by_file o image_focus_y."""
+    name = str(path).replace('\\', '/').rsplit('/', 1)[-1].casefold()
+    by_file = {key.casefold(): y for key, y in spec.get('image_focus_by_file', {}).items()}
+    return by_file.get(name, spec.get('image_focus_y', .5))
 
 
 def local_catalog(folder, suffixes, limit):

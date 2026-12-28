@@ -98,3 +98,9 @@ publicados en master. Automatización activa sin depender de esta PC.
 
 Solo fotos (sin montajes de videoclips) y banco de nombres para las repeticiones
 (`mat-produced-this-one.nombres.txt`). El título no cambia. Reemplaza la prueba de fondos del 8/11.
+
+## Encuadre de las fotos (28/12/2026)
+
+`visual.image_focus_by_file` fija la altura del recorte de cada foto para que no corte caras
+(0 arriba, 1 abajo). Una foto nueva sin entrada usa `image_focus_y: 0.2`; al agregar fotos,
+mirar su encuadre y sumar la entrada si la cara queda cortada.

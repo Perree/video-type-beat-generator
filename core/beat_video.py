@@ -9,7 +9,7 @@ from core.beat_state import BeatState
 from core.beat_preview import PreviewResolver
 from core.beat_download import acquire_audio
 from core.beat_render import MediaTools, compose
-from core.beat_visual import options, image_resource, video_catalog, fetch, thumbnail_resource
+from core.beat_visual import image_focus, options, image_resource, video_catalog, fetch, thumbnail_resource
 from core.beat_montage import render_montage, thumbnail_frame
 from core.beat_names import clean_name
 from core.beat_intro import cached_intro
@@ -94,7 +94,7 @@ def render_reserved(cloud, job_id, track, channel, genre, profile_url, dropbox,
                     compose(source_image, track.get('title'), frame, thumbnail,
                             plain=spec['mode'] == 'video' or spec.get('plain_image', False),
                             fit=spec.get('image_fit', 'cover'),
-                            focus_y=spec.get('image_focus_y', .5))
+                            focus_y=image_focus(spec, image['path']))
                     break
                 except BeatError as error:
                     if str(error) not in BAD_IMAGE_CODES:

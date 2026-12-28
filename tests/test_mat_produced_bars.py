@@ -11,7 +11,7 @@ PROFILE = Path(__file__).resolve().parents[1] / 'docs' / 'mat-produced-this-one.
 class MatProducedBarsTests(unittest.TestCase):
     def test_photo_and_video_use_fixed_bars(self):
         spec = options(json.loads(PROFILE.read_text(encoding='utf-8')))
-        self.assertEqual(spec['mode'], 'alternate')
+        self.assertEqual(spec['mode'], 'image')  # solo fotos desde el 27/12/2026
         self.assertEqual(spec['image_fit'], 'fixed_bars')
         self.assertEqual(spec['video_fit'], 'fixed_bars')
 
