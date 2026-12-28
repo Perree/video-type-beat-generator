@@ -93,3 +93,8 @@ Verificación final: config y registro activos; configuración de los siete cana
 anteriores igual a la copia previa. Contador compartido: cuatro intentos nuevos
 del 6/11, sin excepciones ni modificaciones del límite. Código y documentación
 publicados en master. Automatización activa sin depender de esta PC.
+
+## Segunda vuelta (27/12/2026)
+
+Solo fotos (sin montajes de videoclips) y banco de nombres para las repeticiones
+(`mat-produced-this-one.nombres.txt`). El título no cambia. Reemplaza la prueba de fondos del 8/11.

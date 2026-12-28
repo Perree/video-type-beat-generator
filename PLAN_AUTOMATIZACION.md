@@ -2792,3 +2792,9 @@ primera repetición (cerca de julio de 2028) o las repeticiones fallan con `repe
 Actualización 2026-12-27: banco de 200 nombres conectado (`docs/guitar-trap.nombres.txt`); título sin cambios.
 Arreglado el nombre tomado del año o de ")" (53 beats) desde la publicación del 31/12 (`CLEAN_NAMES_FROM`); los
 guardados antes no se tocan porque se validan recalculándolos. Quedan dos videos subidos así: 14/12 (`")"`) y 29/12 (`"2022"`).
+
+## Segunda vuelta: mat-produced-this-one (2026-12-27)
+El canal pasa a solo fotos (`visual.mode: image`, cambiado en Dropbox con respaldo): los montajes rendían menos
+(mediana 14 vistas contra 31). Título sin cambios (`melodic_fixed_v1`); las repeticiones toman nombre de
+`docs/mat-produced-this-one.nombres.txt` (200), en título y descripción. Primera repetición cerca del 26/05/2028.
+✅ COMPLETADA (2026-12-27): banco activado con OK del usuario. Imágenes: 35 fotos, pendiente decidir si se suman.

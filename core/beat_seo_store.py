@@ -6,10 +6,11 @@ from core.beat_seo_report import validate_report, moment, fields
 from core.beat_rotation import previous_publication
 from core import beat_blackwire_names, beat_blackwire_seo, beat_luvflight_seo, beat_seen3am_seo
 from core import beat_ey_mat_seo, beat_afrowyre_seo, beat_murray_seo, beat_poppyvibes_seo
-from core import beat_koena_seo, beat_latin_dysmo_afro_seo, beat_latin_seo_v3, beat_club_seo_v3, beat_emotional_house_seo_v2, beat_house_seo, beat_rnb_seo_v3, beat_sad_seo, beat_soul_seo, beat_wyrelatin_seo_v2
+from core import beat_koena_seo, beat_melodic_fixed_seo, beat_latin_dysmo_afro_seo, beat_latin_seo_v3, beat_club_seo_v3, beat_emotional_house_seo_v2, beat_house_seo, beat_rnb_seo_v3, beat_sad_seo, beat_soul_seo, beat_wyrelatin_seo_v2
 
 # Title modes that rename repeated beats, with the bank each one draws from.
-NAME_BANKS = {beat_blackwire_seo.MODE: {}, beat_koena_seo.MODE: beat_blackwire_names.GUITAR_TRAP,
+NAME_BANKS = {beat_blackwire_seo.MODE: {}, beat_melodic_fixed_seo.MODE: beat_blackwire_names.MAT_PRODUCED,
+              beat_koena_seo.MODE: beat_blackwire_names.GUITAR_TRAP,
               beat_luvflight_seo.MODE: beat_blackwire_names.LUVFLIGHT,
               beat_seen3am_seo.MODE: beat_blackwire_names.SEEN3AM,
               beat_poppyvibes_seo.MODE: beat_blackwire_names.POPPYVIBES,

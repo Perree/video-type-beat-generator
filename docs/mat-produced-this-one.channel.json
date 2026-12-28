@@ -110,7 +110,7 @@
     "clip_min_seconds": 3,
     "custom_thumbnail": true,
     "image_fit": "fixed_bars",
-    "mode": "alternate",
+    "mode": "image",
     "plain_image": true,
     "source_trim_seconds": 15,
     "thumbnail_source": "auto",
