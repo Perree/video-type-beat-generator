@@ -1,0 +1,119 @@
+{
+  "actions_slug": "vltnights",
+  "active": false,
+  "dropbox_images": {
+    "juice-wrld": "/Soft Projects/Type Beat Generator/contenido/canales/vltnights/fondos"
+  },
+  "genres": [
+    "juice-wrld"
+  ],
+  "id": "vltnights",
+  "images_folder": "",
+  "name": "vltnights",
+  "priority": 10,
+  "repeat_rest_days": 14,
+  "selection_tags": [
+    "juicewrld:v1:1"
+  ],
+  "seo": {
+    "description": "{title}\n\nBuy this beat (untagged): {url}\nBeat Store: https://www.beatstars.com/matwyre\n\n{music_info}\n\nFREE FOR NON-PROFIT USE ONLY. Credit (prod. matwyre) in your title and description.\nCredit any co-producers listed in the original beat too.\nPurchase a license for Spotify, Apple Music and other commercial releases: {url}\nDo not register this instrumental or a song using it with Content ID.\n\n📸 instagram: @matwyreoff\n📩 email: contact@matwyre.com\n\n#juicewrldtypebeat #melodictypebeat #lovetypebeat",
+    "tags": [
+      "juice wrld type beat",
+      "free juice wrld type beat",
+      "juice wrld type beat free",
+      "juice wrld type beat 2026",
+      "juice wrld melodic type beat",
+      "juice wrld type beat love",
+      "juice wrld type beats",
+      "free juice wrld beat",
+      "melodic type beat",
+      "free melodic type beat",
+      "melodic trap type beat",
+      "melodic rap type beat",
+      "love type beat",
+      "love trap type beat",
+      "emotional type beat",
+      "emotional trap type beat",
+      "type beat",
+      "free type beat",
+      "type beat 2026"
+    ],
+    "title_mode": "juice_v1",
+    "title_template": "(FREE) Juice WRLD x Melodic Type Beat - \"{name}\" | {detail} Trap Beat"
+  },
+  "slots": [
+    {
+      "hour": 16,
+      "minute": 0,
+      "weekday": 0
+    },
+    {
+      "hour": 16,
+      "minute": 0,
+      "weekday": 1
+    },
+    {
+      "hour": 16,
+      "minute": 0,
+      "weekday": 2
+    },
+    {
+      "hour": 16,
+      "minute": 0,
+      "weekday": 3
+    },
+    {
+      "hour": 16,
+      "minute": 0,
+      "weekday": 4
+    },
+    {
+      "hour": 16,
+      "minute": 0,
+      "weekday": 5
+    },
+    {
+      "hour": 16,
+      "minute": 0,
+      "weekday": 6
+    }
+  ],
+  "tags": [],
+  "upload_spread": {
+    "max_days": 4,
+    "min_days": 2
+  },
+  "use_channel_templates": true,
+  "visual": {
+    "chat_bubble": {
+      "shift": 1
+    },
+    "custom_thumbnail": false,
+    "image_fit": "fixed_bars",
+    "mode": "image",
+    "plain_image": true,
+    "thumbnail_source": "auto",
+    "image_focus_x_by_file": {
+      "03bc0654d207809e10033b5e42555d3b.jpg": 0.14,
+      "186aaee45e2916a3885d8f913c779d81.jpg": 0.57,
+      "1cbc1929bdcc60a52e0f45863db3add3.jpg": 0.96,
+      "259d0776a4a4c3edb1ac10a3497e5084.jpg": 0.28,
+      "2d19e166db228990fa1802cd036e85e7.jpg": 0.32,
+      "44dec6b740b936b2ae0ce13b67063ce1.jpg": 0.65,
+      "508cb93a58ef17be4462053a8a1099fb.jpg": 0.71,
+      "51144559b2ca3ea43f678ce5cc95387d.jpg": 0.61,
+      "55f25f80ab8a107e42fdc95d34da1a7d.jpg": 0.28,
+      "638af89030b1d25fa7475faebab2a808.jpg": 0.39,
+      "7040b9f40d82ade7771b69ed5dbbd607.jpg": 0.43,
+      "7f883ea2feb9604d43ebaa13defd7a23.jpg": 0.57,
+      "8e6366bd9bca5593017c01bb7ae751d8.jpg": 0.14,
+      "8fea61236c1c6fe4710a62f3fc37942c.jpg": 0.83,
+      "98f3161d6a46f1df346cdca485198077.jpg": 0.39,
+      "9a4e879fed0365300fe124f1a0048e32.jpg": 0.43,
+      "a61130951fe5f93021714e07f0b8e263.jpg": 0.9,
+      "b959936031dc45cec57b637a621327a1.jpg": 0.55,
+      "c79252c605ebb6b551a9daf46717ea8c.jpg": 0.28,
+      "d18587b10702351de25427d9d72b300c.jpg": 0.68
+    }
+  }
+}

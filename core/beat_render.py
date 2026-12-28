@@ -70,7 +70,7 @@ class MediaTools:
             raise BeatError('render_output_missing')
 
 
-def compose(image, title, frame, thumbnail, plain=False, fit='cover', focus_y=.5):
+def compose(image, title, frame, thumbnail, plain=False, fit='cover', focus_y=.5, focus_x=.5):
     """plain=True keeps finished artwork untouched: no caption banner, only resized.
 
     fit='cover' recorta la imagen para llenar 16:9; 'contain' la deja entera, centrada y
@@ -93,7 +93,7 @@ def compose(image, title, frame, thumbnail, plain=False, fit='cover', focus_y=.5
                 if fit in ('fixed_bars', 'square'):
                     width = 1232 if fit == 'fixed_bars' else 1080
                     picture = Image.new('RGB', (1920, 1080), 'black')
-                    picture.paste(ImageOps.fit(upright, (width, 1080), centering=(.5, focus_y)),
+                    picture.paste(ImageOps.fit(upright, (width, 1080), centering=(focus_x, focus_y)),
                                   ((1920 - width) // 2, 0))
                 else:
                     picture = (ImageOps.pad(upright, (1920, 1080), color=(0, 0, 0)) if fit == 'contain'

@@ -33,6 +33,7 @@ from core import beat_blackwire_seo
 from core import beat_luvflight_seo
 from core import beat_poppyvibes_seo
 from core import beat_soul_seo
+from core import beat_juice_seo
 from core.beat_seo_report import fields, text, texts, moment, parse_report, validate_report
 
 
@@ -79,6 +80,7 @@ MODES = {beat_latin_seo.MODE: (beat_latin_seo, ('{artists}', '{style}')),
          beat_rnb_seo_v2.MODE: (beat_rnb_seo_v2, ('{style}',)),
          beat_rnb_seo_v3.MODE: (beat_rnb_seo_v3, ('{style}',)),
          beat_soul_seo.MODE: (beat_soul_seo, ()),
+         beat_juice_seo.MODE: (beat_juice_seo, ()),
          beat_matwyre_seo.MODE: (beat_matwyre_seo, ('{style}',)),
          beat_matwyre_seo.niche.MODE: (beat_matwyre_seo, ('{style}',))}
 
@@ -171,7 +173,7 @@ def candidates(track, profile, scores, job):
         return mode.variants(track, profile, job['slot'])
     if mode in (beat_blackwire_seo, beat_luvflight_seo, beat_poppyvibes_seo, beat_afrowyre_seo, beat_sad_seo,
                 beat_house_seo, beat_emotional_house_seo_v2, beat_latin_dysmo_afro_seo,
-                beat_wyrelatin_seo_v2):
+                beat_wyrelatin_seo_v2, beat_juice_seo):
         return mode.variants(track, profile, job.get('beat_name'))
     if mode is beat_melodic_fixed_seo:
         return mode.variants(track, profile, job.get('beat_name'))

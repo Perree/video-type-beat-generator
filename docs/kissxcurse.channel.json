@@ -1,0 +1,105 @@
+{
+  "actions_slug": "kissxcurse",
+  "active": false,
+  "dropbox_images": {
+    "juice-wrld": "/Soft Projects/Type Beat Generator/contenido/canales/kissxcurse/fondos"
+  },
+  "genres": [
+    "juice-wrld"
+  ],
+  "id": "kissxcurse",
+  "images_folder": "",
+  "name": "kissxcurse",
+  "priority": 10,
+  "repeat_rest_days": 14,
+  "selection_tags": [
+    "juicewrld:v1:0"
+  ],
+  "seo": {
+    "description": "{title}\n\nBuy this beat (untagged): {url}\nBeat Store: https://www.beatstars.com/matwyre\n\n{music_info}\n\nFREE FOR NON-PROFIT USE ONLY. Credit (prod. matwyre) in your title and description.\nCredit any co-producers listed in the original beat too.\nPurchase a license for Spotify, Apple Music and other commercial releases: {url}\nDo not register this instrumental or a song using it with Content ID.\n\n📸 instagram: @matwyreoff\n📩 email: contact@matwyre.com\n\n#juicewrldtypebeat #melodictypebeat #lovetypebeat",
+    "tags": [
+      "juice wrld type beat",
+      "free juice wrld type beat",
+      "juice wrld type beat free",
+      "juice wrld type beat 2026",
+      "juice wrld melodic type beat",
+      "juice wrld type beat love",
+      "juice wrld type beats",
+      "free juice wrld beat",
+      "melodic type beat",
+      "free melodic type beat",
+      "melodic trap type beat",
+      "melodic rap type beat",
+      "love type beat",
+      "love trap type beat",
+      "emotional type beat",
+      "emotional trap type beat",
+      "type beat",
+      "free type beat",
+      "type beat 2026"
+    ],
+    "title_mode": "juice_v1",
+    "title_template": "(FREE) Juice WRLD x Melodic Type Beat - \"{name}\" | {detail} Trap Beat"
+  },
+  "slots": [
+    {
+      "hour": 16,
+      "minute": 0,
+      "weekday": 0
+    },
+    {
+      "hour": 16,
+      "minute": 0,
+      "weekday": 1
+    },
+    {
+      "hour": 16,
+      "minute": 0,
+      "weekday": 2
+    },
+    {
+      "hour": 16,
+      "minute": 0,
+      "weekday": 3
+    },
+    {
+      "hour": 16,
+      "minute": 0,
+      "weekday": 4
+    },
+    {
+      "hour": 16,
+      "minute": 0,
+      "weekday": 5
+    },
+    {
+      "hour": 16,
+      "minute": 0,
+      "weekday": 6
+    }
+  ],
+  "tags": [],
+  "upload_spread": {
+    "max_days": 4,
+    "min_days": 2
+  },
+  "use_channel_templates": true,
+  "visual": {
+    "chat_bubble": {
+      "shift": 0
+    },
+    "custom_thumbnail": false,
+    "image_fit": "fixed_bars",
+    "mode": "image",
+    "plain_image": true,
+    "thumbnail_source": "auto",
+    "image_focus_x_by_file": {
+      "01e6a01ab3391a06cf4489b35e0169dd.jpg": 0.61,
+      "5aa54562b8df7033f0ebd12642364038.jpg": 0.25,
+      "60a584c4e43f2b00320abb56dceb4f54.jpg": 0.57,
+      "687662dbb023473e8b2f0c6e3bf22604.jpg": 0,
+      "6b450377b064109c0c115a3702264674.jpg": 0.39,
+      "fa28fd485a79976e9c14f061f3e9ae22.jpg": 0
+    }
+  }
+}

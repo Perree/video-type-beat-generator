@@ -29,6 +29,9 @@ def options(channel):
     if 'thumbnail_badges' in result:
         from core.beat_thumb_badges import badge_options
         result['thumbnail_badges'] = badge_options(result['thumbnail_badges'])
+    if 'chat_bubble' in result:
+        from core.beat_chat_bubble import bubble_options
+        result['chat_bubble'] = bubble_options(result['chat_bubble'])
     if result.get('film_overlay', 'none') not in ('none', 'film_gate_red_v1'):
         raise ValueError('invalid_film_overlay')
     from core.beat_film_overlay import GRADES
@@ -61,6 +64,11 @@ def options(channel):
     by_file = result.get('image_focus_by_file', {})
     if (type(by_file) is not dict or len(by_file) > 1000
             or any(type(y) not in (int, float) or not 0 <= y <= 1 for y in by_file.values())):
+        raise ValueError('invalid_image_focus')
+    # image_focus_x_by_file: lo mismo en horizontal (0 izquierda, 1 derecha).
+    across = result.get('image_focus_x_by_file', {})
+    if (type(across) is not dict or len(across) > 1000
+            or any(type(x) not in (int, float) or not 0 <= x <= 1 for x in across.values())):
         raise ValueError('invalid_image_focus')
     # custom_thumbnail: False → no se sube miniatura; YouTube usa un cuadro del video
     # (canales sin verificación por teléfono, donde thumbnails.set falla siempre).
@@ -100,6 +108,13 @@ def image_focus(spec, path):
     name = str(path).replace('\\', '/').rsplit('/', 1)[-1].casefold()
     by_file = {key.casefold(): y for key, y in spec.get('image_focus_by_file', {}).items()}
     return by_file.get(name, spec.get('image_focus_y', .5))
+
+
+def image_focus_x(spec, path):
+    """Posición horizontal del recorte de una foto (image_focus_x_by_file o el centro)."""
+    name = str(path).replace('\\', '/').rsplit('/', 1)[-1].casefold()
+    by_file = {key.casefold(): x for key, x in spec.get('image_focus_x_by_file', {}).items()}
+    return by_file.get(name, .5)
 
 
 def local_catalog(folder, suffixes, limit):

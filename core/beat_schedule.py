@@ -8,6 +8,7 @@ from core.beat_rotation import repeat_ready, publication_time, rest_days, REST
 from core.beat_performance import performance, choose
 from core.beat_selection import eligible_tracks
 from core.beat_swap import unusable_tracks
+from core import juice_beats
 from core.beat_matwyre import SELECTION as MATWYRE, balanced
 from core.beat_matwyre_niche import SELECTION as NICHE
 
@@ -112,8 +113,12 @@ def plan(config, state, tracks, now, *, seed=None, reports=None, occupied_days=(
             def lru(tid):
                 dates = [publication_time(j) for j in history
                          if j['track_id'] == tid and j['status'] == 'uploaded']
-                tie = tid if seed is None else hashlib.sha256(
-                    repr((seed, cid, cycle, slot, tid)).encode()).hexdigest()
+                if juice_beats.part({t.casefold() for t in ch.get('selection_tags', [])}) is not None:
+                    # Most played first (new beats before them).
+                    tie = juice_beats.order_key(tid)
+                else:
+                    tie = tid if seed is None else hashlib.sha256(
+                        repr((seed, cid, cycle, slot, tid)).encode()).hexdigest()
                 return (max(dates) if dates else instant(now) - timedelta(days=100000), tie, tid)
             tid, bucket = min(available, key=lru), 'lru'
             scores, report_hash = metrics[cid]

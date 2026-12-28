@@ -1,5 +1,17 @@
 # Plan: automatizar publicación de type beats (biblioteca + BPM/key + YouTube + Dropbox)
 
+## Canales Juice WRLD — kissxcurse y vltnights (2026-12-28)
+
+- [x] **Fase 1 – Globos de chat, banco de nombres, fichas y pilotos.** ✅ COMPLETADA (2026-12-28):
+  `core/juice_beats.py` (beats Juice WRLD de 2:30 a 3:00, 263 en `docs/juicewrld.ranking.txt`,
+  primero los más escuchados, sin repetir audio entre canales), `core/beat_juice_seo.py` (modo
+  `juice_v1`, sin el nombre de BeatStars), `core/beat_chat_bubble.py` (globos A/B/C desde el segundo
+  0, rotan por video, audio sin tocar), `docs/juicewrld.nombres.txt` (193 nombres con dos líneas),
+  `docs/{kissxcurse,vltnights}.channel.json` en pausa (un video por día 16:00 AR, `fixed_bars` con
+  foco horizontal por imagen). Pilotos locales en `contenido/pilotos/`.
+  Pendiente, con OK de Matías: aprobar pilotos, cargar las fichas en la config, conectar YouTube y
+  activar.
+
 ## WyreScapes en la nube — sin PC prendida (2026-11-29)
 
 Motivo: cortes de luz frecuentes; la tarea local de las 09:00 exige la PC prendida. Pasa a GitHub

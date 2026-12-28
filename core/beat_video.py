@@ -9,12 +9,13 @@ from core.beat_state import BeatState
 from core.beat_preview import PreviewResolver
 from core.beat_download import acquire_audio
 from core.beat_render import MediaTools, compose
-from core.beat_visual import image_focus, options, image_resource, video_catalog, fetch, thumbnail_resource
+from core.beat_visual import image_focus, image_focus_x, options, image_resource, video_catalog, fetch, thumbnail_resource
 from core.beat_montage import render_montage, thumbnail_frame
 from core.beat_names import clean_name
 from core.beat_intro import cached_intro
 from core.beat_thumb_logo import apply_logo, plan as thumbnail_plan
 from core.beat_thumb_badges import apply_badges
+from core.beat_chat_bubble import apply_bubble, style_for
 from core.beat_rotation import image_digest, previous_publication, publication_visual
 from core.beat_selection import require_track
 from core.beat_visual_schedule import job_options
@@ -94,7 +95,8 @@ def render_reserved(cloud, job_id, track, channel, genre, profile_url, dropbox,
                     compose(source_image, track.get('title'), frame, thumbnail,
                             plain=spec['mode'] == 'video' or spec.get('plain_image', False),
                             fit=spec.get('image_fit', 'cover'),
-                            focus_y=image_focus(spec, image['path']))
+                            focus_y=image_focus(spec, image['path']),
+                            focus_x=image_focus_x(spec, image['path']))
                     break
                 except BeatError as error:
                     if str(error) not in BAD_IMAGE_CODES:
@@ -114,6 +116,12 @@ def render_reserved(cloud, job_id, track, channel, genre, profile_url, dropbox,
                     raise BeatError('repeat_image_unchanged')
                 if job.get('visual_snapshot', {}).get('sha256') not in (None, image['sha256']):
                     raise BeatError('reserved_image_changed')
+            if spec.get('chat_bubble') and image and spec['mode'] == 'image':
+                try:
+                    apply_bubble(frame, thumbnail, job.get('beat_name'),
+                                 style_for(job['slot'], spec['chat_bubble']['shift']))
+                except ValueError as error:
+                    raise BeatError(str(error)) from None
             thumb = None
             if spec.get('thumbnail_logo') and image and not custom_thumbnail:
                 # Test A/B 7 con logo / 7 sin logo; el snapshot congela la variante del job.

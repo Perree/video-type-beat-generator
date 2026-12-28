@@ -3,6 +3,7 @@ from core.beat_afro import is_afro
 from core.beat_matwyre import SELECTION as MATWYRE, matches as matwyre_matches
 from core.beat_matwyre_niche import SELECTION as NICHE, matches as niche_matches
 from core.beat_guitar import SELECTION as GUITAR, matches as guitar_matches
+from core import juice_beats
 import re
 
 
@@ -36,10 +37,15 @@ def eligible_tracks(channel, tracks):
     wanted = selection_tags(channel)
     excluded = excluded_track_ids(channel)
     result = []
+    juice = juice_beats.part(wanted)
     for track in tracks:
         if not track.get('active', True) or track.get('id') in excluded:
             continue
         tags = track.get('tags', [])
+        if juice is not None:
+            if juice_beats.matches(track, juice):
+                result.append(track)
+            continue
         if GUITAR in wanted:
             if guitar_matches(track):
                 result.append(track)
