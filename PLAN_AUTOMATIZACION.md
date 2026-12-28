@@ -12,6 +12,7 @@
   Calendario (2026-12-28): arrancan el lunes 2027-01-04, un video por día en cada canal,
   kissxcurse 16:00 y vltnights 20:00 AR; cada canal usa su mitad del banco de nombres.
   Cargadas en pausa en la config y en el registro (2026-12-28).
+  YouTube conectado (2026-12-28). Matías pidió no subir nada hasta el 2027-01-04: quedan en pausa.
   Pendiente, con OK de Matías: aprobar pilotos, conectar YouTube y
   activar.
 
