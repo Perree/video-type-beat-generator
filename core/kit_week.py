@@ -12,7 +12,7 @@ import tempfile
 from datetime import timedelta
 
 from core import (kit_art, kit_audio, kit_autoadd, kit_catalog, kit_cloud, kit_cover, kit_cycle,
-                  kit_format, kit_frame, kit_names, kit_promo, kit_seo, kit_settings, kit_source,
+                  kit_format, kit_frame, kit_free, kit_names, kit_promo, kit_seo, kit_settings, kit_source,
                   kit_spend)
 from core import kit_publish
 from core.kit_publish import publish_preview
@@ -292,6 +292,8 @@ def make_video(selection, entry, *, kit_cfg, channel, channel_templates, slots_c
             templates = kit_promo.apply(
                 templates, channel, (entry or {}).get('folder') or pack['name'],
                 templates.get('link') or '', slot.date())
+            # Kit gratis propio de este kit (config/kit_free_links.json).
+            templates = kit_free.apply(templates, link)
 
             art_cfg = kit_cfg
             if genre:

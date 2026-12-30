@@ -27,6 +27,7 @@ LICENSE_LINE = ("⚠️ These loops are NOT royalty-free. They are licensed unde
 # Primera y última línea del bloque, para quitarlo de una descripción ya publicada.
 _SALE_RE = re.compile(r'^🔥 [^\n]*GET \d+% OFF WITH CODE [^\n]*\n(?:[^\n]*\n)*?Offer ends [^\n]*\n*',
                       re.MULTILINE)
+_PRODUCT_RE = re.compile(r'🎸 Get the Full Loop Kit: (\S+)')
 
 
 def _norm(value):
@@ -153,8 +154,22 @@ def _retitle(title, rules):
 
 
 def strip_block(description):
-    """Descripción sin el bloque de oferta (para videos ya publicados). Idempotente."""
-    return _SALE_RE.sub('', description or '', count=1)
+    """Descripción sin el bloque de oferta (para videos ya publicados). Idempotente.
+
+    Si el link del kit (y su demo) solo estaban dentro del bloque, quedan arriba.
+    """
+    text = description or ''
+    found = _SALE_RE.search(text)
+    if not found:
+        return text
+    rest = text[:found.start()] + text[found.end():]
+    lines = found.group(0).split('\n')
+    for i, line in enumerate(lines):
+        product = _PRODUCT_RE.match(line)
+        if product and product.group(1) not in rest:
+            keep = [line] + [x for x in lines[i + 1:i + 2] if x.startswith('🎁')]
+            return '\n'.join(keep) + '\n\n' + rest
+    return rest
 
 
 def sync_text(campaigns, channel, folder, title, description, publish_day, today, link):

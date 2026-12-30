@@ -2821,3 +2821,9 @@ se sumaron 79 (elegidas por la etiqueta de Pinterest) y 20 viejas que parecían 
 Las fotos verticales salían con la cabeza cortada (recorte siempre al centro). `visual.image_focus_by_file` fija la altura
 de cada una de las 94 fotos y `image_focus_y: 0.2` cubre las nuevas. Los ya subidos (28 al 31/12) quedan como están.
 ✅ COMPLETADA (2026-12-28): aplica desde el video del 01/01/2027.
+
+## Loop kits — Links de demo y de emails ✅ COMPLETADA (2026-12-29)
+- Cada kit con versión demo (`config/kit_free_links.json`, por código del link pago) la muestra debajo del link de pago; sin demo queda solo el de pago. Ningún demo es royalty-free.
+- Link para juntar correos: https://wyresounds-hlcela.subscribepage.io (reemplaza free.wyresounds.com/starter; plantillas de Dropbox cambiadas por CAS, copia en `tokens/`).
+- `scripts/kit_links_sync.py` corre en `kit-promo-sync` (diario, 4 canales) y actualiza los videos ya subidos.
+- Al vencer una promo, el link del kit que solo estaba en el bloque se conserva.

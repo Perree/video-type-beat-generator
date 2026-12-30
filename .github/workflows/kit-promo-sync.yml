@@ -25,6 +25,7 @@ jobs:
           - {channel: default, suffix: ''}
           - {channel: wyreguitars, suffix: '-wyreguitars'}
           - {channel: kiezsa-loops, suffix: '-kiezsa-loops'}
+          - {channel: wyreafro, suffix: '-wyreafro'}
     environment: kit-weekly${{ matrix.suffix }}
     concurrency:
       group: kit-weekly${{ matrix.suffix }}
@@ -58,4 +59,19 @@ jobs:
             python scripts/kit_promo_sync.py --dry-run
           else
             python scripts/kit_promo_sync.py
+          fi
+
+      - name: Actualizar links de las descripciones
+        env:
+          KIT_AUTOMATION: ${{ matrix.channel }}
+          KIT_YT_CHANNEL: ${{ secrets.KIT_YT_CHANNEL }}
+          KIT_YT_TOKEN_JSON: ${{ secrets.KIT_YT_TOKEN_JSON }}
+          KIT_DROPBOX_REFRESH_TOKEN: ${{ secrets.KIT_DROPBOX_REFRESH_TOKEN }}
+          KIT_DROPBOX_APP_KEY: ${{ secrets.KIT_DROPBOX_APP_KEY }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            python scripts/kit_links_sync.py --dry-run
+          else
+            python scripts/kit_links_sync.py
           fi

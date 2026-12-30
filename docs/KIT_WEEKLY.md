@@ -474,3 +474,7 @@ Ver también [CLAUDE_SEO_REPORT.md](CLAUDE_SEO_REPORT.md): estado e import del i
 
 > **2026-10-23:** `KIT_CHANNELS = "-"` significa «ningún canal» (todos pausados); vacío sigue siendo «el canal por
 > defecto, los domingos». La app lo administra desde «Mis canales automatizados» (activo/pausado, día, quitar).
+
+## Links de demo y de emails
+
+`config/kit_free_links.json` (código del link pago → demo) y `core/kit_free.py` ponen la línea del demo debajo del link de pago. Un kit nuevo con demo se suma ahí. Los videos ya subidos los actualiza `scripts/kit_links_sync.py` (`core/kit_links.py`, ahí está el link de emails) dentro del workflow `kit-promo-sync`.
