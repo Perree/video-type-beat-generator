@@ -38,6 +38,7 @@ def _is_paid(link, free):
 def _without_free_wording(text):
     """Sin los términos de kit gratis y sin el hueco en blanco que dejan."""
     out = []
+    text = text.replace('🆓 ' + _FREE_LABEL, '🎸 ' + _PAID_LABEL)
     for line in text.replace(_FREE_LABEL, _PAID_LABEL).split('\n'):
         if any(term in line for term in _FREE_TERMS):
             if out and not out[-1].strip():

@@ -34,11 +34,11 @@ class KitLinksTest(unittest.TestCase):
         self.assertEqual(new, 'Download for free: https://wyresounds.com/b/jRGDp\n-The terms are 50/50')
 
     def test_templates_of_a_paid_kit(self):
-        templates = {'description_template': 'Download for free: {link}',
+        templates = {'description_template': '🆓 Download for free: {link}',
                      'title_template': '(FREE) Guitar Sample Pack'}
         out = kit_links.paid_templates(templates, 'https://wyresounds.com/b/vuAL0')
         self.assertEqual(out['title_template'], 'Guitar Sample Pack')
-        self.assertEqual(out['description_template'], 'Get the Full Loop Kit: {link}')
+        self.assertEqual(out['description_template'], '🎸 Get the Full Loop Kit: {link}')
         self.assertIs(kit_links.paid_templates(templates, 'https://wyresounds.com/b/jRGDp'), templates)
 
     def test_expired_sale_keeps_link_and_demo(self):
