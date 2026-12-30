@@ -2826,4 +2826,5 @@ de cada una de las 94 fotos y `image_focus_y: 0.2` cubre las nuevas. Los ya subi
 - Cada kit con versión demo (`config/kit_free_links.json`, por código del link pago) la muestra debajo del link de pago; sin demo queda solo el de pago. Ningún demo es royalty-free.
 - Link para juntar correos: https://wyresounds-hlcela.subscribepage.io (reemplaza free.wyresounds.com/starter; plantillas de Dropbox cambiadas por CAS, copia en `tokens/`).
 - `scripts/kit_links_sync.py` corre en `kit-promo-sync` (diario, 4 canales) y actualiza los videos ya subidos, hasta 30 por canal por corrida (cuida el cupo de YouTube).
+- Rekonise fuera: kiezsa loops y WyreGuitars usan los links de PayHip (`config/kit_link_replacements.json`); en los kits pagos se quita «gratis» y los términos 50/50.
 - Al vencer una promo, el link del kit que solo estaba en el bloque se conserva.

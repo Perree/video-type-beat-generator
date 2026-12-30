@@ -1,0 +1,15 @@
+{
+  "comment": "Links de Rekonise reemplazados por los de PayHip (2026-12-29). free: kits de PayHip que son gratis.",
+  "replace": {
+    "https://rkns.link/n06v0": "https://wyresounds.com/b/vuAL0",
+    "https://rkns.link/zioit": "https://wyresounds.com/b/vuAL0",
+    "https://rkns.link/dfuth": "https://wyresounds.com/b/u1JNM",
+    "https://rkns.link/posur": "https://wyresounds.com/b/u1JNM",
+    "https://rkns.link/1sywk": "https://wyresounds.com/b/TyFX2",
+    "https://rkns.link/nlkc8": "https://wyresounds.com/b/C61Mz",
+    "https://rkns.link/z9ose": "https://wyresounds.com/b/Pxb7E",
+    "https://rkns.link/293b2": "https://wyresounds.com/b/YKxO7",
+    "https://rkns.link/o7d1y": "https://wyresounds.com/b/jRGDp"
+  },
+  "free": ["https://wyresounds.com/b/jRGDp"]
+}

@@ -19,6 +19,28 @@ class KitLinksTest(unittest.TestCase):
         text = 'Kit: https://wyresounds.com/b/h5CrM'
         self.assertEqual(kit_links.update_description(text), text)
 
+    def test_rekonise_to_paid_link_drops_free_wording(self):
+        old = ('Download for free: https://rkns.link/z9ose\n\nIG\n\nIf you use this loops\n\n'
+               '-The terms are 50/50\n\nTags')
+        new = kit_links.update_description(old)
+        self.assertEqual(new.split('\n')[0],
+                         'Get the Full Loop Kit: https://wyresounds.com/b/Pxb7E')
+        self.assertIn('https://wyresounds.com/b/SWYyK', new)
+        self.assertNotIn('50/50', new)
+        self.assertEqual(kit_links.update_description(new), new)
+
+    def test_free_payhip_kit_stays_free(self):
+        new = kit_links.update_description('Download for free: https://rkns.link/o7d1y\n-The terms are 50/50')
+        self.assertEqual(new, 'Download for free: https://wyresounds.com/b/jRGDp\n-The terms are 50/50')
+
+    def test_templates_of_a_paid_kit(self):
+        templates = {'description_template': 'Download for free: {link}',
+                     'title_template': '(FREE) Guitar Sample Pack'}
+        out = kit_links.paid_templates(templates, 'https://wyresounds.com/b/vuAL0')
+        self.assertEqual(out['title_template'], 'Guitar Sample Pack')
+        self.assertEqual(out['description_template'], 'Get the Full Loop Kit: {link}')
+        self.assertIs(kit_links.paid_templates(templates, 'https://wyresounds.com/b/jRGDp'), templates)
+
     def test_expired_sale_keeps_link_and_demo(self):
         block = kit_promo.block({'percent': 20, 'code': 'X', 'end': '2026-12-31'}, {}, PAID)
         text = kit_links.update_description(block + '\n\nIG')
