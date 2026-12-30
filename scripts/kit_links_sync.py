@@ -25,6 +25,21 @@ _WRITABLE = ('title', 'description', 'tags', 'categoryId', 'defaultLanguage',
 MAX_UPDATES = 30
 
 
+class NoEditPermission(Exception):
+    """El token del canal solo permite subir y leer."""
+
+
+def _credentials(channel):
+    """Token del canal con los permisos que tiene guardados (editar pide uno más que subir)."""
+    from google.auth.transport.requests import Request
+    from google.oauth2.credentials import Credentials
+    from core import youtube
+    creds = Credentials.from_authorized_user_file(youtube._token_path(channel, None))
+    if not creds.valid:
+        creds.refresh(Request())
+    return creds
+
+
 def _video_ids(yt):
     """Todos los videos del canal autorizado, incluidos privados y programados."""
     mine = yt.channels().list(part='contentDetails', mine=True).execute()['items'][0]
@@ -60,6 +75,8 @@ def sync(yt, dry_run=False, limit=MAX_UPDATES):
                     yt.videos().update(part='snippet',
                                        body={'id': item['id'], 'snippet': body}).execute()
                 except Exception as exc:
+                    if 'insufficient' in str(exc).lower():
+                        raise NoEditPermission() from None
                     failed += 1
                     if 'quota' in str(exc).lower():
                         return len(ids), changed, failed
@@ -85,8 +102,12 @@ def main(argv=None):
                 paths, channel,
                 kit_cloud.secret(kit_cloud.ENV_YT_CHANNEL) if kit_cloud.in_cloud() else None)
             from core import youtube
-            yt = youtube._service(youtube._load_credentials(channel))
-            total, changed, failed = sync(yt, args.dry_run)
+            yt = youtube._service(_credentials(channel))
+            try:
+                total, changed, failed = sync(yt, args.dry_run)
+            except NoEditPermission:
+                print('links: sin cambios, falta el permiso para editar videos en este canal.')
+                return 0
             print(f"links: {total} videos, {changed} "
                   f"{'cambiarían' if args.dry_run else 'actualizados'}, {failed} con error.")
         return 1 if failed else 0
