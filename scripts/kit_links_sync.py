@@ -53,13 +53,16 @@ def sync(yt, dry_run=False, limit=MAX_UPDATES):
             snippet = item['snippet']
             old = snippet.get('description', '')
             new = kit_links.update_description(old)
-            if new == old:
+            title = snippet.get('title', '')
+            new_title = kit_links.update_title(title)
+            if (new, new_title) == (old, title):
                 continue
             if not dry_run and changed >= limit:
                 return len(ids), changed, failed
             if not dry_run:
                 body = {k: snippet[k] for k in _WRITABLE if k in snippet}
                 body['description'] = new
+                body['title'] = new_title
                 try:
                     yt.videos().update(part='snippet',
                                        body={'id': item['id'], 'snippet': body}).execute()

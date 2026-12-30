@@ -69,12 +69,6 @@
           ]
         },
         "kiezsa loops": {
-          "title_replace": [
-            [
-              "(FREE) ",
-              ""
-            ]
-          ],
           "line_rules": [
             {
               "contains": "Download for free:",

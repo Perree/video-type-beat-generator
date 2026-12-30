@@ -99,12 +99,10 @@ def test_config_has_six_kits_and_three_channels():
 
 # --- reglas de licencia y título por canal ---
 
-def test_kiezsa_title_loses_free_only_for_promo_kits():
+def test_kiezsa_title_keeps_free_on_paid_kits():
     templates = {**KIEZSA, 'title_template': '(FREE) Guitar Sample Pack "{name}" ({loop_count} loops)'}
-    assert apply(templates, 'kiezsa loops', date(2026, 12, 15))['title_template'] == \
-        'Guitar Sample Pack "{name}" ({loop_count} loops)'
-    other = apply(templates, 'kiezsa loops', date(2026, 12, 15), folder='MIDNIGHT - Emotional Guitars (Loop Kit)')
-    assert other['title_template'].startswith('(FREE)')
+    out = apply(templates, 'kiezsa loops', date(2026, 12, 15))
+    assert out['title_template'] == templates['title_template']
 
 
 def test_paid_kits_do_not_carry_the_50_50_split_terms():
@@ -137,11 +135,11 @@ def sync(desc, publish, today, channel='kiezsa loops', folder=KIT, title=TITLE):
     return kit_promo.sync_text(CAMPAIGNS, channel, folder, title, desc, publish, today, LINK)
 
 
-def test_sync_adds_block_to_scheduled_promo_video_and_drops_free():
+def test_sync_adds_block_to_scheduled_promo_video():
     title, desc = sync('🆓 Download for free: ' + LINK + '\n\nIG: @x\n\n-The terms are 50/50', date(2026, 12, 14), date(2026, 12, 10))
     assert desc.startswith('🔥 END OF YEAR SALE') and 'NOT royalty-free' in desc
     assert 'Download for free' not in desc and '50/50' not in desc
-    assert desc.count('Get the Full Loop Kit') == 1 and title.startswith('Guitar Sample Pack')
+    assert desc.count('Get the Full Loop Kit') == 1 and title == TITLE
 
 
 def test_sync_is_idempotent_and_skips_videos_outside_the_window():

@@ -53,10 +53,17 @@ def paid_templates(templates, product_link):
     template = kit_publish.description_template(templates)
     if _FREE_LABEL not in template or not _is_paid(str(product_link), _replacements()['free']):
         return templates
-    out = {**templates, 'description_template': _without_free_wording(template)}
-    if out.get('title_template'):
-        out['title_template'] = out['title_template'].replace('(FREE) ', '')
-    return out
+    # El título conserva «(FREE)»: es decisión de marketing del usuario.
+    return {**templates, 'description_template': _without_free_wording(template)}
+
+
+def update_title(title):
+    """Repone «(FREE)» en los títulos de kiezsa que salieron sin él."""
+    if (title or '').startswith('Guitar Sample Pack "'):
+        restored = '(FREE) ' + title
+        if len(restored) <= 100:
+            return restored
+    return title
 
 
 def update_description(description):

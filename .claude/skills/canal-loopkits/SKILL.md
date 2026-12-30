@@ -43,6 +43,7 @@ Las imágenes van a `contenido/loop_kits/referencias/<slug>/fondos` (`--tipo kit
 - `cover_mode: dropbox`, fondos en `contenido/loop_kits/referencias/<slug>/fondos`. Sin imágenes IA.
 - Licencia en una línea («cada kit tiene sus reglas, leerlas antes de usar»). No mezclar kits
   royalty-free con los que piden split.
+- «(FREE)» / «[FREE]» va siempre en el título, también si el kit es pago (marketing).
 - `{link}` es el link propio de cada kit, sin seguimiento (`track_links: false`). Sin link general:
   un kit sin link no se publica.
 - Para filtrar por género mirar el nombre y la carpeta: hay kits mal etiquetados.
