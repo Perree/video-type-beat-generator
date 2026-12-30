@@ -86,7 +86,7 @@ def connect_channel(channel, client_secret=None, tokens_dir=None):
     return channel_title(channel, tokens_dir)
 
 
-def authorize(client_config=None):
+def authorize(client_config=None, scopes=None, browser=None):
     """OAuth «Escritorio» en memoria: no escribe ningún archivo.
 
     Devuelve ``(token_json, título, id del canal)``: el título y el id sirven para confirmar
@@ -107,11 +107,11 @@ def authorize(client_config=None):
         except cloud_login.LoginError as exc:
             raise YouTubeError(str(exc)) from None
     try:
-        flow = InstalledAppFlow.from_client_config(client_config, SCOPES)
+        flow = InstalledAppFlow.from_client_config(client_config, scopes or SCOPES)
         # Con tope: si se cierra la pestaña sin autorizar, el hilo no queda esperando para siempre.
         creds = flow.run_local_server(port=0, prompt='consent select_account',
                                       authorization_prompt_message='', open_browser=True,
-                                      timeout_seconds=AUTH_TIMEOUT)
+                                      timeout_seconds=AUTH_TIMEOUT, browser=browser)
     except Exception:
         raise YouTubeError('No se completó la autorización de YouTube (¿se cerró el navegador '
                            'o pasaron 5 minutos?).') from None

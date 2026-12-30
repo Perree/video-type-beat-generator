@@ -16,7 +16,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 
-from core import kit_channel, kit_cloud, kit_links  # noqa: E402
+from core import kit_channel, kit_cloud, kit_links, kit_oauth  # noqa: E402
 
 # Campos que ``videos.update`` acepta dentro de ``snippet``.
 _WRITABLE = ('title', 'description', 'tags', 'categoryId', 'defaultLanguage',
@@ -27,17 +27,6 @@ MAX_UPDATES = 30
 
 class NoEditPermission(Exception):
     """El token del canal solo permite subir y leer."""
-
-
-def _credentials(channel):
-    """Token del canal con los permisos que tiene guardados (editar pide uno más que subir)."""
-    from google.auth.transport.requests import Request
-    from google.oauth2.credentials import Credentials
-    from core import youtube
-    creds = Credentials.from_authorized_user_file(youtube._token_path(channel, None))
-    if not creds.valid:
-        creds.refresh(Request())
-    return creds
 
 
 def _video_ids(yt):
@@ -102,7 +91,7 @@ def main(argv=None):
                 paths, channel,
                 kit_cloud.secret(kit_cloud.ENV_YT_CHANNEL) if kit_cloud.in_cloud() else None)
             from core import youtube
-            yt = youtube._service(_credentials(channel))
+            yt = youtube._service(kit_oauth.stored_credentials(channel))
             try:
                 total, changed, failed = sync(yt, args.dry_run)
             except NoEditPermission:

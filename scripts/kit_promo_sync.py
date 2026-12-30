@@ -20,7 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 
-from core import kit_channel, kit_cloud, kit_promo  # noqa: E402
+from core import kit_channel, kit_cloud, kit_oauth, kit_promo  # noqa: E402
 
 TZ = ZoneInfo('America/Argentina/Buenos_Aires')
 
@@ -52,7 +52,7 @@ def sync(channel, runs, campaigns, today, dry_run=False, yt=None):
     """Aplica ``kit_promo.sync_text`` a cada video; devuelve cuántos cambiaron."""
     if yt is None:
         from core import youtube
-        yt = youtube._service(youtube._load_credentials(channel))
+        yt = youtube._service(kit_oauth.stored_credentials(channel))
     changed = 0
     for video_id, folder, link in runs:
         items = yt.videos().list(part='snippet,status', id=video_id).execute().get('items') or []

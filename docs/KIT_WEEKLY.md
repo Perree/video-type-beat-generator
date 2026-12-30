@@ -478,3 +478,5 @@ Ver también [CLAUDE_SEO_REPORT.md](CLAUDE_SEO_REPORT.md): estado e import del i
 ## Links de demo y de emails
 
 `config/kit_free_links.json` (código del link pago → demo) y `core/kit_free.py` ponen la línea del demo debajo del link de pago. Un kit nuevo con demo se suma ahí. Los videos ya subidos los actualiza `scripts/kit_links_sync.py` (`core/kit_links.py`, ahí está el link de emails) dentro del workflow `kit-promo-sync`.
+
+Editar descripciones pide el permiso `youtube.force-ssl`: se da con `scripts/kit_reconnect.py` (en la PC). El botón «Conectar YouTube» de la app lo vuelve a quitar; correr el script otra vez.
