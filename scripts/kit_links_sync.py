@@ -21,6 +21,8 @@ from core import kit_channel, kit_cloud, kit_links  # noqa: E402
 # Campos que ``videos.update`` acepta dentro de ``snippet``.
 _WRITABLE = ('title', 'description', 'tags', 'categoryId', 'defaultLanguage',
              'defaultAudioLanguage')
+# Cada ``videos.update`` cuesta 50 unidades del cupo diario que también usan las subidas.
+MAX_UPDATES = 30
 
 
 def _video_ids(yt):
@@ -37,7 +39,7 @@ def _video_ids(yt):
             return ids
 
 
-def sync(yt, dry_run=False):
+def sync(yt, dry_run=False, limit=MAX_UPDATES):
     """``(revisados, con cambios, fallidos)``. Corta en el primer error de cupo."""
     ids = _video_ids(yt)
     changed = failed = 0
@@ -49,6 +51,8 @@ def sync(yt, dry_run=False):
             new = kit_links.update_description(old)
             if new == old:
                 continue
+            if not dry_run and changed >= limit:
+                return len(ids), changed, failed
             if not dry_run:
                 body = {k: snippet[k] for k in _WRITABLE if k in snippet}
                 body['description'] = new
