@@ -60,6 +60,12 @@ El repo es público, así que esto queda afuera a propósito y, si lo necesitás
 - Las carpetas `beats/`, `images/`, `videos/`, `library/` y `contenido/`.
 - `tokens/` no hace falta copiarla: no la copies.
 
+## Notas de investigación (privadas)
+
+Las notas de competencia no van al repo, que es público. Están en Dropbox, en
+`Soft Projects/Type Beat Generator/notas-investigacion/`. Antes de crear o rediseñar un canal,
+leé ahí las que correspondan. Las notas nuevas guardalas en esa misma carpeta, sin commitearlas.
+
 ## Para trabajar entre dos PC
 
 - Antes de dejar una: pedí «commiteá y subí los cambios».
