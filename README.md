@@ -25,6 +25,8 @@ Desktop app (PyQt5 + FFmpeg) that turns beats and loop kits into YouTube videos:
 
 ## Instalación
 
+**¿Otra computadora, con Claude Code?** Seguí [docs/INSTALAR_OTRA_PC.md](docs/INSTALAR_OTRA_PC.md).
+
 ```bash
 git clone https://github.com/Perree/video-type-beat-generator.git
 cd video-type-beat-generator
